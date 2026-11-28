@@ -50,4 +50,10 @@ export interface ClientProfileFields {
   clientType?: ClientCodeValue | null;
   clientClassification?: ClientCodeValue | null;
   legalForm?: ClientEnumOption | null;
+  /**
+   * `true` when the client has a photo; absent otherwise (`ClientData` sets it only alongside
+   * `imageId`, and nulls are not serialised). Sent, but not declared by the generated model.
+   * Read before asking for the photo, so a client without one costs no request and no 404.
+   */
+  imagePresent?: boolean | null;
 }

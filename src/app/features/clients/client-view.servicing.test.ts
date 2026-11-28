@@ -40,6 +40,7 @@ import { provideTranslateTesting } from '../../testing/i18n-testing';
 import { FakeOverlayAdapter, provideFakeAdapters } from '../../testing/adapters';
 import { createSpyObj, SpyObj } from '../../testing/mocks';
 import { CLIENT_STATUS } from './client-servicing.model';
+import { CLIENT_IMAGE_API } from '../../core/adapters';
 
 /**
  * The client servicing commands: transfers, staff assignment and the default savings account.
@@ -143,6 +144,8 @@ describe('ClientViewComponent — servicing commands', () => {
         { provide: ClientFamilyMemberService, useValue: familyMemberServiceSpy },
         { provide: ClientIdentifierService, useValue: identifierServiceSpy },
         { provide: AuthService, useValue: authServiceSpy },
+        // The header avatar reads the photo through this; these tests are not about it.
+        { provide: CLIENT_IMAGE_API, useValue: createSpyObj(['get', 'upload', 'remove']) },
         { provide: Router, useValue: createSpyObj(['navigate']) },
         {
           provide: ActivatedRoute,

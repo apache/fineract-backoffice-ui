@@ -35,6 +35,14 @@ export const MOBILE_BREAKPOINT_PX = 768;
 export const MOBILE_MEDIA_QUERY = `(max-width: ${MOBILE_BREAKPOINT_PX}px)`;
 
 /**
+ * `matchMedia` for a device whose primary pointer is a finger. Exported for the same reason.
+ *
+ * Not the same question as {@link MOBILE_MEDIA_QUERY}: a phone in landscape can be wider than the
+ * breakpoint, and a narrow desktop window has a mouse. What depends on this is input, not layout.
+ */
+export const COARSE_POINTER_QUERY = '(pointer: coarse)';
+
+/**
  * Whether the viewport is narrow, as a signal.
  *
  * A service rather than a media query in each component because the narrow layout is not purely
@@ -47,20 +55,32 @@ export const MOBILE_MEDIA_QUERY = `(max-width: ${MOBILE_BREAKPOINT_PX}px)`;
 export class ViewportService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly _isMobile = signal(false);
+  private readonly _isCoarsePointer = signal(false);
 
   /** True while the viewport is at or below {@link MOBILE_BREAKPOINT_PX}. */
   readonly isMobile = this._isMobile.asReadonly();
 
+  /**
+   * True on a touch-first device ({@link COARSE_POINTER_QUERY}). For controls that only make sense
+   * there, such as taking a photo with the camera.
+   */
+  readonly isCoarsePointer = this._isCoarsePointer.asReadonly();
+
   constructor() {
+    this.track(MOBILE_MEDIA_QUERY, this._isMobile);
+    this.track(COARSE_POINTER_QUERY, this._isCoarsePointer);
+  }
+
+  private track(media: string, state: { set(value: boolean): void }): void {
     // Guarded because `matchMedia` is absent in some test environments, and a shell that throws
-    // at construction takes the whole application with it. Absent reads as "not mobile", which
-    // is the behaviour everything had before this existed.
-    const query = window.matchMedia?.(MOBILE_MEDIA_QUERY);
+    // at construction takes the whole application with it. Absent reads as false, which is the
+    // behaviour everything had before this existed.
+    const query = window.matchMedia?.(media);
     if (!query) return;
 
-    this._isMobile.set(query.matches);
+    state.set(query.matches);
 
-    const onChange = (event: MediaQueryListEvent) => this._isMobile.set(event.matches);
+    const onChange = (event: MediaQueryListEvent) => state.set(event.matches);
     query.addEventListener('change', onChange);
     this.destroyRef.onDestroy(() => query.removeEventListener('change', onChange));
   }

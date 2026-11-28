@@ -19,16 +19,19 @@
 
 import {
   Component,
+  ElementRef,
   OnInit,
   OnDestroy,
   computed,
+  linkedSignal,
   signal,
   inject,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { I18N, TranslatePipe } from '../../core/adapters';
+import { CLIENT_IMAGE_API, type ClientImageSize, I18N, TranslatePipe } from '../../core/adapters';
 import { DecimalPipe } from '@angular/common';
 import {
   ClientService,
@@ -60,6 +63,13 @@ import {
 } from './client-savings-account-dialog.component';
 import { CLIENT_STATUS, ClientServicingFields } from './client-servicing.model';
 import { ClientProfileFields } from './client-profile.model';
+import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
+import { preparePhoto } from '../../shared/utils/client-photo';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { of } from 'rxjs';
+import { switchMap, tap } from 'rxjs/operators';
+import { NotificationService } from '../../core/services/notification.service';
+import { ViewportService } from '../../core/services/viewport.service';
 import {
   formatDateToFineract,
   FINERACT_DATE_FORMAT,
@@ -155,6 +165,12 @@ const CLIENT_COMMAND_NAMES: Record<string, string> = {
  */
 const DEPOSIT_TYPE = { savings: 100, fixed: 200, recurring: 300 } as const;
 
+/**
+ * Twice the avatar's rendered 64px, so the photo stays sharp on a high-density screen without
+ * transferring the full stored image (up to 1024px) for a thumbnail.
+ */
+const PHOTO_SIZE: ClientImageSize = { maxWidth: 128, maxHeight: 128 };
+
 interface ShareAccountRow {
   id?: number;
   accountNo?: string;
@@ -196,6 +212,7 @@ export type ClientTab = (typeof CLIENT_TAB)[keyof typeof CLIENT_TAB];
     StatusBadgeComponent,
     LoadErrorComponent,
     RequiresPermissionDirective,
+    AvatarComponent,
     ClientIdentifiersListComponent,
     ClientAddressesListComponent,
     ClientFamilyMembersListComponent,
@@ -240,9 +257,41 @@ export type ClientTab = (typeof CLIENT_TAB)[keyof typeof CLIENT_TAB];
         <ion-card class="header-card">
           <ion-card-content class="header-content">
             <div class="client-title-area">
-              <div class="avatar-circle">
-                <ion-icon name="person-outline"></ion-icon>
-              </div>
+              <app-avatar
+                testIdPrefix="client-avatar"
+                [src]="photo()"
+                [name]="client()?.displayName"
+                [alt]="'CLIENTS.PHOTO.ALT' | appTranslate: { name: client()?.displayName ?? '' }"
+                [busy]="photoUploading()"
+                [busyLabel]="'CLIENTS.PHOTO.UPLOADING' | appTranslate"
+                (imageError)="photo.set(null)"
+              />
+              <!-- Opened from the Actions menu. Outside the popover, which is torn down on select. -->
+              <input
+                #photoInput
+                type="file"
+                accept="image/jpeg,image/png"
+                hidden
+                data-testid="client-photo-input"
+                [attr.aria-label]="'CLIENTS.PHOTO.CHOOSE_FILE' | appTranslate"
+                (change)="onPhotoSelected($event)"
+              />
+              <!--
+                The camera's own input. Android 14+ answers an image-only "accept" with its photo
+                picker, which offers no camera; "capture" asks for the camera directly. Same pipeline.
+              -->
+              @if (viewport.isCoarsePointer()) {
+                <input
+                  #cameraInput
+                  type="file"
+                  accept="image/jpeg,image/png"
+                  capture="environment"
+                  hidden
+                  data-testid="client-camera-input"
+                  [attr.aria-label]="'CLIENTS.PHOTO.CAMERA_INPUT' | appTranslate"
+                  (change)="onPhotoSelected($event)"
+                />
+              }
               <div class="title-details">
                 <h2>{{ client()?.displayName }}</h2>
                 <div class="subtitle-row">
@@ -294,6 +343,8 @@ export type ClientTab = (typeof CLIENT_TAB)[keyof typeof CLIENT_TAB];
                   'UPDATESAVINGSACCOUNT_CLIENT',
                   'READ_CLIENTCHARGE',
                   'ALL_FUNCTIONS_READ',
+                  'CREATE_CLIENTIMAGE',
+                  'DELETE_CLIENTIMAGE',
                 ]"
               >
                 <ion-icon name="settings-outline"></ion-icon>
@@ -497,6 +548,44 @@ export type ClientTab = (typeof CLIENT_TAB)[keyof typeof CLIENT_TAB];
                       <ion-icon slot="start" name="shield-checkmark-outline"></ion-icon>
                       <ion-label>{{ 'CLIENT_COLLATERAL.TITLE' | appTranslate }}</ion-label>
                     </ion-item>
+                    <!-- Offered in every client status: Fineract accepts a photo on closed and
+                         rejected clients too. Replacing is a POST, so it needs CREATE, not UPDATE. -->
+                    <ion-item
+                      button
+                      (click)="onChoosePhoto()"
+                      data-testid="client-upload-photo-action"
+                      appRequiresPermission="CREATE_CLIENTIMAGE"
+                    >
+                      <ion-icon slot="start" name="camera-outline"></ion-icon>
+                      <ion-label>{{
+                        photoPresent()
+                          ? ('CLIENTS.PHOTO.REPLACE' | appTranslate)
+                          : ('CLIENTS.PHOTO.UPLOAD' | appTranslate)
+                      }}</ion-label>
+                    </ion-item>
+                    <!-- Touch devices only: a desktop has no camera to point at a client. -->
+                    @if (viewport.isCoarsePointer()) {
+                      <ion-item
+                        button
+                        (click)="onTakePhoto()"
+                        data-testid="client-take-photo-action"
+                        appRequiresPermission="CREATE_CLIENTIMAGE"
+                      >
+                        <ion-icon slot="start" name="aperture-outline"></ion-icon>
+                        <ion-label>{{ 'CLIENTS.PHOTO.TAKE' | appTranslate }}</ion-label>
+                      </ion-item>
+                    }
+                    @if (photoPresent()) {
+                      <ion-item
+                        button
+                        (click)="onRemovePhoto()"
+                        data-testid="client-remove-photo-action"
+                        appRequiresPermission="DELETE_CLIENTIMAGE"
+                      >
+                        <ion-icon slot="start" name="trash-outline"></ion-icon>
+                        <ion-label>{{ 'CLIENTS.PHOTO.REMOVE' | appTranslate }}</ion-label>
+                      </ion-item>
+                    }
                   </ion-list>
                 </ng-template>
               </ion-popover>
@@ -1250,21 +1339,6 @@ export type ClientTab = (typeof CLIENT_TAB)[keyof typeof CLIENT_TAB];
         align-items: center;
         gap: 16px;
       }
-      .avatar-circle {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background-color: var(--primary-color, #3f51b5);
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .avatar-circle mat-icon {
-        font-size: 32px;
-        width: 32px;
-        height: 32px;
-      }
       .title-details h2 {
         margin: 0 0 4px 0;
         font-size: 24px;
@@ -1389,6 +1463,12 @@ export class ClientViewComponent implements OnInit, OnDestroy {
   private readonly dialogService = inject(DialogService);
   private readonly shareAccountService = inject(ShareAccountService);
   private readonly i18n = inject(I18N);
+  private readonly clientImages = inject(CLIENT_IMAGE_API);
+  private readonly notifications = inject(NotificationService);
+  private readonly photoInput = viewChild<ElementRef<HTMLInputElement>>('photoInput');
+  private readonly cameraInput = viewChild<ElementRef<HTMLInputElement>>('cameraInput');
+  /** Decides whether "Take Photo" is offered: only where the pointer is a finger. */
+  protected readonly viewport = inject(ViewportService);
 
   /**
    * Whether the account screens this client's tables link to can actually be opened.
@@ -1410,6 +1490,36 @@ export class ClientViewComponent implements OnInit, OnDestroy {
   /** Read-only identification fields omitted by the generated response model. */
   readonly profile = computed<ClientProfileFields>(
     () => (this.client() as unknown as ClientProfileFields | null) ?? {},
+  );
+  /**
+   * Whether the client has a photo. Seeded from each load of the client, and set directly after
+   * an upload or a removal so the header and the menu follow without reloading the client.
+   */
+  readonly photoPresent = linkedSignal(() => this.profile().imagePresent === true);
+  /** Bumped after an upload, so the photo is read again. */
+  readonly photoVersion = signal(0);
+  /**
+   * A spinner rather than a percentage: the application's `HttpClient` runs on the fetch backend,
+   * which cannot report upload progress. See `ClientImageUploadEvent`.
+   */
+  readonly photoUploading = signal(false);
+  /** The photo as a `data:` URL, or `null` while there is none to show. */
+  readonly photo = signal<string | null>(null);
+  /**
+   * What to read, keyed on the client that is **loaded** rather than on the route's id, so the id
+   * and its `imagePresent` always belong to the same client while a new one is loading.
+   */
+  private readonly photoRequest = computed(
+    () => ({
+      clientId: this.client()?.id,
+      present: this.photoPresent(),
+      version: this.photoVersion(),
+    }),
+    // Reloading the same client after a command is not a reason to read its photo again.
+    {
+      equal: (a, b) =>
+        a.clientId === b.clientId && a.present === b.present && a.version === b.version,
+    },
   );
   /**
    * `'not-found'` covers both a missing client and one the caller lacks permission to see —
@@ -1519,6 +1629,33 @@ export class ClientViewComponent implements OnInit, OnDestroy {
     const status = this.client()?.status?.id;
     return status === CLIENT_STATUS.PENDING || status === CLIENT_STATUS.ACTIVE;
   });
+
+  /**
+   * Reads the photo whenever the client, its `imagePresent` or `photoVersion` changes. Only when
+   * `imagePresent` says there is one, so a client without a photo costs no request and no 404.
+   * Any failed read leaves the initials; see `ClientImageApi.get`.
+   */
+  constructor() {
+    let shownFor: number | undefined;
+    toObservable(this.photoRequest)
+      .pipe(
+        tap(({ clientId }) => {
+          // Another client's photo must not stay on screen while this one's is read.
+          if (clientId !== shownFor) {
+            this.photo.set(null);
+            shownFor = clientId;
+          }
+        }),
+        // `switchMap`, so a slow read for the previous client can never land on this one.
+        switchMap(({ clientId, present }) =>
+          clientId !== undefined && present
+            ? this.clientImages.get(clientId, PHOTO_SIZE)
+            : of(null),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((photo) => this.photo.set(photo));
+  }
 
   ngOnInit() {
     this.route.paramMap.subscribe((params) => {
@@ -1851,6 +1988,86 @@ export class ClientViewComponent implements OnInit, OnDestroy {
     if (!result) return;
 
     this.runClientCommand('updateSavingsAccount', { savingsAccountId: result.savingsAccountId });
+  }
+
+  /** Opens the file chooser, which on a phone also offers the camera. */
+  /**
+   * Opens the camera. Its input carries `capture`, because Android 14+ answers an image-only
+   * file input with the photo picker alone. The photo goes through {@link onPhotoSelected} like
+   * any other, so it is validated, re-encoded (dropping its location) and uploaded the same way.
+   */
+  onTakePhoto(): void {
+    if (this.photoUploading()) return;
+    this.cameraInput()?.nativeElement.click();
+  }
+
+  onChoosePhoto(): void {
+    if (this.photoUploading()) return;
+    this.photoInput()?.nativeElement.click();
+  }
+
+  /**
+   * Checks, re-encodes and uploads the chosen photo, then shows it without reloading the client.
+   *
+   * A file refused here is reported here, because nothing was sent. A failed upload is reported
+   * by `errorInterceptor`, which separates a permission refusal from Fineract's rule violations.
+   */
+  async onPhotoSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    // Cleared now, so choosing the same file again still fires `change`.
+    input.value = '';
+    if (!file || this.photoUploading()) return;
+
+    const prepared = await preparePhoto(file);
+    if (prepared.status !== 'ok') {
+      const message =
+        prepared.status === 'size'
+          ? this.i18n.translate('CLIENTS.PHOTO.TOO_LARGE')
+          : prepared.status === 'unreadable'
+            ? this.i18n.translate('CLIENTS.PHOTO.UNREADABLE')
+            : this.i18n.translate('CLIENTS.PHOTO.INVALID_TYPE');
+      void this.notifications.error(message);
+      return;
+    }
+
+    const clientId = this.clientId();
+    this.photoUploading.set(true);
+    this.clientImages.upload(clientId, prepared.photo).subscribe({
+      next: (event) => {
+        // Only `done` matters to a spinner; see `photoUploading`.
+        if (event.type !== 'done') return;
+        // The user may have moved to another client while this was in flight.
+        if (this.clientId() === clientId) {
+          this.photoPresent.set(true);
+          this.photoVersion.update((version) => version + 1);
+        }
+        void this.notifications.success(this.i18n.translate('CLIENTS.PHOTO.UPLOADED'));
+      },
+      // The global error toast has reported it; only the spinner is ours to clear.
+      error: () => this.photoUploading.set(false),
+      complete: () => this.photoUploading.set(false),
+    });
+  }
+
+  async onRemovePhoto(): Promise<void> {
+    const confirmed = await this.dialogService.confirm({
+      title: this.i18n.translate('CLIENTS.PHOTO.REMOVE'),
+      message: this.i18n.translate('CLIENTS.PHOTO.CONFIRM_REMOVE'),
+      confirmText: this.i18n.translate('CLIENTS.PHOTO.REMOVE'),
+      destructive: true,
+    });
+    if (!confirmed) return;
+
+    const clientId = this.clientId();
+    // A failure is reported by the global error toast, and the photo is left as it was.
+    this.clientImages.remove(clientId).subscribe({
+      next: () => {
+        if (this.clientId() === clientId) this.photoPresent.set(false);
+        void this.notifications.success(this.i18n.translate('CLIENTS.PHOTO.REMOVED'));
+      },
+      error: () => undefined,
+    });
   }
 
   onDeleteClient() {

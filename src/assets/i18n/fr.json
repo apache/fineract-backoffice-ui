@@ -1014,7 +1014,23 @@
       "NOT_FOUND": "Ce client n'existe pas, ou vous n'avez pas l'autorisation de le consulter."
     },
     "TRANSFER_TYPE_ACCOUNT_TRANSFER": "Virement entre comptes",
-    "TRANSFER_TYPE_LOAN_REPAYMENT": "Remboursement de prêt"
+    "TRANSFER_TYPE_LOAN_REPAYMENT": "Remboursement de prêt",
+    "PHOTO": {
+      "UPLOAD": "Téléverser une photo",
+      "REPLACE": "Remplacer la photo",
+      "REMOVE": "Supprimer la photo",
+      "CHOOSE_FILE": "Choisir une photo",
+      "TAKE": "Prendre une photo",
+      "CAMERA_INPUT": "Prendre une photo avec l'appareil photo",
+      "ALT": "Photo de {{name}}",
+      "UPLOADING": "Téléversement de la photo",
+      "UPLOADED": "Photo téléversée.",
+      "REMOVED": "Photo supprimée.",
+      "CONFIRM_REMOVE": "Supprimer la photo de ce client ? Cette action est irréversible.",
+      "INVALID_TYPE": "Choisissez une image JPEG ou PNG.",
+      "TOO_LARGE": "La photo dépasse 5 Mo. Choisissez un fichier plus petit.",
+      "UNREADABLE": "Cette image est illisible. Essayez un autre fichier."
+    }
   },
   "SAVINGS": {
     "CREATE_ACCOUNT": "Créer un compte d'épargne",

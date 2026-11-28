@@ -1063,7 +1063,23 @@
       "NOT_FOUND": "This client doesn't exist, or you don't have permission to view it."
     },
     "TRANSFER_TYPE_ACCOUNT_TRANSFER": "Account Transfer",
-    "TRANSFER_TYPE_LOAN_REPAYMENT": "Loan Repayment"
+    "TRANSFER_TYPE_LOAN_REPAYMENT": "Loan Repayment",
+    "PHOTO": {
+      "UPLOAD": "Upload Photo",
+      "REPLACE": "Replace Photo",
+      "REMOVE": "Remove Photo",
+      "CHOOSE_FILE": "Choose a photo",
+      "TAKE": "Take Photo",
+      "CAMERA_INPUT": "Take a photo with the camera",
+      "ALT": "Photo of {{name}}",
+      "UPLOADING": "Uploading photo",
+      "UPLOADED": "Photo uploaded.",
+      "REMOVED": "Photo removed.",
+      "CONFIRM_REMOVE": "Remove this client's photo? This cannot be undone.",
+      "INVALID_TYPE": "Choose a JPEG or PNG image.",
+      "TOO_LARGE": "The photo is larger than 5 MB. Choose a smaller file.",
+      "UNREADABLE": "This image could not be read. Try a different file."
+    }
   },
   "SAVINGS": {
     "CREATE_ACCOUNT": "Create Savings Account",

@@ -38,13 +38,19 @@ import {
 import { AuthService } from '../../core/services/auth.service';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { SKIP_ERROR_TOAST } from '../../core/http/http-context';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { signal } from '@angular/core';
 import { provideIonicTesting } from '../../testing/ionic-testing';
 import { createSpyObj, SpyObj } from '../../testing/mocks';
 import { provideTranslateTesting } from '../../testing/i18n-testing';
+import { CLIENT_IMAGE_API, type ClientImageUploadEvent } from '../../core/adapters';
+import { NotificationService } from '../../core/services/notification.service';
+import { DialogService } from '../../core/services/dialog.service';
+import { ViewportService } from '../../core/services/viewport.service';
+import { RequiresPermissionDirective } from '../../shared/directives/requires-permission.directive';
+import { By } from '@angular/platform-browser';
 
 describe('ClientViewComponent', () => {
   let component: ClientViewComponent;
@@ -58,8 +64,19 @@ describe('ClientViewComponent', () => {
   let authServiceSpy: SpyObj<AuthService>;
   let shareAccountServiceSpy: SpyObj<ShareAccountService>;
   let routerSpy: Router;
+  const viewport = { isMobile: signal(false), isCoarsePointer: signal(false) };
+  let clientImageApi: {
+    get: ReturnType<typeof vi.fn>;
+    upload: ReturnType<typeof vi.fn>;
+    remove: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
+    clientImageApi = {
+      get: vi.fn().mockReturnValue(of(null)),
+      upload: vi.fn().mockReturnValue(of({ type: 'done' })),
+      remove: vi.fn().mockReturnValue(of(undefined)),
+    };
     clientServiceSpy = createSpyObj(['getClientsClientId', 'getClientsClientIdAccounts']);
     notesServiceSpy = createSpyObj([
       'postResourceTypeResourceIdNotes',
@@ -100,6 +117,9 @@ describe('ClientViewComponent', () => {
         { provide: ClientIdentifierService, useValue: identifierServiceSpy },
         { provide: AuthService, useValue: authServiceSpy },
         { provide: ShareAccountService, useValue: shareAccountServiceSpy },
+        { provide: CLIENT_IMAGE_API, useValue: clientImageApi },
+        // Pinned, not left to jsdom (which has no matchMedia): a mouse unless a test says otherwise.
+        { provide: ViewportService, useValue: viewport },
         provideRouter([]),
         {
           provide: ActivatedRoute,
@@ -658,6 +678,406 @@ describe('ClientViewComponent', () => {
       expect(routerSpy.navigate).toHaveBeenCalledWith(['/products/shares/create'], {
         queryParams: { clientId: 123 },
       });
+    });
+  });
+
+  /**
+   * Issue #796. The menu items themselves live in the Actions popover's template, which jsdom
+   * never renders; their gating and visibility are asserted in `e2e/client-photo.spec.ts`.
+   */
+  describe('client photo', () => {
+    const PNG_HEAD = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    let notifications: NotificationService;
+    let drawImage: ReturnType<typeof vi.fn>;
+
+    /** Loads the client again, as `GET /clients/{id}` would answer with or without a photo. */
+    function reloadWith(imagePresent: boolean | undefined): void {
+      clientServiceSpy.getClientsClientId.mockReturnValue(
+        of({ id: 123, displayName: 'John Doe', imagePresent }) as any,
+      );
+      component.loadClientData();
+      fixture.detectChanges();
+    }
+
+    /** A `change` event from the hidden input, carrying `file`. */
+    function choose(file: File): { event: Event; input: HTMLInputElement } {
+      const input = fixture.nativeElement.querySelector(
+        '[data-testid="client-photo-input"]',
+      ) as HTMLInputElement;
+      Object.defineProperty(input, 'files', { value: [file], configurable: true });
+      return { event: { target: input } as unknown as Event, input };
+    }
+
+    const PHOTO = 'data:image/png;base64,iVBORw0KGgo=';
+    const byTestId = (id: string) =>
+      fixture.nativeElement.querySelector(
+        `[data-testid="${CSS.escape(id)}"]`,
+      ) as HTMLElement | null;
+
+    const png = (size = 64) => {
+      const bytes = new Uint8Array(size);
+      bytes.set(PNG_HEAD);
+      return new File([bytes], 'portrait.jpg', { type: 'image/jpeg' });
+    };
+
+    beforeEach(() => {
+      notifications = TestBed.inject(NotificationService);
+      vi.spyOn(notifications, 'error').mockResolvedValue();
+      vi.spyOn(notifications, 'success').mockResolvedValue();
+      // jsdom has neither an image decoder nor a drawing canvas; every photo goes through both.
+      vi.stubGlobal(
+        'createImageBitmap',
+        vi.fn().mockResolvedValue({ width: 200, height: 200, close: () => undefined }),
+      );
+      drawImage = vi.fn();
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+        drawImage,
+      } as unknown as CanvasRenderingContext2D);
+      vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+        callback: BlobCallback,
+        type?: string,
+      ) {
+        callback(new Blob([new Uint8Array([1, 2, 3])], { type }));
+      });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it('takes `imagePresent` from the client, which the generated model does not declare', () => {
+      expect(component.photoPresent()).toBe(false);
+
+      reloadWith(true);
+      expect(component.photoPresent()).toBe(true);
+
+      reloadWith(undefined);
+      expect(component.photoPresent()).toBe(false);
+    });
+
+    it('asks for no photo when the client has none, and shows the initials', () => {
+      expect(clientImageApi.get).not.toHaveBeenCalled();
+      expect(byTestId('client-avatar')).not.toBeNull();
+      expect(byTestId('client-avatar-img')).toBeNull();
+      expect(byTestId('client-avatar-initials')?.textContent?.trim()).toBe('JD');
+    });
+
+    it('shows the photo when the client has one, asking for twice the rendered size', () => {
+      clientImageApi.get.mockReturnValue(of(PHOTO));
+
+      reloadWith(true);
+
+      expect(clientImageApi.get).toHaveBeenCalledWith(123, { maxWidth: 128, maxHeight: 128 });
+      const img = byTestId('client-avatar-img') as HTMLImageElement;
+      expect(img.getAttribute('src')).toBe(PHOTO);
+      expect(img.getAttribute('alt')).toBe('CLIENTS.PHOTO.ALT');
+      expect(byTestId('client-avatar-initials')).toBeNull();
+    });
+
+    it('falls back quietly to the initials when the photo cannot be read', () => {
+      clientImageApi.get.mockReturnValue(of(null));
+
+      reloadWith(true);
+
+      expect(clientImageApi.get).toHaveBeenCalledTimes(1);
+      expect(byTestId('client-avatar-img')).toBeNull();
+      expect(byTestId('client-avatar-initials')).not.toBeNull();
+    });
+
+    it('falls back to the initials when the browser cannot draw the photo it was given', () => {
+      clientImageApi.get.mockReturnValue(of(PHOTO));
+      reloadWith(true);
+
+      byTestId('client-avatar-img')!.dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+
+      expect(component.photo()).toBeNull();
+      expect(byTestId('client-avatar-img')).toBeNull();
+      expect(byTestId('client-avatar-initials')).not.toBeNull();
+    });
+
+    it('does not read the photo again when the same client is reloaded after a command', () => {
+      reloadWith(true);
+      reloadWith(true);
+
+      expect(clientImageApi.get).toHaveBeenCalledTimes(1);
+    });
+
+    it('never paints a previous client’s photo on the one now open', () => {
+      const slowRead = new Subject<string | null>();
+      clientImageApi.get.mockReturnValue(slowRead);
+      reloadWith(true);
+
+      // The route moves to client 456, which has no photo, before 123's read answers.
+      component.clientId.set(456);
+      clientServiceSpy.getClientsClientId.mockReturnValue(
+        of({ id: 456, displayName: 'Ada Lovelace' }) as any,
+      );
+      component.loadClientData();
+      slowRead.next(PHOTO);
+      fixture.detectChanges();
+
+      expect(component.photo()).toBeNull();
+      expect(byTestId('client-avatar-img')).toBeNull();
+      expect(byTestId('client-avatar-initials')?.textContent?.trim()).toBe('AL');
+    });
+
+    it('drops the previous client’s photo at once when moving to another client with one', () => {
+      clientImageApi.get.mockReturnValueOnce(of(PHOTO)).mockReturnValueOnce(new Subject());
+      reloadWith(true);
+      expect(component.photo()).toBe(PHOTO);
+
+      component.clientId.set(456);
+      clientServiceSpy.getClientsClientId.mockReturnValue(
+        of({ id: 456, displayName: 'Ada Lovelace', imagePresent: true }) as any,
+      );
+      component.loadClientData();
+      fixture.detectChanges();
+
+      expect(clientImageApi.get).toHaveBeenLastCalledWith(456, expect.any(Object));
+      expect(component.photo()).toBeNull();
+    });
+
+    /**
+     * "Take Photo" itself lives in the popover's template, which jsdom never renders; that it is
+     * offered only on a touch device, and only with CREATE_CLIENTIMAGE, is asserted in
+     * `e2e/client-photo.spec.ts` with an emulated phone. What is asserted here is the camera input
+     * the item opens, and that its photos take the same road as every other.
+     */
+    describe('taking a photo with the camera', () => {
+      const cameraInput = () => byTestId('client-camera-input') as HTMLInputElement | null;
+
+      afterEach(() => viewport.isCoarsePointer.set(false));
+
+      it('offers no camera input where the pointer is a mouse', () => {
+        expect(cameraInput()).toBeNull();
+      });
+
+      it('adds a camera input on a touch device, asking for the rear camera and JPEG or PNG', () => {
+        viewport.isCoarsePointer.set(true);
+        fixture.detectChanges();
+
+        const input = cameraInput()!;
+        expect(input.getAttribute('capture')).toBe('environment');
+        expect(input.getAttribute('accept')).toBe('image/jpeg,image/png');
+        expect(input.getAttribute('aria-label')).toBe('CLIENTS.PHOTO.CAMERA_INPUT');
+        // Upload/Replace keeps its own input, without `capture`, so the library stays reachable.
+        expect(byTestId('client-photo-input')?.hasAttribute('capture')).toBe(false);
+      });
+
+      it('opens the camera input, not the file picker, from Take Photo', () => {
+        viewport.isCoarsePointer.set(true);
+        fixture.detectChanges();
+        const camera = vi.spyOn(cameraInput()!, 'click').mockImplementation(() => undefined);
+        const picker = vi.spyOn(byTestId('client-photo-input') as HTMLInputElement, 'click');
+
+        component.onTakePhoto();
+
+        expect(camera).toHaveBeenCalledTimes(1);
+        expect(picker).not.toHaveBeenCalled();
+      });
+
+      it('does not open the camera while an upload is in flight', () => {
+        viewport.isCoarsePointer.set(true);
+        fixture.detectChanges();
+        const camera = vi.spyOn(cameraInput()!, 'click').mockImplementation(() => undefined);
+        component.photoUploading.set(true);
+
+        component.onTakePhoto();
+
+        expect(camera).not.toHaveBeenCalled();
+      });
+
+      it('sends a camera photo through the same checks, re-encoding and upload', async () => {
+        viewport.isCoarsePointer.set(true);
+        fixture.detectChanges();
+        const input = cameraInput()!;
+        // What a phone camera hands back: a JPEG with a camera-style name.
+        const bytes = new Uint8Array(64);
+        bytes.set([0xff, 0xd8, 0xff, 0xe1]);
+        Object.defineProperty(input, 'files', {
+          value: [new File([bytes], 'IMG_20261129_101500.jpg', { type: 'image/jpeg' })],
+          configurable: true,
+        });
+
+        await component.onPhotoSelected({ target: input } as unknown as Event);
+        fixture.detectChanges();
+
+        const [clientId, sent] = clientImageApi.upload.mock.lastCall as [number, File];
+        expect(clientId).toBe(123);
+        expect(sent.name).toBe('photo.jpg');
+        expect(sent.type).toBe('image/jpeg');
+        expect(drawImage).toHaveBeenCalledTimes(1);
+        expect(component.photoPresent()).toBe(true);
+        expect(input.value).toBe('');
+      });
+
+      it('refuses a camera file that is not JPEG or PNG, without calling the API', async () => {
+        viewport.isCoarsePointer.set(true);
+        fixture.detectChanges();
+        const input = cameraInput()!;
+        // An HEIC capture, should a device hand one over despite `accept`.
+        const heic = new Uint8Array([
+          0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63,
+        ]);
+        Object.defineProperty(input, 'files', {
+          value: [new File([heic], 'IMG_0042.heic', { type: 'image/heic' })],
+          configurable: true,
+        });
+
+        await component.onPhotoSelected({ target: input } as unknown as Event);
+
+        expect(clientImageApi.upload).not.toHaveBeenCalled();
+        expect(notifications.error).toHaveBeenCalledWith('CLIENTS.PHOTO.INVALID_TYPE');
+      });
+    });
+
+    it('lets a user who may only manage photos open the Actions menu', () => {
+      const trigger = fixture.debugElement.query(By.css('#clientActionsMenu-trigger'));
+      const codes = trigger.injector.get(RequiresPermissionDirective).appRequiresPermission();
+
+      expect(codes).toEqual(expect.arrayContaining(['CREATE_CLIENTIMAGE', 'DELETE_CLIENTIMAGE']));
+    });
+
+    it('uploads the photo as photo.png when a PNG was named .jpg, then shows it without reloading the client', async () => {
+      const loads = clientServiceSpy.getClientsClientId.mock.calls.length;
+      const { event, input } = choose(png());
+
+      await component.onPhotoSelected(event);
+      fixture.detectChanges();
+
+      const [clientId, sent] = clientImageApi.upload.mock.lastCall as [number, File];
+      expect(clientId).toBe(123);
+      expect(sent.name).toBe('photo.png');
+      expect(sent.type).toBe('image/png');
+      // Redrawn even at 200px, so no byte of the original — EXIF included — is sent.
+      expect(drawImage).toHaveBeenCalledTimes(1);
+      expect(sent.size).toBe(3);
+      expect(component.photoPresent()).toBe(true);
+      expect(component.photoVersion()).toBe(1);
+      expect(component.photoUploading()).toBe(false);
+      expect(clientServiceSpy.getClientsClientId.mock.calls.length).toBe(loads);
+      expect(clientImageApi.get).toHaveBeenCalled();
+      expect(notifications.success).toHaveBeenCalledWith('CLIENTS.PHOTO.UPLOADED');
+      // Cleared, so choosing the same file again still fires `change`.
+      expect(input.value).toBe('');
+    });
+
+    it('covers the avatar with a spinner while the upload is in flight, then reads the new photo', async () => {
+      const upload = new Subject<ClientImageUploadEvent>();
+      clientImageApi.upload.mockReturnValue(upload);
+      clientImageApi.get.mockReturnValue(of(PHOTO));
+
+      await component.onPhotoSelected(choose(png()).event);
+      fixture.detectChanges();
+      expect(component.photoUploading()).toBe(true);
+      expect(byTestId('client-avatar-progress')).not.toBeNull();
+
+      // Progress events change nothing a spinner shows; only `done` moves it on.
+      upload.next({ type: 'progress', percent: 60 });
+      expect(component.photoUploading()).toBe(true);
+
+      upload.next({ type: 'done' });
+      upload.complete();
+      fixture.detectChanges();
+      expect(component.photoUploading()).toBe(false);
+      expect(byTestId('client-avatar-progress')).toBeNull();
+      expect(byTestId('client-avatar-img')?.getAttribute('src')).toBe(PHOTO);
+    });
+
+    it('reads the photo again after a replacement, rather than keeping the old one', async () => {
+      clientImageApi.get.mockReturnValue(of(PHOTO));
+      reloadWith(true);
+      expect(clientImageApi.get).toHaveBeenCalledTimes(1);
+
+      await component.onPhotoSelected(choose(png()).event);
+      fixture.detectChanges();
+
+      expect(component.photoVersion()).toBe(1);
+      expect(clientImageApi.get).toHaveBeenCalledTimes(2);
+    });
+
+    it('refuses a file that is not a JPEG or PNG, without calling the API', async () => {
+      const pdf = new File(['%PDF-1.4'], 'scan.jpg', { type: 'image/jpeg' });
+
+      await component.onPhotoSelected(choose(pdf).event);
+
+      expect(clientImageApi.upload).not.toHaveBeenCalled();
+      expect(notifications.error).toHaveBeenCalledWith('CLIENTS.PHOTO.INVALID_TYPE');
+    });
+
+    it('refuses a file over 5 MB, without calling the API', async () => {
+      await component.onPhotoSelected(choose(png(5 * 1024 * 1024 + 1)).event);
+
+      expect(clientImageApi.upload).not.toHaveBeenCalled();
+      expect(notifications.error).toHaveBeenCalledWith('CLIENTS.PHOTO.TOO_LARGE');
+    });
+
+    it('refuses a file the browser cannot decode, without calling the API', async () => {
+      vi.stubGlobal('createImageBitmap', vi.fn().mockRejectedValue(new Error('broken')));
+
+      await component.onPhotoSelected(choose(png()).event);
+
+      expect(clientImageApi.upload).not.toHaveBeenCalled();
+      expect(notifications.error).toHaveBeenCalledWith('CLIENTS.PHOTO.UNREADABLE');
+    });
+
+    /**
+     * `errorInterceptor` toasts the failure; a second toast from the screen would repeat it. The
+     * adapter spec proves the interceptor's one toast end to end.
+     */
+    it('leaves a failed upload to the global error toast, and clears its own progress', async () => {
+      clientImageApi.upload.mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status: 403, error: '<!doctype html>' })),
+      );
+
+      await component.onPhotoSelected(choose(png()).event);
+
+      expect(notifications.error).not.toHaveBeenCalled();
+      expect(component.photoPresent()).toBe(false);
+      expect(component.photoUploading()).toBe(false);
+    });
+
+    it('removes the photo after confirmation and falls back to the initials', async () => {
+      clientImageApi.get.mockReturnValue(of(PHOTO));
+      reloadWith(true);
+      expect(byTestId('client-avatar-img')).not.toBeNull();
+      vi.spyOn(TestBed.inject(DialogService), 'confirm').mockResolvedValue(true);
+
+      await component.onRemovePhoto();
+      fixture.detectChanges();
+
+      expect(clientImageApi.remove).toHaveBeenCalledWith(123);
+      expect(component.photoPresent()).toBe(false);
+      expect(byTestId('client-avatar-img')).toBeNull();
+      expect(byTestId('client-avatar-initials')).not.toBeNull();
+      // Nothing to read once the photo is gone.
+      expect(clientImageApi.get).toHaveBeenCalledTimes(1);
+      expect(notifications.success).toHaveBeenCalledWith('CLIENTS.PHOTO.REMOVED');
+    });
+
+    it('does nothing when the removal is not confirmed', async () => {
+      reloadWith(true);
+      vi.spyOn(TestBed.inject(DialogService), 'confirm').mockResolvedValue(false);
+
+      await component.onRemovePhoto();
+
+      expect(clientImageApi.remove).not.toHaveBeenCalled();
+      expect(component.photoPresent()).toBe(true);
+    });
+
+    it('keeps the photo when removal fails, leaving the report to the global error toast', async () => {
+      reloadWith(true);
+      vi.spyOn(TestBed.inject(DialogService), 'confirm').mockResolvedValue(true);
+      clientImageApi.remove.mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status: 403 })),
+      );
+
+      await component.onRemovePhoto();
+
+      expect(component.photoPresent()).toBe(true);
+      expect(notifications.error).not.toHaveBeenCalled();
     });
   });
 
