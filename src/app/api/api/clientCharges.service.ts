@@ -33,6 +33,8 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
+import { ClientChargeData } from '../model/clientChargeData';
+// @ts-ignore
 import { DeleteClientsClientIdChargesChargeIdResponse } from '../model/deleteClientsClientIdChargesChargeIdResponse';
 // @ts-ignore
 import { GetClientsChargesPageItems } from '../model/getClientsChargesPageItems';
@@ -238,7 +240,7 @@ export class ClientChargesService extends BaseService {
 
     /**
      * Retrieve a Client Charge
-     * Example Requests: clients/1/charges/1   clients/1/charges/1?fields&#x3D;name,id
+     * Example Requests: clients/1/charges/1
      * @endpoint get /v1/clients/{clientId}/charges/{chargeId}
      * @param clientId clientId
      * @param chargeId chargeId
@@ -311,9 +313,9 @@ export class ClientChargesService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<string>;
-    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<string>>;
-    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<string>>;
+    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ClientChargeData>;
+    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ClientChargeData>>;
+    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ClientChargeData>>;
     public getClientsClientIdChargesTemplate(clientId: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (clientId === null || clientId === undefined) {
             throw new Error('Required parameter clientId was null or undefined when calling getClientsClientIdChargesTemplate.');
@@ -352,7 +354,7 @@ export class ClientChargesService extends BaseService {
 
         let localVarPath = `/v1/clients/${this.configuration.encodeParam({name: "clientId", value: clientId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}/charges/template`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<string>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ClientChargeData>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,

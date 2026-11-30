@@ -24,30 +24,91 @@
  */
 
 import { CommandProcessingSubResourceResult } from './commandProcessingSubResourceResult';
+import { InteropIdentifierData } from './interopIdentifierData';
 import { ExternalId } from './externalId';
 
 
 export interface InteropAccountData { 
+    accountBalance: number;
+    accountId: string;
+    accountType?: InteropAccountData.AccountTypeEnum;
+    activatedOn: string;
+    availableBalance: number;
+    balanceOn?: string;
     changes?: { [key: string]: object; };
     clientId?: number;
     commandId?: number;
     creditBureauReportData?: { [key: string]: object; };
+    currency: string;
+    depositType?: InteropAccountData.DepositTypeEnum;
     externalIdOrNull?: ExternalId;
     glimId?: number;
     groupId?: number;
     gsimId?: number;
+    identifiers: Array<InteropIdentifierData>;
     loanExternalId?: ExternalId;
     loanId?: number;
     officeId?: number;
     productId?: number;
+    productName: string;
     resourceExternalId?: ExternalId;
     resourceId?: number;
     resourceIdentifier?: string;
     rollbackTransaction?: boolean;
+    savingProductId: string;
     savingsId?: number;
+    shortProductName: string;
+    status: InteropAccountData.StatusEnum;
+    statusUpdateOn?: string;
     subResourceExternalId?: ExternalId;
     subResourceId?: number;
     subResources?: Array<CommandProcessingSubResourceResult>;
+    subStatus?: InteropAccountData.SubStatusEnum;
     transactionId?: string;
+    withdrawnOn?: string;
 }
+export namespace InteropAccountData {
+    export const AccountTypeEnum = {
+        Invalid: 'INVALID',
+        Individual: 'INDIVIDUAL',
+        Group: 'GROUP',
+        Jlg: 'JLG',
+        Glim: 'GLIM',
+        Gsim: 'GSIM'
+    } as const;
+    export type AccountTypeEnum = typeof AccountTypeEnum[keyof typeof AccountTypeEnum];
+    export const DepositTypeEnum = {
+        DepositAccountTypeInvalid: 'depositAccountType.invalid',
+        DepositAccountTypeSavingsDeposit: 'depositAccountType.savingsDeposit',
+        DepositAccountTypeFixedDeposit: 'depositAccountType.fixedDeposit',
+        DepositAccountTypeRecurringDeposit: 'depositAccountType.recurringDeposit',
+        DepositAccountTypeCurrentDeposit: 'depositAccountType.currentDeposit'
+    } as const;
+    export type DepositTypeEnum = typeof DepositTypeEnum[keyof typeof DepositTypeEnum];
+    export const StatusEnum = {
+        Invalid: 'INVALID',
+        SubmittedAndPendingApproval: 'SUBMITTED_AND_PENDING_APPROVAL',
+        Approved: 'APPROVED',
+        Active: 'ACTIVE',
+        TransferInProgress: 'TRANSFER_IN_PROGRESS',
+        TransferOnHold: 'TRANSFER_ON_HOLD',
+        WithdrawnByApplicant: 'WITHDRAWN_BY_APPLICANT',
+        Rejected: 'REJECTED',
+        Closed: 'CLOSED',
+        PreMatureClosure: 'PRE_MATURE_CLOSURE',
+        Matured: 'MATURED'
+    } as const;
+    export type StatusEnum = typeof StatusEnum[keyof typeof StatusEnum];
+    export const SubStatusEnum = {
+        None: 'NONE',
+        Inactive: 'INACTIVE',
+        Dormant: 'DORMANT',
+        Escheat: 'ESCHEAT',
+        Block: 'BLOCK',
+        BlockCredit: 'BLOCK_CREDIT',
+        BlockDebit: 'BLOCK_DEBIT'
+    } as const;
+    export type SubStatusEnum = typeof SubStatusEnum[keyof typeof SubStatusEnum];
+}
+
 

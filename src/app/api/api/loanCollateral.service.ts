@@ -132,7 +132,7 @@ export class LoanCollateralService extends BaseService {
 
     /**
      * List Loan Collaterals
-     * Example Requests:  loans/1/collaterals   loans/1/collaterals?fields&#x3D;value,description
+     * Example Requests:  loans/1/collaterals
      * @endpoint get /v1/loans/{loanId}/collaterals
      * @param loanId loanId
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -195,7 +195,7 @@ export class LoanCollateralService extends BaseService {
 
     /**
      * Retrieve a Collateral
-     * Example Requests:  /loans/1/collaterals/1   /loans/1/collaterals/1?fields&#x3D;description,description
+     * Example Requests:  /loans/1/collaterals/1
      * @endpoint get /v1/loans/{loanId}/collaterals/{collateralId}
      * @param loanId loanId
      * @param collateralId collateralId

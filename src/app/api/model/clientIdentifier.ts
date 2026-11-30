@@ -23,14 +23,24 @@
  * Do not edit the class manually.
  */
 
+import { CodeValue } from './codeValue';
+import { Client } from './client';
 
 
 export interface ClientIdentifier { 
+    active?: number;
+    client?: Client;
     createdBy: number;
     createdDate: string;
+    description?: string;
+    documentKey?: string;
+    documentType?: CodeValue;
+    expiryDate?: string;
     id?: number;
+    issuanceDate?: string;
     lastModifiedBy: number;
     lastModifiedDate: string;
     'new'?: boolean;
+    status?: number;
 }
 
