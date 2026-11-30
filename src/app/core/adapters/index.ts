@@ -57,6 +57,7 @@ export * from './api/user.api';
 export * from './api/scheduler-job.api';
 export * from './api/share-dividend.api';
 export * from './api/audit.api';
+export * from './api/client-image.api';
 
 // The default implementations each token resolves to. Exported so a deployment swapping one
 // can name what it is replacing, and so a TestBed can ask for the real thing explicitly.
@@ -83,3 +84,4 @@ export { FineractUserApi } from './api/fineract-user.api';
 export { FineractSchedulerJobApi } from './api/fineract-scheduler-job.api';
 export { FineractShareDividendApi } from './api/fineract-share-dividend.api';
 export { FineractAuditApi } from './api/fineract-audit.api';
+export { FineractClientImageApi } from './api/fineract-client-image.api';

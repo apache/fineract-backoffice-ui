@@ -172,6 +172,7 @@
   "DefaultService": [
     "deleteEmailCampaignResourceId",
     "deleteEmailResourceId",
+    "deleteEntityTypeEntityIdImages",
     "deleteInternalExternalevents",
     "deleteOfficetransactionsTransactionId",
     "deleteSmscampaignsCampaignId",
@@ -183,6 +184,7 @@
     "getEmailFailedEmail",
     "getEmailPendingEmail",
     "getEmailSentEmail",
+    "getEntityTypeEntityIdImages",
     "getInternalExternalevents",
     "getOfficetransactions",
     "getOfficetransactionsTemplate",

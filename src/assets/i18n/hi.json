@@ -1371,7 +1371,23 @@
       "NOT_FOUND": "यह ग्राहक मौजूद नहीं है, या इसे देखने की आपको अनुमति नहीं है।"
     },
     "TRANSFER_TYPE_ACCOUNT_TRANSFER": "खाता अंतरण",
-    "TRANSFER_TYPE_LOAN_REPAYMENT": "ऋण चुकौती"
+    "TRANSFER_TYPE_LOAN_REPAYMENT": "ऋण चुकौती",
+    "PHOTO": {
+      "UPLOAD": "फ़ोटो अपलोड करें",
+      "REPLACE": "फ़ोटो बदलें",
+      "REMOVE": "फ़ोटो हटाएँ",
+      "CHOOSE_FILE": "एक फ़ोटो चुनें",
+      "TAKE": "फ़ोटो खींचें",
+      "CAMERA_INPUT": "कैमरे से फ़ोटो खींचें",
+      "ALT": "{{name}} की फ़ोटो",
+      "UPLOADING": "फ़ोटो अपलोड हो रही है",
+      "UPLOADED": "फ़ोटो अपलोड हो गई।",
+      "REMOVED": "फ़ोटो हटा दी गई।",
+      "CONFIRM_REMOVE": "क्या इस ग्राहक की फ़ोटो हटानी है? इसे पूर्ववत नहीं किया जा सकता।",
+      "INVALID_TYPE": "कोई JPEG या PNG छवि चुनें।",
+      "TOO_LARGE": "फ़ोटो 5 MB से बड़ी है। कोई छोटी फ़ाइल चुनें।",
+      "UNREADABLE": "यह छवि पढ़ी नहीं जा सकी। कोई दूसरी फ़ाइल आज़माएँ।"
+    }
   },
   "WORK_QUEUES": {
     "TITLE": "अनुमोदन कतारें",
