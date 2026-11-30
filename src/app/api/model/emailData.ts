@@ -23,6 +23,7 @@
  * Do not edit the class manually.
  */
 
+import { ReportData } from './reportData';
 import { EnumOptionData } from './enumOptionData';
 
 
@@ -40,7 +41,7 @@ export interface EmailData {
     sentDate?: string;
     staffId?: number;
     status?: EnumOptionData;
-    stretchyReport?: object;
+    stretchyReport?: ReportData;
     stretchyReportParamDateOptions?: Array<EnumOptionData>;
     stretchyReportParamMap?: string;
 }

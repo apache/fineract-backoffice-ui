@@ -46,6 +46,9 @@ export interface GetLoansLoanIdLoanTransactionEnumData {
     contra?: boolean;
     contractTermination?: boolean;
     creditBalanceRefund?: boolean;
+    deferredCharge?: boolean;
+    deferredChargeAmortization?: boolean;
+    deferredChargeAmortizationAdjustment?: boolean;
     disbursement?: boolean;
     goodwillCredit?: boolean;
     id?: number;

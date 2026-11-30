@@ -24,12 +24,14 @@
  */
 
 import { PostProductsPaymentChannelToFundSourceMappings } from './postProductsPaymentChannelToFundSourceMappings';
+import { PostProductsChargesSelected } from './postProductsChargesSelected';
 
 
 /**
  * PutProductsTypeProductIdRequest
  */
 export interface PutProductsTypeProductIdRequest { 
+    chargesSelected?: Set<PostProductsChargesSelected>;
     description?: string;
     locale?: string;
     paymentChannelToFundSourceMappings?: Set<PostProductsPaymentChannelToFundSourceMappings>;
