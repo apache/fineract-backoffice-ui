@@ -32,6 +32,10 @@ export interface PostClientsClientIdChargesChargeIdResponse {
     clientId?: number;
     officeId?: number;
     resourceId?: number;
+    /**
+     * Savings account funding the payment, when supplied
+     */
+    savingsId?: number;
     subResourceExternalId?: string;
     transactionId?: number;
 }

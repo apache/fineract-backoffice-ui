@@ -24,6 +24,7 @@
  */
 
 import { CommandProcessingSubResourceResult } from './commandProcessingSubResourceResult';
+import { InteropIdentifierData } from './interopIdentifierData';
 import { ExternalId } from './externalId';
 
 
@@ -36,6 +37,7 @@ export interface InteropIdentifiersResponseData {
     glimId?: number;
     groupId?: number;
     gsimId?: number;
+    identifiers: Array<InteropIdentifierData>;
     loanExternalId?: ExternalId;
     loanId?: number;
     officeId?: number;
