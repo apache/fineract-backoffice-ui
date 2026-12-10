@@ -23,29 +23,30 @@ name: Fineract Signed Commits Check
 # this, and why the trigger below is what it is — lives in
 # .github/scripts/check-commit-signatures.js.
 #
-# Two things follow from `pull_request_target` and are easy to trip over:
+# It runs on `workflow_run`, after signed-commit-signal.yml completes for a pull request, as
+# ASF's GitHub Actions policy asks instead of `pull_request_target`:
 #
-#   - The copy of this workflow that runs is the one on the **base branch**. A pull request
-#     editing this file cannot change the check applied to it. That is deliberate: under
-#     `pull_request`, a contributor could weaken their own gate, and did.
+#   - The copy of this workflow that runs is the one on the **default branch**. A pull request
+#     editing this file or the script cannot change the check applied to it.
 #   - Nothing here may check out or execute the pull request's code. Writable token plus
 #     untrusted code is the "pwn request" vulnerability. The checkout below is ref-less and
-#     sparse, so it yields this repository's base branch and nothing from the fork.
+#     sparse, so it yields this repository's default branch and nothing from the fork.
 #
-# This is early feedback, not the enforcement boundary. Branch protection's "Require signed
-# commits" is enforced by GitHub itself and cannot be edited by any workflow; this check
-# exists so a contributor is told *which* of several distinct problems they have, and how to
-# fix it, before they run into that.
+# The verdict is published as the "Signed commits" commit status on the pull request's head,
+# because a `workflow_run` run does not appear among the pull request's checks.
+#
+# This is feedback, not an enforcement boundary: nothing here blocks a merge by itself.
 
 on:
   # zizmor: ignore[dangerous-triggers] — required to comment on fork pull requests, and safe
   # here: no checkout of the pull request's code, and the only input is the GitHub API's own
   # verification verdict.
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ['Signed Commits Signal']
+    types: [completed]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: true
 
 permissions: {}
@@ -53,13 +54,15 @@ permissions: {}
 jobs:
   verify-signatures:
     name: Verify Commit Signatures
+    if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read # ref-less checkout of this repository's base branch
+      contents: read # ref-less checkout of this repository's default branch
       pull-requests: write # the explanatory comment
+      statuses: write # the verdict on the pull request's head commit
     steps:
-      # No `ref:`. On `pull_request_target` this resolves to the base branch of *this*
+      # No `ref:`. On `workflow_run` this resolves to the default branch of *this*
       # repository, never the pull request's head — which is what makes the writable token
       # above safe to hold. Only the script directory is fetched.
       - name: Check out this repository's scripts

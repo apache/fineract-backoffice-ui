@@ -675,11 +675,11 @@ What it reliably catches here:
   comment. Dependabot reads that comment, so keep it accurate.
 - **`artipacked`** — `persist-credentials: false` on every checkout.
 - **`cache-poisoning`** — caching actions in a workflow that can write.
-- **`dangerous-triggers`** — `workflow_run` in `pr-comments.yml` carries a documented
-  `# zizmor: ignore[dangerous-triggers]`. It is the one suppression this repository adds on
-  top of the baseline, and it is load-bearing: removing it produces a `high` finding. The
-  reasoning is in that workflow's header — no checkout of the pull request's code, and the
-  downloaded artifact is treated as untrusted data.
+- **`dangerous-triggers`** — `workflow_run` in `pr-comments.yml` and `signed-commit.yml`
+  carries a documented `# zizmor: ignore[dangerous-triggers]`. The suppression is
+  load-bearing: removing it produces a `high` finding. The reasoning is in each workflow's
+  header — no checkout of the pull request's code, and anything the triggering run produced is
+  treated as untrusted data.
 
 To check before pushing (the image cannot mount every path; copy the workflows
 somewhere Docker is allowed to read):

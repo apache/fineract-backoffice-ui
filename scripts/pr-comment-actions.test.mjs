@@ -22,8 +22,8 @@
  *
  *   node --test "scripts/*.test.mjs"
  *
- * Two are `pull_request_target` (signatures, welcome) and one is `workflow_run` (the E2E
- * summaries and the change diagram). The properties worth pinning are the ones that keep
+ * One is `pull_request_target` (welcome) and two are `workflow_run` (signatures, and the
+ * E2E summaries with the change diagram). The properties worth pinning are the ones that keep
  * them safe and quiet: exactly one comment per pull request however many times it is pushed,
  * the comment removed again once the problem is fixed, and no attacker-controlled text turned
  * into a live `@mention`.
@@ -45,7 +45,7 @@ import checkSignatures from '../.github/scripts/check-commit-signatures.js';
 import publishSummaries from '../.github/scripts/post-e2e-comments.js';
 import welcome from '../.github/scripts/welcome-contributor.js';
 
-const { buildBody, groupByReason, defuseReferences, MARKER } = checkSignatures;
+const { buildBody, groupByReason, defuseReferences, MARKER, STATUS_CONTEXT } = checkSignatures;
 
 /** A commit as `pulls.listCommits` returns it. */
 function commit(sha, { verified = false, reason = 'no_user', message = 'chore: a change' } = {}) {
@@ -57,17 +57,22 @@ function commit(sha, { verified = false, reason = 'no_user', message = 'chore: a
  * on a rendered string.
  */
 function fakeGithub({ comments = [], commits = [] } = {}) {
-  const calls = { created: [], updated: [], deleted: [] };
+  const calls = { created: [], updated: [], deleted: [], statuses: [] };
+  const pulls = [{ number: 7, head: { sha: HEAD_SHA, repo: { full_name: FORK } } }];
   const github = {
     paginate: async (fn) => fn(),
     rest: {
+      repos: {
+        listPullRequestsAssociatedWithCommit: async () => ({ data: pulls }),
+        createCommitStatus: async (args) => calls.statuses.push(args),
+      },
       issues: {
         listComments: async () => comments,
         createComment: async (args) => calls.created.push(args),
         updateComment: async (args) => calls.updated.push(args),
         deleteComment: async (args) => calls.deleted.push(args),
       },
-      pulls: { listCommits: async () => commits },
+      pulls: { listCommits: async () => commits, list: async () => ({ data: pulls }) },
     },
   };
   return { github, calls };
@@ -90,6 +95,18 @@ function fakeCore() {
 const context = { repo: { owner: 'apache', repo: 'fineract-backoffice-ui' } };
 const pullEvent = (pull) => ({ ...context, payload: { pull_request: pull } });
 
+const HEAD_SHA = 'c0ffee1c0ffee1c0ffee1c0ffee1c0ffee1c0ffe';
+const FORK = 'contributor/fineract-backoffice-ui';
+
+/** The signal workflow completing for a pull request from a fork. */
+const signalEvent = (headSha = HEAD_SHA) => ({
+  ...context,
+  runId: 11,
+  payload: {
+    workflow_run: { head_sha: headSha, head_branch: 'topic', head_repository: { full_name: FORK } },
+  },
+});
+
 /* ---------------------------------------------------------------- signatures */
 
 test('a fully verified pull request fails nothing and posts no comment', async () => {
@@ -98,19 +115,25 @@ test('a fully verified pull request fails nothing and posts no comment', async (
   });
   const { core, state } = fakeCore();
 
-  await checkSignatures({ github, context: pullEvent({ number: 7 }), core });
+  await checkSignatures({ github, context: signalEvent(), core });
 
   assert.equal(state.failed, null);
   assert.equal(calls.created.length, 0);
+  assert.equal(calls.statuses[0].state, 'success');
+  assert.equal(calls.statuses[0].sha, HEAD_SHA);
 });
 
 test('an unverified commit fails the check and comments once', async () => {
   const { github, calls } = fakeGithub({ commits: [commit('deadbeef')] });
   const { core, state } = fakeCore();
 
-  await checkSignatures({ github, context: pullEvent({ number: 7 }), core });
+  await checkSignatures({ github, context: signalEvent(), core });
 
-  assert.match(state.failed, /1 of 1 commit/);
+  assert.equal(calls.statuses[0].state, 'failure');
+  assert.equal(calls.statuses[0].context, STATUS_CONTEXT);
+  assert.match(calls.statuses[0].description, /1 of 1 commit/);
+  // The run belongs to the default branch, so the verdict must not fail it.
+  assert.equal(state.failed, null);
   assert.equal(calls.created.length, 1);
   assert.ok(calls.created[0].body.includes(MARKER));
   assert.ok(calls.created[0].body.includes('deadbee'));
@@ -121,7 +144,7 @@ test('a re-run updates the existing comment instead of adding a second', async (
   const { github, calls } = fakeGithub({ comments: [existing], commits: [commit('deadbeef')] });
   const { core } = fakeCore();
 
-  await checkSignatures({ github, context: pullEvent({ number: 7 }), core });
+  await checkSignatures({ github, context: signalEvent(), core });
 
   assert.equal(calls.created.length, 0);
   assert.equal(calls.updated.length, 1);
@@ -136,7 +159,7 @@ test('fixing the signatures removes the comment the failure left behind', async 
   });
   const { core, state } = fakeCore();
 
-  await checkSignatures({ github, context: pullEvent({ number: 7 }), core });
+  await checkSignatures({ github, context: signalEvent(), core });
 
   assert.equal(state.failed, null);
   assert.equal(calls.deleted.length, 1);
@@ -148,10 +171,28 @@ test('a human comment quoting the marker is never overwritten', async () => {
   const { github, calls } = fakeGithub({ comments: [human], commits: [commit('deadbeef')] });
   const { core } = fakeCore();
 
-  await checkSignatures({ github, context: pullEvent({ number: 7 }), core });
+  await checkSignatures({ github, context: signalEvent(), core });
 
   assert.equal(calls.updated.length, 0);
   assert.equal(calls.created.length, 1);
+});
+
+test('a commit that is no longer the head of a pull request is left alone', async () => {
+  const { github, calls } = fakeGithub({ commits: [commit('deadbeef')] });
+  const { core } = fakeCore();
+
+  await checkSignatures({ github, context: signalEvent('0'.repeat(40)), core });
+
+  assert.equal(calls.statuses.length, 0);
+  assert.equal(calls.created.length, 0);
+});
+
+test('the privileged workflow listens for the signal workflow by its exact name', () => {
+  const read = (file) =>
+    readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8');
+  const [, name] = /^name: (.+)$/m.exec(read('signed-commit-signal.yml'));
+
+  assert.ok(read('signed-commit.yml').includes(`workflows: ['${name}']`));
 });
 
 test('each reason is explained once, with its own remedy', () => {
@@ -340,7 +381,6 @@ const DIAGRAM = [
 ].join('\n');
 
 const THIS_REPO = `${context.repo.owner}/${context.repo.repo}`;
-const HEAD_SHA = 'c0ffee1c0ffee1c0ffee1c0ffee1c0ffee1c0ffe';
 
 /**
  * A `workflow_run` completion for an open pull request in this repository.

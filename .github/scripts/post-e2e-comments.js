@@ -280,3 +280,4 @@ module.exports.SUMMARIES_DIR = SUMMARIES_DIR;
 module.exports.defuseReferences = defuseReferences;
 module.exports.describeSummariesDir = describeSummariesDir;
 module.exports.readSummary = readSummary;
+module.exports.resolvePullRequest = resolvePullRequest;
