@@ -103,31 +103,38 @@ function entityOf(code: string): string | null {
         @if (item.divider) {
           <li class="nav-divider"></li>
         } @else if (item.children) {
-  <li>
-    <div class="nav-group">
-      <button
-        type="button"
-        class="nav-group-header"
-        (click)="toggleGroup(item.id ?? item.labelKey)"
-        [attr.aria-expanded]="isGroupExpanded(item.id ?? item.labelKey)"
-      >
-        <span class="nav-group-label">{{ item.labelKey | appTranslate }}</span>
-        <ion-icon
-          class="nav-group-chevron"
-          [name]="isGroupExpanded(item.id ?? item.labelKey) ? 'chevron-down-outline' : 'chevron-forward-outline'"
-          aria-hidden="true"
-        ></ion-icon>
-      </button>
-      @if (isGroupExpanded(item.id ?? item.labelKey)) {
-        <ul class="nav-sub-list">
-          <ng-container
-            *ngTemplateOutlet="itemList; context: { items: item.children, depth: depth + 1 }"
-          ></ng-container>
-        </ul>
-      }
-    </div>
-  </li>
-} @else if (item.kind === 'external') {
+          <li>
+            <div class="nav-group">
+              <button
+                type="button"
+                class="nav-group-header"
+                (click)="toggleGroup(item.id ?? item.labelKey)"
+                [attr.aria-expanded]="isGroupExpanded(item.id ?? item.labelKey)"
+              >
+                <span class="nav-group-label">{{ item.labelKey | appTranslate }}</span>
+                <ion-icon
+                  class="nav-group-chevron"
+                  [name]="
+                    isGroupExpanded(item.id ?? item.labelKey)
+                      ? 'chevron-down-outline'
+                      : 'chevron-forward-outline'
+                  "
+                  aria-hidden="true"
+                ></ion-icon>
+              </button>
+              @if (isGroupExpanded(item.id ?? item.labelKey)) {
+                <ul class="nav-sub-list">
+                  <ng-container
+                    *ngTemplateOutlet="
+                      itemList;
+                      context: { items: item.children, depth: depth + 1 }
+                    "
+                  ></ng-container>
+                </ul>
+              }
+            </div>
+          </li>
+        } @else if (item.kind === 'external') {
           <li>
             <!--
               A deployment's link to a system that sits beside Fineract. 'rel' is not optional:
@@ -322,42 +329,42 @@ function entityOf(code: string): string | null {
         padding: 0;
       }
       .nav-group-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0.5rem 1.5rem;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  /* #7f8c8d on the #2c3e50 sidebar is 3.16:1 — these are 12px labels, so
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 0.5rem 1.5rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        /* #7f8c8d on the #2c3e50 sidebar is 3.16:1 — these are 12px labels, so
      they need 4.5:1, not the 3:1 large-text allowance. This is 5.1:1. */
-  color: #a3b4b5;
-  font-weight: 700;
-  letter-spacing: 1px;
-  white-space: nowrap;
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  transition: color 0.2s;
-}
-.nav-group-header:hover {
-  color: #fff;
-}
-.nav-group-header:focus-visible {
-  outline: 2px solid var(--primary-color);
-  outline-offset: -2px;
-}
-.nav-group-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.nav-group-chevron {
-  font-size: 14px;
-  margin-left: 0.5rem;
-  flex-shrink: 0;
-  transition: transform 0.2s;
-}
+        color: #a3b4b5;
+        font-weight: 700;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        background: none;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+        transition: color 0.2s;
+      }
+      .nav-group-header:hover {
+        color: #fff;
+      }
+      .nav-group-header:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: -2px;
+      }
+      .nav-group-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nav-group-chevron {
+        font-size: 14px;
+        margin-left: 0.5rem;
+        flex-shrink: 0;
+        transition: transform 0.2s;
+      }
       :host-context([data-theme='dark']) .nav-group-header {
         /* 0.4 alpha composites to roughly the same 3.2:1 as the light theme. */
         color: rgba(255, 255, 255, 0.7);
@@ -465,7 +472,7 @@ export class SidebarComponent {
     if (held.length === 0) return null;
     return summarisePermissions(held);
   }
-  
+
   /**
    * Tracks which navigation groups are expanded.
    *
