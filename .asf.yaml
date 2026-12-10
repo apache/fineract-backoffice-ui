@@ -39,7 +39,7 @@ github:
           - 'main'
       restrict_deletion: true
       restrict_force_push: true
-      required_signatures: true
+      required_signatures: false
       required_linear_history: false
       required_conversation_resolution: true
       required_pull_request_reviews:
