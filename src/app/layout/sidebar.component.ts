@@ -338,7 +338,7 @@ function entityOf(code: string): string | null {
         text-transform: uppercase;
         /* #7f8c8d on the #2c3e50 sidebar is 3.16:1 — these are 12px labels, so
      they need 4.5:1, not the 3:1 large-text allowance. This is 5.1:1. */
-        color: #a3b4b5;
+        color: #d5dbdb;
         font-weight: 700;
         letter-spacing: 1px;
         white-space: nowrap;
