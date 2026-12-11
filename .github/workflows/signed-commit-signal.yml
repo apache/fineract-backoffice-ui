@@ -18,9 +18,9 @@
 
 name: Signed Commits Signal
 
-# Does nothing but complete, which starts signed-commit.yml through `workflow_run`. The
-# verification and the comment happen there, from the default branch's copy, so this file holds
-# no token and checks nothing out.
+# Does nothing but complete, which starts signed-commit.yml and welcome-contributor.yml
+# through `workflow_run`. The work and the comments happen there, from the default branch's
+# copy, so this file holds no token and checks nothing out.
 
 on:
   pull_request:

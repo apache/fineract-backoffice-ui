@@ -22,14 +22,14 @@
  *
  *   node --test "scripts/*.test.mjs"
  *
- * One is `pull_request_target` (welcome) and two are `workflow_run` (signatures, and the
- * E2E summaries with the change diagram). The properties worth pinning are the ones that keep
+ * All three run on `workflow_run` (signatures, welcome, and the E2E summaries with the change
+ * diagram). The properties worth pinning are the ones that keep
  * them safe and quiet: exactly one comment per pull request however many times it is pushed,
  * the comment removed again once the problem is fixed, and no attacker-controlled text turned
  * into a live `@mention`.
  *
- * None of them can be exercised on the pull request that changes it — both trigger types run
- * the copy of the workflow on the base branch — so these tests are the only pre-merge check
+ * None of them can be exercised on the pull request that changes it — `workflow_run` runs
+ * the copy of the workflow on the default branch — so these tests are the only pre-merge check
  * that the logic is right. The publisher's tests go further and pin its *agreement with the
  * workflow files*, because getting that wrong is what silently dropped the change-diagram
  * comment from every pull request for six weeks.
@@ -56,9 +56,9 @@ function commit(sha, { verified = false, reason = 'no_user', message = 'chore: a
  * Records what the script asked the API to do, so a test can assert on the calls rather than
  * on a rendered string.
  */
-function fakeGithub({ comments = [], commits = [] } = {}) {
+function fakeGithub({ comments = [], commits = [], author = {} } = {}) {
   const calls = { created: [], updated: [], deleted: [], statuses: [] };
-  const pulls = [{ number: 7, head: { sha: HEAD_SHA, repo: { full_name: FORK } } }];
+  const pulls = [{ number: 7, head: { sha: HEAD_SHA, repo: { full_name: FORK } }, ...author }];
   const github = {
     paginate: async (fn) => fn(),
     rest: {
@@ -93,8 +93,6 @@ function fakeCore() {
 }
 
 const context = { repo: { owner: 'apache', repo: 'fineract-backoffice-ui' } };
-const pullEvent = (pull) => ({ ...context, payload: { pull_request: pull } });
-
 const HEAD_SHA = 'c0ffee1c0ffee1c0ffee1c0ffee1c0ffee1c0ffe';
 const FORK = 'contributor/fineract-backoffice-ui';
 
@@ -187,12 +185,14 @@ test('a commit that is no longer the head of a pull request is left alone', asyn
   assert.equal(calls.created.length, 0);
 });
 
-test('the privileged workflow listens for the signal workflow by its exact name', () => {
+test('the privileged workflows listen for the signal workflow by its exact name', () => {
   const read = (file) =>
     readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8');
   const [, name] = /^name: (.+)$/m.exec(read('signed-commit-signal.yml'));
 
-  assert.ok(read('signed-commit.yml').includes(`workflows: ['${name}']`));
+  for (const file of ['signed-commit.yml', 'welcome-contributor.yml']) {
+    assert.ok(read(file).includes(`workflows: ['${name}']`), file);
+  }
 });
 
 test('each reason is explained once, with its own remedy', () => {
@@ -265,27 +265,36 @@ test('every heading is preceded by a blank line', () => {
 
 /* ------------------------------------------------------------------ welcome */
 
-test('a first-time contributor is greeted', async () => {
-  const { github, calls } = fakeGithub();
-  const { core } = fakeCore();
+/** The pull request's author as the API reports them. */
+const by = (association, login = 'newcomer', type = 'User') => ({
+  author_association: association,
+  user: { login, type },
+});
 
-  await welcome({
-    github,
-    context: pullEvent({
-      number: 3,
-      author_association: 'FIRST_TIME_CONTRIBUTOR',
-      user: { login: 'newcomer', type: 'User' },
-    }),
-    core,
-  });
+async function welcomeWith(options, event = signalEvent()) {
+  const { github, calls } = fakeGithub(options);
+  const { core } = fakeCore();
+  await welcome({ github, context: event, core });
+  return calls;
+}
+
+test('a first-time contributor is greeted', async () => {
+  const calls = await welcomeWith({ author: by('FIRST_TIME_CONTRIBUTOR') });
 
   assert.equal(calls.created.length, 1);
+  assert.equal(calls.created[0].issue_number, 7);
   const body = calls.created[0].body;
   assert.ok(body.includes(welcome.MARKER));
   assert.match(body, /Code of Conduct/);
   assert.match(body, /dev@fineract\.apache\.org/);
   assert.match(body, /matrix\.to/);
   assert.match(body, /Verified/);
+});
+
+test('an author the API reports as NONE is greeted', async () => {
+  const calls = await welcomeWith({ author: by('NONE') });
+
+  assert.equal(calls.created.length, 1);
 });
 
 test('the greeting renders as Markdown, with every heading separated', () => {
@@ -309,53 +318,26 @@ test('every link in the greeting is an absolute URL', () => {
 });
 
 test('a returning contributor is not greeted again', async () => {
-  const { github, calls } = fakeGithub();
-  const { core } = fakeCore();
-
-  await welcome({
-    github,
-    context: pullEvent({
-      number: 3,
-      author_association: 'CONTRIBUTOR',
-      user: { login: 'regular', type: 'User' },
-    }),
-    core,
-  });
+  const calls = await welcomeWith({ author: by('CONTRIBUTOR', 'regular') });
 
   assert.equal(calls.created.length, 0);
 });
 
 test('a bot is not greeted', async () => {
-  const { github, calls } = fakeGithub();
-  const { core } = fakeCore();
-
-  await welcome({
-    github,
-    context: pullEvent({
-      number: 3,
-      author_association: 'FIRST_TIME_CONTRIBUTOR',
-      user: { login: 'dependabot[bot]', type: 'Bot' },
-    }),
-    core,
-  });
+  const calls = await welcomeWith({ author: by('NONE', 'dependabot[bot]', 'Bot') });
 
   assert.equal(calls.created.length, 0);
 });
 
-test('reopening a pull request does not stack up greetings', async () => {
+test('a later push does not stack up greetings', async () => {
   const existing = { id: 12, user: { type: 'Bot' }, body: `${welcome.MARKER}\nhello` };
-  const { github, calls } = fakeGithub({ comments: [existing] });
-  const { core } = fakeCore();
+  const calls = await welcomeWith({ comments: [existing], author: by('NONE') });
 
-  await welcome({
-    github,
-    context: pullEvent({
-      number: 3,
-      author_association: 'FIRST_TIME_CONTRIBUTOR',
-      user: { login: 'newcomer', type: 'User' },
-    }),
-    core,
-  });
+  assert.equal(calls.created.length, 0);
+});
+
+test('a commit that is no longer the head of a pull request greets nobody', async () => {
+  const calls = await welcomeWith({ author: by('NONE') }, signalEvent('0'.repeat(40)));
 
   assert.equal(calls.created.length, 0);
 });
