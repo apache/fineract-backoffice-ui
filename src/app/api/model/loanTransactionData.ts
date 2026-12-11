@@ -53,6 +53,7 @@ export interface LoanTransactionData {
     externalId?: ExternalId;
     externalLoanId?: ExternalId;
     feeChargesPortion?: number;
+    feeRefundCalculation?: boolean;
     fixedEmiAmount?: number;
     id?: number;
     interestPortion?: number;

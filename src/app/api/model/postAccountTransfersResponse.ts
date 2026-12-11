@@ -29,7 +29,14 @@
  * PostAccountTransfersResponse
  */
 export interface PostAccountTransfersResponse { 
+    /**
+     * The id of the account transfer details
+     */
     resourceId?: number;
     savingsId?: number;
+    /**
+     * The id of the account transfer transaction; use this id to undo the transfer
+     */
+    subResourceId?: number;
 }
 

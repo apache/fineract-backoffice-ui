@@ -27,6 +27,7 @@ import { Permission } from './permission';
 
 
 export interface Role { 
+    description?: string;
     disabled?: boolean;
     enabled?: boolean;
     id?: number;

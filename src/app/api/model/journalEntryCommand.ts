@@ -28,7 +28,10 @@ import { SingleDebitOrCreditEntryCommand } from './singleDebitOrCreditEntryComma
 
 export interface JournalEntryCommand { 
     accountNumber?: string;
-    accountingRuleId?: number;
+    /**
+     * ID of the accounting rule to apply
+     */
+    accountingRule?: number;
     amount?: number;
     bankNumber?: string;
     checkNumber?: string;
