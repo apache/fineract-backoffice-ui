@@ -25,12 +25,14 @@
  *
  * ## Who gets this
  *
- * `author_association === 'FIRST_TIME_CONTRIBUTOR' | 'FIRST_TIMER'` — GitHub's own judgement,
- * already in the event payload, so this costs no API call and cannot go stale. It means
- * "has not previously committed to this repository", so somebody whose earlier pull request
- * is still open counts as a first-timer again. That is a deliberate trade: greeting someone
- * twice is a small cost, and the alternative — a search query per opened pull request — adds
- * a rate-limited call and an index-lag failure mode to buy very little.
+ * `author_association` of `NONE`, `FIRST_TIME_CONTRIBUTOR` or `FIRST_TIMER`. The event
+ * payload used to name first-timers directly, but a `workflow_run` payload carries no author,
+ * so the pull request is read from the API — which reports somebody with nothing merged here
+ * as `NONE`. All three mean "has not previously committed to this repository", so somebody
+ * whose earlier pull request is still open counts as a first-timer again. That is a
+ * deliberate trade: greeting someone twice is a small cost, and the alternative — a search
+ * query per pull request — adds a rate-limited call and an index-lag failure mode to buy very
+ * little.
  *
  * Bots are skipped. Maintainers, members and past contributors are skipped.
  *
@@ -45,11 +47,13 @@
  *
  * ## Safety
  *
- * Runs on `pull_request_target` so it holds a token that can comment on fork pull requests.
- * It never checks out or executes the pull request's code; the only field taken from the
- * event is the author's login, which is defused before it reaches the body so a crafted
- * username cannot turn the greeting into a mention of somebody else.
+ * Runs on `workflow_run` so it holds a token that can comment on fork pull requests. It never
+ * checks out or executes the pull request's code; the only text taken from the pull request is
+ * the author's login, which is defused before it reaches the body so a crafted username cannot
+ * turn the greeting into a mention of somebody else.
  */
+
+const { resolvePullRequest } = require('./post-e2e-comments.js');
 
 const MARKER = '<!-- welcome-contributor -->';
 
@@ -60,7 +64,7 @@ const MATRIX_DEV = 'https://matrix.to/#/%23apache-fineract-dev:matrix.org';
 const DOCS = 'https://fineract.apache.org/docs/current/';
 const REPO = 'https://github.com/apache/fineract-backoffice-ui/blob/main';
 
-const WELCOMED_ASSOCIATIONS = new Set(['FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER']);
+const WELCOMED_ASSOCIATIONS = new Set(['NONE', 'FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER']);
 
 /**
  * A login is `[A-Za-z0-9-]` so it cannot itself contain an `@` or `#`, but the greeting is
@@ -125,10 +129,16 @@ async function alreadyWelcomed({ github, context, issueNumber }) {
 
 module.exports = async ({ github, context, core }) => {
   const log = core?.info ?? console.log;
-  const pull = context.payload.pull_request;
+  const run = context.payload.workflow_run;
 
+  if (!run) {
+    log('No workflow run in the event payload; nothing to do.');
+    return;
+  }
+
+  const pull = await resolvePullRequest({ github, context, run });
   if (!pull) {
-    log('No pull request in the event payload; nothing to do.');
+    log(`No open pull request for ${run.head_sha}; nothing to do.`);
     return;
   }
 

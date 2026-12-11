@@ -23,19 +23,24 @@ name: Welcome New Contributors
 # first change. The wording and the reasoning behind what is and is not included live in
 # .github/scripts/welcome-contributor.js.
 #
-# `pull_request_target` because a fork's `pull_request` run gets a read-only token and so
-# cannot comment — which would exclude exactly the people this is for. Nothing here checks
-# out or executes the pull request's code; the greeting is assembled from the base branch's
-# copy of the script and one field of the event payload.
+# It runs on `workflow_run`, after signed-commit-signal.yml completes for a pull request,
+# because a fork's `pull_request` run gets a read-only token and so cannot comment — which
+# would exclude exactly the people this is for. Nothing here checks out or executes the pull
+# request's code; the greeting is assembled from the default branch's copy of the script.
+#
+# Where GitHub holds a first-time contributor's workflows for approval, the greeting follows
+# that approval rather than the opening of the pull request.
 
 on:
   # zizmor: ignore[dangerous-triggers] — required to comment on fork pull requests, and safe
   # here: no checkout of the pull request's code and nothing from the fork is executed.
-  pull_request_target:
-    types: [opened, reopened]
+  workflow_run:
+    workflows: ['Signed Commits Signal']
+    types: [completed]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  # One at a time per head branch, so two quick pushes cannot both find no greeting yet.
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 permissions: {}
@@ -45,16 +50,12 @@ jobs:
     name: Post the welcome comment
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Cheap pre-filter so the job does not even start for the common case. The script checks
-    # this again, since it is the half that must stay correct if this condition is edited.
-    if: >-
-      github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR' ||
-      github.event.pull_request.author_association == 'FIRST_TIMER'
+    if: github.event.workflow_run.event == 'pull_request'
     permissions:
-      contents: read # ref-less checkout of this repository's base branch
+      contents: read # ref-less checkout of this repository's default branch
       pull-requests: write # the greeting itself
     steps:
-      # No `ref:`. On `pull_request_target` this is the base branch of *this* repository, not
+      # No `ref:`. On `workflow_run` this is the default branch of *this* repository, not
       # the pull request's head — which is what makes the writable token above safe to hold.
       - name: Check out this repository's scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
