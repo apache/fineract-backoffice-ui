@@ -224,15 +224,30 @@ export class OfficeTransactionFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.api.getOfficetransactionsTemplate().subscribe({
-      next: (raw: string) => {
-        try {
-          const template = JSON.parse(raw);
-          this.fromOfficeOptions.set(template.fromOfficeOptions || template.officesToOptions || []);
-          this.toOfficeOptions.set(template.toOfficeOptions || template.officesToOptions || []);
-        } catch {
-          this.fromOfficeOptions.set([]);
-          this.toOfficeOptions.set([]);
+      next: (data) => {
+        const raw: unknown = data;
+        let template: Record<string, unknown> = {};
+        if (typeof raw === 'string') {
+          try {
+            template = JSON.parse(raw) as Record<string, unknown>;
+          } catch {
+            template = {};
+          }
+        } else if (raw && typeof raw === 'object') {
+          template = raw as Record<string, unknown>;
         }
+        const offices =
+          (template['fromOfficeOptions'] as { id: number; name: string }[]) ||
+          (template['officesToOptions'] as { id: number; name: string }[]) ||
+          (template['allowedOffices'] as { id: number; name: string }[]) ||
+          [];
+        const toOffices =
+          (template['toOfficeOptions'] as { id: number; name: string }[]) ||
+          (template['officesToOptions'] as { id: number; name: string }[]) ||
+          (template['allowedOffices'] as { id: number; name: string }[]) ||
+          [];
+        this.fromOfficeOptions.set(offices);
+        this.toOfficeOptions.set(toOffices);
       },
       error: (err: unknown) => {
         console.error('Failed to load office transaction template', err);

@@ -34,7 +34,12 @@ import {
   IonTextarea,
   IonButton,
 } from '@ionic/angular/standalone';
-import { ClientIdentifierService, ClientIdentifierRequest, CodeValueData } from '../../../api';
+import {
+  ClientIdentifierService,
+  ClientIdentifierCreateRequest,
+  ClientIdentifierUpdateRequest,
+  CodeValueData,
+} from '../../../api';
 
 @Component({
   selector: 'app-client-identifier-form',
@@ -165,7 +170,7 @@ export class ClientIdentifierFormComponent implements OnInit {
   isEditMode = false;
   readonly documentTypes = signal<CodeValueData[]>([]);
 
-  readonly identifier = signal<ClientIdentifierRequest>({
+  readonly identifier = signal<Partial<ClientIdentifierCreateRequest>>({
     documentTypeId: undefined,
     documentKey: '',
     description: '',
@@ -211,7 +216,7 @@ export class ClientIdentifierFormComponent implements OnInit {
         .putClientsClientIdIdentifiersIdentifierId(
           this.clientId,
           this.identifierId!,
-          this.identifier(),
+          this.identifier() as ClientIdentifierUpdateRequest,
         )
         .subscribe({
           next: () => this.router.navigate([this.clientViewPath, this.clientId]),
@@ -219,7 +224,10 @@ export class ClientIdentifierFormComponent implements OnInit {
         });
     } else {
       this.identifierService
-        .postClientsClientIdIdentifiers(this.clientId, this.identifier())
+        .postClientsClientIdIdentifiers(
+          this.clientId,
+          this.identifier() as ClientIdentifierCreateRequest,
+        )
         .subscribe({
           next: () => this.router.navigate([this.clientViewPath, this.clientId]),
           error: (err) => console.error('Failed to create identifier', err),

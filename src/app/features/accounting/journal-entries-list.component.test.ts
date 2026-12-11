@@ -121,8 +121,8 @@ describe('JournalEntriesListComponent', () => {
       component.onApplyFilters();
 
       const args = journalEntriesServiceSpy.getJournalentries.mock.lastCall!;
-      expect(args[3] as unknown as string).toBe('01 January 2026');
-      expect(args[4] as unknown as string).toBe('31 January 2026');
+      expect(args[4]).toBe('01 January 2026');
+      expect(args[5]).toBe('31 January 2026');
     });
 
     it('resets every filter and reruns the query', () => {

@@ -40,7 +40,12 @@ import {
   IonModal,
   IonNote,
 } from '@ionic/angular/standalone';
-import { ClientFamilyMemberService, ClientFamilyMemberRequest, CodeValueData } from '../../../api';
+import {
+  ClientFamilyMemberService,
+  FamilyMemberCreateRequest,
+  FamilyMemberUpdateRequest,
+  CodeValueData,
+} from '../../../api';
 import {
   formatDateToFineract,
   FINERACT_DATE_FORMAT,
@@ -494,7 +499,7 @@ export class ClientFamilyMemberFormComponent implements OnInit {
     }
   }
 
-  readonly member = signal<ClientFamilyMemberRequest>({
+  readonly member = signal<Partial<FamilyMemberCreateRequest>>({
     firstName: '',
     middleName: '',
     lastName: '',
@@ -571,7 +576,7 @@ export class ClientFamilyMemberFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    const payload: ClientFamilyMemberRequest = {
+    const payload: Partial<FamilyMemberCreateRequest> = {
       ...this.member(),
       dateOfBirth: this.dateOfBirth ? formatDateToFineract(this.dateOfBirth) : undefined,
       dateFormat: FINERACT_DATE_FORMAT,
@@ -584,9 +589,12 @@ export class ClientFamilyMemberFormComponent implements OnInit {
       ? this.familyService.putClientsClientIdFamilymembersFamilyMemberId(
           this.memberId!,
           this.clientId,
-          payload,
+          payload as FamilyMemberUpdateRequest,
         )
-      : this.familyService.postClientsClientIdFamilymembers(this.clientId, payload);
+      : this.familyService.postClientsClientIdFamilymembers(
+          this.clientId,
+          payload as FamilyMemberCreateRequest,
+        );
 
     saved.subscribe({
       next: (response) => {
