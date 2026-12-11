@@ -24,19 +24,36 @@
  */
 
 import { CalendarData } from './calendarData';
+import { GroupTimelineData } from './groupTimelineData';
+import { CodeValueData } from './codeValueData';
 import { DatatableData } from './datatableData';
+import { EnumOptionData } from './enumOptionData';
 
 
 export interface CenterData { 
     accountNo?: string;
+    activationDate?: string;
+    active?: boolean;
+    closureReasons?: Array<CodeValueData>;
     collectionMeetingCalendar?: CalendarData;
     datatables?: Array<DatatableData>;
+    dateFormat?: string;
     externalId?: string;
     hierarchy?: string;
     id?: number;
+    installmentDue?: number;
+    locale?: string;
     name?: string;
+    officeId?: number;
     officeName?: string;
     rowIndex?: number;
+    staffId?: number;
     staffName?: string;
+    status?: EnumOptionData;
+    submittedOnDate?: string;
+    timeline?: GroupTimelineData;
+    totalCollected?: number;
+    totalOverdue?: number;
+    totaldue?: number;
 }
 

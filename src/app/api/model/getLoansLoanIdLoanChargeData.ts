@@ -23,6 +23,7 @@
  * Do not edit the class manually.
  */
 
+import { StringEnumOptionData } from './stringEnumOptionData';
 import { GetLoansLoanIdLoanInstallmentChargeData } from './getLoansLoanIdLoanInstallmentChargeData';
 import { GetLoansLoanIdCurrency } from './getLoansLoanIdCurrency';
 import { GetLoansLoanIdEnumOptionData } from './getLoansLoanIdEnumOptionData';
@@ -32,6 +33,10 @@ import { GetLoansLoanIdEnumOptionData } from './getLoansLoanIdEnumOptionData';
  * Set of charges
  */
 export interface GetLoansLoanIdLoanChargeData { 
+    amortizationCalculationType?: StringEnumOptionData;
+    amortizationDays?: number;
+    amortizationIncomeType?: StringEnumOptionData;
+    amortizationPeriodType?: StringEnumOptionData;
     amount?: number;
     amountOrPercentage?: number;
     amountOutstanding?: number;

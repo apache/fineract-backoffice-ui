@@ -26,6 +26,21 @@
 
 
 export interface ClientTextSearch { 
+    status?: Array<ClientTextSearch.StatusEnum>;
     text?: string;
 }
+export namespace ClientTextSearch {
+    export const StatusEnum = {
+        Invalid: 'INVALID',
+        Pending: 'PENDING',
+        Active: 'ACTIVE',
+        TransferInProgress: 'TRANSFER_IN_PROGRESS',
+        TransferOnHold: 'TRANSFER_ON_HOLD',
+        Closed: 'CLOSED',
+        Rejected: 'REJECTED',
+        Withdrawn: 'WITHDRAWN'
+    } as const;
+    export type StatusEnum = typeof StatusEnum[keyof typeof StatusEnum];
+}
+
 
