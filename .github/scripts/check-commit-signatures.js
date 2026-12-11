@@ -18,8 +18,8 @@
  */
 
 /**
- * Fails a pull request whose commits GitHub does not report as **Verified**, and explains on
- * the pull request itself what to do about it.
+ * Marks a pull request whose commits GitHub does not report as **Verified** with a failing
+ * commit status, and explains on the pull request itself what to do about it.
  *
  * ## Why this replaced a local git check
  *
@@ -34,19 +34,19 @@
  * It does not need to: GitHub already computed the answer and hands it over per commit as
  * `commit.verification`. This asks for that and believes it.
  *
- * ## Why `pull_request_target`, and what makes it safe here
+ * ## Why `workflow_run`, and what makes it safe here
  *
  * Under `pull_request`, the workflow *and* the scripts it calls come from the merge ref —
  * the pull request's own copy. A contributor can therefore edit the gate that is meant to
  * gate them, which is not a hypothetical: it is how a signed-commit check came to accept any
  * `gpgsig` header.
  *
- * `pull_request_target` runs the base repository's copy of the workflow and carries a token
- * that can comment, which a fork's `pull_request` run deliberately does not. The hazard of
- * that trigger — "pwn request" — is checking out or executing the pull request's code while
- * holding that token. This does neither: the calling workflow's checkout is ref-less and
- * sparse (`.github/scripts` from the base branch), and the only input read here is the API
- * response, never the diff, never the commit tree.
+ * `workflow_run` runs the default branch's copy of the workflow and carries a token that can
+ * comment, which a fork's `pull_request` run deliberately does not. The hazard of holding
+ * that token — "pwn request" — is checking out or executing the pull request's code. This
+ * does neither: the calling workflow's checkout is ref-less and sparse (`.github/scripts`
+ * from the default branch), and the only input read here is the API response, never the diff,
+ * never the commit tree.
  *
  * Commit *messages* are attacker-controlled and do reach the comment body, so subjects are
  * truncated and their `@` and `#` references defused before they are posted.
@@ -55,12 +55,17 @@
  *
  *   - Changes to this file take effect only once merged. A pull request editing it cannot
  *     test it — which is the entire point.
- *   - This is early, explanatory feedback, not the last line of defence. Branch protection's
- *     "Require signed commits" is enforced by GitHub itself and cannot be edited by any
- *     workflow; this check exists so a contributor learns *why* before they hit that wall.
+ *   - The run is not listed among the pull request's checks, so the verdict is published as a
+ *     commit status. The run itself succeeds either way: it belongs to the default branch,
+ *     and a contributor's unsigned commit should not turn that branch red.
  */
 
+const { resolvePullRequest } = require('./post-e2e-comments.js');
+
 const MARKER = '<!-- signed-commits -->';
+
+/** The name the verdict appears under on the pull request. */
+const STATUS_CONTEXT = 'Signed commits';
 
 /** GitHub caps `listCommits` at 250; past that the check reports what it could see. */
 const MAX_COMMITS = 250;
@@ -175,7 +180,7 @@ function buildBody({ unverified, total, truncated }) {
       '',
       '## Commits on this pull request are not verified',
       '',
-      `${unverified.length} of ${total} ${plural} not showing as **Verified** on GitHub, so this pull request cannot be merged into \`main\` yet.`,
+      `${unverified.length} of ${total} ${plural} not showing as **Verified** on GitHub. This project [requires signed commits](${CONTRIBUTING}).`,
       truncated
         ? `\n> This pull request has more than ${MAX_COMMITS} commits; only the first ${MAX_COMMITS} were checked.\n`
         : null,
@@ -237,12 +242,30 @@ async function syncComment({ github, context, issueNumber, body }) {
 module.exports = async ({ github, context, core }) => {
   const log = core?.info ?? console.log;
   const { owner, repo } = context.repo;
-  const pull = context.payload.pull_request;
+  const run = context.payload.workflow_run;
 
-  if (!pull) {
-    core?.setFailed?.('No pull request in the event payload.');
+  if (!run) {
+    core?.setFailed?.('No workflow run in the event payload.');
     return;
   }
+
+  const pull = await resolvePullRequest({ github, context, run });
+  if (!pull) {
+    // Not an error: the pull request was closed, or pushed to again since the signal.
+    log(`No open pull request for ${run.head_sha}; nothing to check.`);
+    return;
+  }
+
+  const setStatus = (state, description) =>
+    github.rest.repos.createCommitStatus({
+      owner,
+      repo,
+      sha: run.head_sha,
+      state,
+      description,
+      context: STATUS_CONTEXT,
+      target_url: `https://github.com/${owner}/${repo}/actions/runs/${context.runId}`,
+    });
 
   const commits = await github.paginate(github.rest.pulls.listCommits, {
     owner,
@@ -261,27 +284,20 @@ module.exports = async ({ github, context, core }) => {
   }
 
   if (unverified.length === 0) {
+    await setStatus('success', `All ${checked.length} commit(s) are verified.`);
     const action = await syncComment({ github, context, issueNumber: pull.number, body: null });
     log(`All ${checked.length} commit(s) verified. Comment: ${action}.`);
     return;
   }
 
-  for (const commit of unverified) {
-    core?.error?.(
-      `Commit ${commit.sha.slice(0, 8)} is not verified by GitHub ` +
-        `(${commit.commit?.verification?.reason ?? 'unknown'}).`,
-      { title: 'Unverified commit' },
-    );
-  }
+  await setStatus(
+    'failure',
+    `${unverified.length} of ${checked.length} commit(s) are not verified.`,
+  );
 
   const body = buildBody({ unverified, total: checked.length, truncated });
   const action = await syncComment({ github, context, issueNumber: pull.number, body });
   log(`Comment ${action}.`);
-
-  core?.setFailed?.(
-    `${unverified.length} of ${checked.length} commit(s) are not verified by GitHub. ` +
-      'See the comment on the pull request.',
-  );
 };
 
 // Exported for the unit tests; not used by the workflow.
@@ -290,3 +306,4 @@ module.exports.groupByReason = groupByReason;
 module.exports.defuseReferences = defuseReferences;
 module.exports.MARKER = MARKER;
 module.exports.REASONS = REASONS;
+module.exports.STATUS_CONTEXT = STATUS_CONTEXT;
