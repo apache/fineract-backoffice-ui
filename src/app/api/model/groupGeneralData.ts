@@ -28,6 +28,7 @@ import { GroupRoleData } from './groupRoleData';
 import { ClientData } from './clientData';
 import { OfficeData } from './officeData';
 import { CalendarData } from './calendarData';
+import { GroupTimelineData } from './groupTimelineData';
 import { CodeValueData } from './codeValueData';
 import { DatatableData } from './datatableData';
 import { StaffData } from './staffData';
@@ -69,6 +70,6 @@ export interface GroupGeneralData {
     staffOptions?: Array<StaffData>;
     status?: EnumOptionData;
     submittedOnDate?: string;
-    timeline?: object;
+    timeline?: GroupTimelineData;
 }
 

@@ -39,6 +39,8 @@ export interface GetClientsClientIdTransactionsTransactionIdResponse {
     officeId?: number;
     officeName?: string;
     reversed?: boolean;
+    savingsAccountId?: number;
+    savingsTransactionId?: number;
     submittedOnDate?: string;
     type?: GetClientsClientIdTransactionsType;
 }

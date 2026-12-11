@@ -23,6 +23,7 @@
  * Do not edit the class manually.
  */
 
+import { ResultsetColumnValueData } from './resultsetColumnValueData';
 
 
 export interface ResultsetColumnHeaderData { 
@@ -34,7 +35,7 @@ export interface ResultsetColumnHeaderData {
     columnLength?: number;
     columnName?: string;
     columnType?: ResultsetColumnHeaderData.ColumnTypeEnum;
-    columnValues?: Array<object>;
+    columnValues?: Array<ResultsetColumnValueData>;
     dateDisplayType?: boolean;
     dateTimeDisplayType?: boolean;
     decimalDisplayType?: boolean;

@@ -60,6 +60,26 @@ export interface MiniAccount {
   productName: string;
 }
 
+interface StandingInstructionFormState {
+  name?: string;
+  fromOfficeId?: string;
+  fromClientId?: string;
+  fromAccountType?: string;
+  fromAccountId?: string;
+  toOfficeId?: string;
+  toClientId?: string;
+  toAccountType?: string;
+  toAccountId?: string;
+  transferType?: string;
+  amount?: string;
+  instructionType?: string;
+  priority?: string;
+  recurrenceType?: string;
+  recurrenceFrequency?: string;
+  recurrenceInterval?: string;
+  status?: string;
+}
+
 @Component({
   selector: 'app-standing-instruction-form',
   standalone: true,
@@ -504,7 +524,7 @@ export class StandingInstructionFormComponent implements OnInit {
   validFrom = this.platformDate.today();
   validTill?: Date;
 
-  request: StandingInstructionCreationRequest = {
+  request: StandingInstructionFormState = {
     name: '',
     fromOfficeId: undefined,
     fromClientId: undefined,
@@ -661,7 +681,7 @@ export class StandingInstructionFormComponent implements OnInit {
       dateFormat: FINERACT_DATE_FORMAT,
       locale: FINERACT_LOCALE,
       monthDayFormat: 'dd MMMM',
-    };
+    } as StandingInstructionCreationRequest;
   }
 
   private mapBasicFields(): Partial<StandingInstructionCreationRequest> {
@@ -671,38 +691,34 @@ export class StandingInstructionFormComponent implements OnInit {
     };
   }
 
+  private toOptionalNumber(value?: string): number | undefined {
+    return value ? Number(value) : undefined;
+  }
+
   private mapAccountFields(): Partial<StandingInstructionCreationRequest> {
     return {
-      fromOfficeId: this.request.fromOfficeId ? String(this.request.fromOfficeId) : undefined,
-      fromClientId: this.request.fromClientId ? String(this.request.fromClientId) : undefined,
-      fromAccountType: this.request.fromAccountType
-        ? String(this.request.fromAccountType)
-        : undefined,
-      fromAccountId: this.request.fromAccountId ? String(this.request.fromAccountId) : undefined,
-      toOfficeId: this.request.toOfficeId ? String(this.request.toOfficeId) : undefined,
-      toClientId: this.request.toClientId ? String(this.request.toClientId) : undefined,
-      toAccountType: this.request.toAccountType ? String(this.request.toAccountType) : undefined,
-      toAccountId: this.request.toAccountId ? String(this.request.toAccountId) : undefined,
+      fromOfficeId: this.toOptionalNumber(this.request.fromOfficeId),
+      fromClientId: this.toOptionalNumber(this.request.fromClientId),
+      fromAccountType: this.toOptionalNumber(this.request.fromAccountType),
+      fromAccountId: this.toOptionalNumber(this.request.fromAccountId),
+      toOfficeId: this.toOptionalNumber(this.request.toOfficeId),
+      toClientId: this.toOptionalNumber(this.request.toClientId),
+      toAccountType: this.toOptionalNumber(this.request.toAccountType),
+      toAccountId: this.toOptionalNumber(this.request.toAccountId),
     };
   }
 
   private mapRuleFields(): Partial<StandingInstructionCreationRequest> {
     return {
       name: this.request.name,
-      transferType: this.request.transferType ? String(this.request.transferType) : undefined,
-      amount: this.request.amount ? String(this.request.amount) : undefined,
-      instructionType: this.request.instructionType
-        ? String(this.request.instructionType)
-        : undefined,
-      priority: this.request.priority ? String(this.request.priority) : undefined,
-      recurrenceType: this.request.recurrenceType ? String(this.request.recurrenceType) : undefined,
-      recurrenceFrequency: this.request.recurrenceFrequency
-        ? String(this.request.recurrenceFrequency)
-        : undefined,
-      recurrenceInterval: this.request.recurrenceInterval
-        ? String(this.request.recurrenceInterval)
-        : undefined,
-      status: this.request.status ? String(this.request.status) : undefined,
+      transferType: this.toOptionalNumber(this.request.transferType),
+      amount: this.toOptionalNumber(this.request.amount),
+      instructionType: this.toOptionalNumber(this.request.instructionType),
+      priority: this.toOptionalNumber(this.request.priority),
+      recurrenceType: this.toOptionalNumber(this.request.recurrenceType),
+      recurrenceFrequency: this.toOptionalNumber(this.request.recurrenceFrequency),
+      recurrenceInterval: this.toOptionalNumber(this.request.recurrenceInterval),
+      status: this.toOptionalNumber(this.request.status),
     };
   }
 

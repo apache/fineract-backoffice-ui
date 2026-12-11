@@ -37,6 +37,10 @@ export interface PostLoansLoanIdTransactionsRequest {
     dateFormat?: string;
     dueDate?: string;
     externalId?: string;
+    /**
+     * Optional. Controls whether Fee Refund transaction should be created for this refund. If not provided, loan product config is used.
+     */
+    feeRefundCalculation?: boolean;
     frequencyNumber?: number;
     frequencyType?: string;
     /**

@@ -268,7 +268,7 @@ export class CreditBureauConfigComponent implements OnInit {
   load(): void {
     this.isLoading.set(true);
     this.configService.getCreditBureauConfiguration().subscribe({
-      next: (raw: string) => {
+      next: (raw: unknown) => {
         this.bureaus.set(this.parseList<CreditBureauRow>(raw));
         this.isLoading.set(false);
       },
@@ -279,7 +279,7 @@ export class CreditBureauConfigComponent implements OnInit {
     });
 
     this.configService.getCreditBureauConfigurationLoanProduct().subscribe({
-      next: (raw: string) => {
+      next: (raw: unknown) => {
         this.mappings.set(this.parseList<LoanProductMappingRow>(raw));
       },
       error: (err: unknown) => {
@@ -296,7 +296,7 @@ export class CreditBureauConfigComponent implements OnInit {
     this.integrationService
       .getCreditBureauIntegrationCreditReportCreditBureauId(bureauId)
       .subscribe({
-        next: (raw: string) => {
+        next: (raw: unknown) => {
           this.creditReport.set(this.parseList<unknown>(raw));
           this.reportFetched.set(true);
           this.integrationLoading.set(false);
@@ -316,7 +316,7 @@ export class CreditBureauConfigComponent implements OnInit {
     this.integrationService
       .postCreditBureauIntegrationSaveCreditReport(bureauId, this.nationalId)
       .subscribe({
-        next: (raw: string) => {
+        next: (raw: unknown) => {
           this.creditReport.set(this.parseList<unknown>(raw));
           this.reportFetched.set(true);
           this.integrationLoading.set(false);
@@ -328,7 +328,7 @@ export class CreditBureauConfigComponent implements OnInit {
       });
   }
 
-  private parseList<T>(raw: string): T[] {
+  private parseList<T>(raw: unknown): T[] {
     if (!raw) return [];
     try {
       const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;

@@ -24,12 +24,12 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../core/adapters';
 import {
   ChargesService,
-  ChargeRequest,
+  ChargeCreateRequest,
+  ChargeUpdateRequest,
   CurrencyService,
   CurrencyConfigurationData,
   CurrencyData,
   ChargeData,
-  GetChargesResponse,
 } from '../../../api';
 import { HelpIconComponent } from '../../../shared';
 import {
@@ -254,7 +254,7 @@ export class ChargeFormComponent implements OnInit {
   readonly isEditMode = signal(false);
   readonly isSaving = signal(false);
 
-  readonly charge = signal<ChargeRequest>({
+  readonly charge = signal<Partial<ChargeCreateRequest>>({
     active: true,
     penalty: false,
     chargeAppliesTo: 1, // Default to Client
@@ -294,7 +294,7 @@ export class ChargeFormComponent implements OnInit {
 
   private loadChargeData(): void {
     if (!this.chargeId) return;
-    this.chargesService.getChargesChargeId(this.chargeId).subscribe((data: GetChargesResponse) => {
+    this.chargesService.getChargesChargeId(this.chargeId).subscribe((data: ChargeData) => {
       const record = data as unknown as Record<string, unknown>;
       this.charge.set({
         name: record['name'] as string,
@@ -316,12 +316,14 @@ export class ChargeFormComponent implements OnInit {
     this.charge().locale = 'en';
 
     if (this.isEditMode() && this.chargeId) {
-      this.chargesService.putChargesChargeId(this.chargeId, this.charge()).subscribe({
-        next: () => this.router.navigate([this.LIST_PATH]),
-        error: () => this.isSaving.set(false),
-      });
+      this.chargesService
+        .putChargesChargeId(this.chargeId, this.charge() as ChargeUpdateRequest)
+        .subscribe({
+          next: () => this.router.navigate([this.LIST_PATH]),
+          error: () => this.isSaving.set(false),
+        });
     } else {
-      this.chargesService.postCharges(this.charge()).subscribe({
+      this.chargesService.postCharges(this.charge() as ChargeCreateRequest).subscribe({
         next: () => this.router.navigate([this.LIST_PATH]),
         error: () => this.isSaving.set(false),
       });

@@ -255,7 +255,7 @@ export class LoansPointInTimeComponent {
     const dateStr = formatDateToFineract(this.searchDate);
 
     const body: RetrieveLoansPointInTimeRequest = {
-      date: dateStr as unknown as object,
+      date: dateStr,
       dateFormat: 'yyyy-MM-dd',
       locale: 'en',
       ...(loanIds.length > 0 ? { loanIds } : {}),

@@ -33,6 +33,8 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
+import { ClientChargeData } from '../model/clientChargeData';
+// @ts-ignore
 import { DeleteClientsClientIdChargesChargeIdResponse } from '../model/deleteClientsClientIdChargesChargeIdResponse';
 // @ts-ignore
 import { GetClientsChargesPageItems } from '../model/getClientsChargesPageItems';
@@ -238,7 +240,7 @@ export class ClientChargesService extends BaseService {
 
     /**
      * Retrieve a Client Charge
-     * Example Requests: clients/1/charges/1   clients/1/charges/1?fields&#x3D;name,id
+     * Example Requests: clients/1/charges/1
      * @endpoint get /v1/clients/{clientId}/charges/{chargeId}
      * @param clientId clientId
      * @param chargeId chargeId
@@ -311,9 +313,9 @@ export class ClientChargesService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<string>;
-    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<string>>;
-    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<string>>;
+    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ClientChargeData>;
+    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ClientChargeData>>;
+    public getClientsClientIdChargesTemplate(clientId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ClientChargeData>>;
     public getClientsClientIdChargesTemplate(clientId: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (clientId === null || clientId === undefined) {
             throw new Error('Required parameter clientId was null or undefined when calling getClientsClientIdChargesTemplate.');
@@ -352,7 +354,7 @@ export class ClientChargesService extends BaseService {
 
         let localVarPath = `/v1/clients/${this.configuration.encodeParam({name: "clientId", value: clientId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}/charges/template`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<string>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ClientChargeData>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -444,7 +446,7 @@ export class ClientChargesService extends BaseService {
 
     /**
      * Pay a Client Charge | Waive a Client Charge
-     * Pay a Client Charge:  Mandatory Fields:transactionDate and amount \&quot;Pay either a part of or the entire due amount for a charge.(command&#x3D;paycharge)  Waive a Client Charge:   This API provides the facility of waiving off the remaining amount on a client charge (command&#x3D;waive)  Showing request/response for \&#39;Pay a Client Charge\&#39;
+     * Pay a Client Charge:  Mandatory Fields:transactionDate and amount \&quot;Pay either a part of or the entire due amount for a charge.(command&#x3D;paycharge)  Waive a Client Charge:   This API provides the facility of waiving off the remaining amount on a client charge (command&#x3D;waive)  Optional savingsAccountId funds the payment through a savings withdrawal. Both currencies and offices must match; accounting must be enabled on both sides or disabled on both. The savings product\&#39;s transfer withdrawal-fee setting applies. Cash payment details cannot be combined with savings funding. Withdrawal permission and access to the source account are required. Undo the client transaction to reverse both legs atomically. Showing request/response for \&#39;Pay a Client Charge\&#39;
      * @endpoint post /v1/clients/{clientId}/charges/{chargeId}
      * @param clientId clientId
      * @param chargeId chargeId
