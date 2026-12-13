@@ -97,7 +97,7 @@
     "@emnapi/core": "1.11.3",
     "@emnapi/runtime": "1.11.3",
     "@openapitools/openapi-generator-cli": "^2.44.0",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@softarc/native-federation-orchestrator": "^4.9.0",
     "angular-eslint": "^22.7.0",
     "eslint": "^9.39.4",
