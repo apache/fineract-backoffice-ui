@@ -24,6 +24,7 @@
  */
 
 import { ReportMailingJobTimelineData } from './reportMailingJobTimelineData';
+import { ReportData } from './reportData';
 import { EnumOptionData } from './enumOptionData';
 
 
@@ -44,7 +45,7 @@ export interface GetReportMailingJobsResponse {
     recurrence?: string;
     runAsUserId?: number;
     startDateTime?: string;
-    stretchyReport?: object;
+    stretchyReport?: ReportData;
     stretchyReportParamMap?: string;
     timeline?: ReportMailingJobTimelineData;
 }

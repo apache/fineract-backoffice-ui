@@ -25,6 +25,7 @@
 
 import { CodeValueData } from './codeValueData';
 import { WorkingCapitalLoanTransactionPaymentDetailData } from './workingCapitalLoanTransactionPaymentDetailData';
+import { GetWorkingCapitalLoanTransactionRelationData } from './getWorkingCapitalLoanTransactionRelationData';
 import { LoanTransactionEnumData } from './loanTransactionEnumData';
 import { GetWorkingCapitalLoanChargePaidByData } from './getWorkingCapitalLoanChargePaidByData';
 
@@ -64,6 +65,10 @@ export interface GetWorkingCapitalLoanTransactionIdResponse {
     submittedOnDate?: string;
     transactionAmount?: number;
     transactionDate?: string;
+    /**
+     * Links from this transaction to another transaction or a charge, e.g. a chargeback (relationType CHARGEBACK) to the repayment it charges back
+     */
+    transactionRelations?: Array<GetWorkingCapitalLoanTransactionRelationData>;
     type?: LoanTransactionEnumData;
     wcLoanId?: number;
 }

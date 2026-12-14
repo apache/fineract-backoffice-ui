@@ -25,7 +25,15 @@
 
 
 
+/**
+ * PutOfficesOfficeIdResponseChanges
+ */
 export interface PutOfficesOfficeIdResponseChanges { 
+    dateFormat?: string;
+    externalId?: string;
+    locale?: string;
     name?: string;
+    openingDate?: string;
+    parentId?: number;
 }
 

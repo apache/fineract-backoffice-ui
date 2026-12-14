@@ -27,6 +27,7 @@
 
 export interface PutLoansLoanIdCollateral { 
     clientCollateralId?: number;
+    id?: number;
     quantity?: number;
 }
 

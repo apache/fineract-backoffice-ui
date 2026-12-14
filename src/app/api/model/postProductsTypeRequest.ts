@@ -48,6 +48,9 @@ export interface PostProductsTypeRequest {
     lockinPeriodFrequencyType?: number;
     marketPricePeriods?: Set<PostProductsMarketPricePeriods>;
     maximumShares?: number;
+    /**
+     * Minimum holding age in days, measured from the original share purchase date to the dividend period end date. Purchases at least this old qualify; dividend weighting counts only days within the dividend period.
+     */
     minimumActivePeriodForDividends?: number;
     minimumShares?: number;
     minimumactiveperiodFrequencyType?: number;

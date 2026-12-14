@@ -29,6 +29,9 @@
  * PutExternalServiceRequest
  */
 export interface PutExternalServiceRequest { 
+    /**
+     * SMTP password. Send XXXX, or the masked value returned by GET, to keep the stored password.
+     */
     password?: string;
     username?: string;
 }

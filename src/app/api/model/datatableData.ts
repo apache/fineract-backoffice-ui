@@ -23,9 +23,11 @@
  * Do not edit the class manually.
  */
 
+import { ResultsetColumnHeaderData } from './resultsetColumnHeaderData';
 
 
 export interface DatatableData { 
+    columnHeaderData?: Array<ResultsetColumnHeaderData>;
     registeredTableName?: string;
 }
 

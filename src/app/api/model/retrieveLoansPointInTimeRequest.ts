@@ -26,7 +26,7 @@
 
 
 export interface RetrieveLoansPointInTimeRequest { 
-    date?: object;
+    date?: string;
     dateFormat?: string;
     loanIds?: Array<number>;
     locale?: string;

@@ -35,6 +35,8 @@ import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 // @ts-ignore
 import { CommandProcessingResult } from '../model/commandProcessingResult';
 // @ts-ignore
+import { CreditReportData } from '../model/creditReportData';
+// @ts-ignore
 import { PostCreditReportRequest } from '../model/postCreditReportRequest';
 
 // @ts-ignore
@@ -60,9 +62,9 @@ export class CreditBureauIntegrationService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public deleteCreditBureauIntegrationDeleteCreditReportCreditBureauId(creditBureauId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<string>;
-    public deleteCreditBureauIntegrationDeleteCreditReportCreditBureauId(creditBureauId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<string>>;
-    public deleteCreditBureauIntegrationDeleteCreditReportCreditBureauId(creditBureauId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<string>>;
+    public deleteCreditBureauIntegrationDeleteCreditReportCreditBureauId(creditBureauId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CommandProcessingResult>;
+    public deleteCreditBureauIntegrationDeleteCreditReportCreditBureauId(creditBureauId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CommandProcessingResult>>;
+    public deleteCreditBureauIntegrationDeleteCreditReportCreditBureauId(creditBureauId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CommandProcessingResult>>;
     public deleteCreditBureauIntegrationDeleteCreditReportCreditBureauId(creditBureauId: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (creditBureauId === null || creditBureauId === undefined) {
             throw new Error('Required parameter creditBureauId was null or undefined when calling deleteCreditBureauIntegrationDeleteCreditReportCreditBureauId.');
@@ -101,7 +103,7 @@ export class CreditBureauIntegrationService extends BaseService {
 
         let localVarPath = `/v1/creditBureauIntegration/deleteCreditReport/${this.configuration.encodeParam({name: "creditBureauId", value: creditBureauId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<string>('delete', `${basePath}${localVarPath}`,
+        return this.httpClient.request<CommandProcessingResult>('delete', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -121,9 +123,9 @@ export class CreditBureauIntegrationService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getCreditBureauIntegrationCreditReportCreditBureauId(creditBureauId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<string>;
-    public getCreditBureauIntegrationCreditReportCreditBureauId(creditBureauId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<string>>;
-    public getCreditBureauIntegrationCreditReportCreditBureauId(creditBureauId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<string>>;
+    public getCreditBureauIntegrationCreditReportCreditBureauId(creditBureauId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<CreditReportData>>;
+    public getCreditBureauIntegrationCreditReportCreditBureauId(creditBureauId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<CreditReportData>>>;
+    public getCreditBureauIntegrationCreditReportCreditBureauId(creditBureauId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<CreditReportData>>>;
     public getCreditBureauIntegrationCreditReportCreditBureauId(creditBureauId: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (creditBureauId === null || creditBureauId === undefined) {
             throw new Error('Required parameter creditBureauId was null or undefined when calling getCreditBureauIntegrationCreditReportCreditBureauId.');
@@ -162,7 +164,7 @@ export class CreditBureauIntegrationService extends BaseService {
 
         let localVarPath = `/v1/creditBureauIntegration/creditReport/${this.configuration.encodeParam({name: "creditBureauId", value: creditBureauId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<string>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<Array<CreditReportData>>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -353,9 +355,9 @@ export class CreditBureauIntegrationService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public postCreditBureauIntegrationSaveCreditReport(creditBureauId?: number, nationalId?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<string>;
-    public postCreditBureauIntegrationSaveCreditReport(creditBureauId?: number, nationalId?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<string>>;
-    public postCreditBureauIntegrationSaveCreditReport(creditBureauId?: number, nationalId?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<string>>;
+    public postCreditBureauIntegrationSaveCreditReport(creditBureauId?: number, nationalId?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CommandProcessingResult>;
+    public postCreditBureauIntegrationSaveCreditReport(creditBureauId?: number, nationalId?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CommandProcessingResult>>;
+    public postCreditBureauIntegrationSaveCreditReport(creditBureauId?: number, nationalId?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CommandProcessingResult>>;
     public postCreditBureauIntegrationSaveCreditReport(creditBureauId?: number, nationalId?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
@@ -411,7 +413,7 @@ export class CreditBureauIntegrationService extends BaseService {
 
         let localVarPath = `/v1/creditBureauIntegration/saveCreditReport`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<string>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<CommandProcessingResult>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),

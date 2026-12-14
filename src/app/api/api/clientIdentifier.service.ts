@@ -33,19 +33,19 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
+import { ClientIdentifierCreateRequest } from '../model/clientIdentifierCreateRequest';
+// @ts-ignore
+import { ClientIdentifierCreateResponse } from '../model/clientIdentifierCreateResponse';
+// @ts-ignore
 import { ClientIdentifierData } from '../model/clientIdentifierData';
 // @ts-ignore
-import { ClientIdentifierRequest } from '../model/clientIdentifierRequest';
+import { ClientIdentifierDeleteResponse } from '../model/clientIdentifierDeleteResponse';
 // @ts-ignore
-import { DeleteClientsClientIdIdentifiersIdentifierIdResponse } from '../model/deleteClientsClientIdIdentifiersIdentifierIdResponse';
+import { ClientIdentifierUpdateRequest } from '../model/clientIdentifierUpdateRequest';
+// @ts-ignore
+import { ClientIdentifierUpdateResponse } from '../model/clientIdentifierUpdateResponse';
 // @ts-ignore
 import { GetClientsClientIdIdentifiersResponse } from '../model/getClientsClientIdIdentifiersResponse';
-// @ts-ignore
-import { PostClientsClientIdIdentifiersRequest } from '../model/postClientsClientIdIdentifiersRequest';
-// @ts-ignore
-import { PostClientsClientIdIdentifiersResponse } from '../model/postClientsClientIdIdentifiersResponse';
-// @ts-ignore
-import { PutClientsClientIdIdentifiersIdentifierIdResponse } from '../model/putClientsClientIdIdentifiersIdentifierIdResponse';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -73,9 +73,9 @@ export class ClientIdentifierService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public deleteClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<DeleteClientsClientIdIdentifiersIdentifierIdResponse>;
-    public deleteClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<DeleteClientsClientIdIdentifiersIdentifierIdResponse>>;
-    public deleteClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<DeleteClientsClientIdIdentifiersIdentifierIdResponse>>;
+    public deleteClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ClientIdentifierDeleteResponse>;
+    public deleteClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ClientIdentifierDeleteResponse>>;
+    public deleteClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ClientIdentifierDeleteResponse>>;
     public deleteClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (clientId === null || clientId === undefined) {
             throw new Error('Required parameter clientId was null or undefined when calling deleteClientsClientIdIdentifiersIdentifierId.');
@@ -117,7 +117,7 @@ export class ClientIdentifierService extends BaseService {
 
         let localVarPath = `/v1/clients/${this.configuration.encodeParam({name: "clientId", value: clientId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}/identifiers/${this.configuration.encodeParam({name: "identifierId", value: identifierId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<DeleteClientsClientIdIdentifiersIdentifierIdResponse>('delete', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ClientIdentifierDeleteResponse>('delete', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,
@@ -132,7 +132,7 @@ export class ClientIdentifierService extends BaseService {
 
     /**
      * List all Identifiers for a Client
-     * Example Requests: clients/1/identifiers   clients/1/identifiers?fields&#x3D;documentKey,documentType,description
+     * Example Requests: clients/1/identifiers
      * @endpoint get /v1/clients/{clientId}/identifiers
      * @param clientId clientId
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -195,7 +195,7 @@ export class ClientIdentifierService extends BaseService {
 
     /**
      * Retrieve a Client Identifier
-     * Example Requests: clients/1/identifier/2   clients/1/identifier/2?template&#x3D;true  clients/1/identifiers/2?fields&#x3D;documentKey,documentType,description
+     * Example Requests: clients/1/identifier/2   clients/1/identifier/2?template&#x3D;true
      * @endpoint get /v1/clients/{clientId}/identifiers/{identifierId}
      * @param clientId clientId
      * @param identifierId identifierId
@@ -328,20 +328,20 @@ export class ClientIdentifierService extends BaseService {
      * Mandatory Fields documentKey, documentTypeId 
      * @endpoint post /v1/clients/{clientId}/identifiers
      * @param clientId clientId
-     * @param postClientsClientIdIdentifiersRequest 
+     * @param clientIdentifierCreateRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public postClientsClientIdIdentifiers(clientId: number, postClientsClientIdIdentifiersRequest: PostClientsClientIdIdentifiersRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<PostClientsClientIdIdentifiersResponse>;
-    public postClientsClientIdIdentifiers(clientId: number, postClientsClientIdIdentifiersRequest: PostClientsClientIdIdentifiersRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PostClientsClientIdIdentifiersResponse>>;
-    public postClientsClientIdIdentifiers(clientId: number, postClientsClientIdIdentifiersRequest: PostClientsClientIdIdentifiersRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PostClientsClientIdIdentifiersResponse>>;
-    public postClientsClientIdIdentifiers(clientId: number, postClientsClientIdIdentifiersRequest: PostClientsClientIdIdentifiersRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public postClientsClientIdIdentifiers(clientId: number, clientIdentifierCreateRequest: ClientIdentifierCreateRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ClientIdentifierCreateResponse>;
+    public postClientsClientIdIdentifiers(clientId: number, clientIdentifierCreateRequest: ClientIdentifierCreateRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ClientIdentifierCreateResponse>>;
+    public postClientsClientIdIdentifiers(clientId: number, clientIdentifierCreateRequest: ClientIdentifierCreateRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ClientIdentifierCreateResponse>>;
+    public postClientsClientIdIdentifiers(clientId: number, clientIdentifierCreateRequest: ClientIdentifierCreateRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (clientId === null || clientId === undefined) {
             throw new Error('Required parameter clientId was null or undefined when calling postClientsClientIdIdentifiers.');
         }
-        if (postClientsClientIdIdentifiersRequest === null || postClientsClientIdIdentifiersRequest === undefined) {
-            throw new Error('Required parameter postClientsClientIdIdentifiersRequest was null or undefined when calling postClientsClientIdIdentifiers.');
+        if (clientIdentifierCreateRequest === null || clientIdentifierCreateRequest === undefined) {
+            throw new Error('Required parameter clientIdentifierCreateRequest was null or undefined when calling postClientsClientIdIdentifiers.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -386,10 +386,10 @@ export class ClientIdentifierService extends BaseService {
 
         let localVarPath = `/v1/clients/${this.configuration.encodeParam({name: "clientId", value: clientId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}/identifiers`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<PostClientsClientIdIdentifiersResponse>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ClientIdentifierCreateResponse>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: postClientsClientIdIdentifiersRequest,
+                body: clientIdentifierCreateRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -406,23 +406,23 @@ export class ClientIdentifierService extends BaseService {
      * @endpoint put /v1/clients/{clientId}/identifiers/{identifierId}
      * @param clientId clientId
      * @param identifierId identifierId
-     * @param clientIdentifierRequest 
+     * @param clientIdentifierUpdateRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public putClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, clientIdentifierRequest: ClientIdentifierRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<PutClientsClientIdIdentifiersIdentifierIdResponse>;
-    public putClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, clientIdentifierRequest: ClientIdentifierRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PutClientsClientIdIdentifiersIdentifierIdResponse>>;
-    public putClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, clientIdentifierRequest: ClientIdentifierRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PutClientsClientIdIdentifiersIdentifierIdResponse>>;
-    public putClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, clientIdentifierRequest: ClientIdentifierRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public putClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, clientIdentifierUpdateRequest: ClientIdentifierUpdateRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ClientIdentifierUpdateResponse>;
+    public putClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, clientIdentifierUpdateRequest: ClientIdentifierUpdateRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ClientIdentifierUpdateResponse>>;
+    public putClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, clientIdentifierUpdateRequest: ClientIdentifierUpdateRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ClientIdentifierUpdateResponse>>;
+    public putClientsClientIdIdentifiersIdentifierId(clientId: number, identifierId: number, clientIdentifierUpdateRequest: ClientIdentifierUpdateRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (clientId === null || clientId === undefined) {
             throw new Error('Required parameter clientId was null or undefined when calling putClientsClientIdIdentifiersIdentifierId.');
         }
         if (identifierId === null || identifierId === undefined) {
             throw new Error('Required parameter identifierId was null or undefined when calling putClientsClientIdIdentifiersIdentifierId.');
         }
-        if (clientIdentifierRequest === null || clientIdentifierRequest === undefined) {
-            throw new Error('Required parameter clientIdentifierRequest was null or undefined when calling putClientsClientIdIdentifiersIdentifierId.');
+        if (clientIdentifierUpdateRequest === null || clientIdentifierUpdateRequest === undefined) {
+            throw new Error('Required parameter clientIdentifierUpdateRequest was null or undefined when calling putClientsClientIdIdentifiersIdentifierId.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -467,10 +467,10 @@ export class ClientIdentifierService extends BaseService {
 
         let localVarPath = `/v1/clients/${this.configuration.encodeParam({name: "clientId", value: clientId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}/identifiers/${this.configuration.encodeParam({name: "identifierId", value: identifierId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<PutClientsClientIdIdentifiersIdentifierIdResponse>('put', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ClientIdentifierUpdateResponse>('put', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: clientIdentifierRequest,
+                body: clientIdentifierUpdateRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
