@@ -484,6 +484,7 @@
     "getEntityTypeEntityIdMeetingsMeetingId",
     "getEntityTypeEntityIdMeetingsTemplate",
     "postEntityTypeEntityIdMeetings",
+    "postEntityTypeEntityIdMeetingsMeetingId",
     "putEntityTypeEntityIdMeetingsMeetingId"
   ],
   "NotesService": [

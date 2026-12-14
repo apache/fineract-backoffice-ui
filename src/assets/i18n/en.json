@@ -2506,6 +2506,11 @@
     "CONFIRM_UNDO": "Undo transaction {{id}} for {{amount}} dated {{date}}? It will remain on the account marked as reversed."
   },
   "MEETINGS": {
+    "ATTENDANCE": "Record attendance",
+    "SELECT_ATTENDANCE": "Select attendance status",
+    "NO_ATTENDANCE_PARTICIPANTS": "There are no active participants for this meeting.",
+    "ATTENDANCE_LOAD_ERROR": "Could not load meeting attendance.",
+    "ATTENDANCE_SAVE_ERROR": "Could not save attendance. Try again.",
     "TITLE": "Meetings",
     "CREATE": "Create Meeting",
     "EDIT": "Edit Meeting",
