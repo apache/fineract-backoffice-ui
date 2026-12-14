@@ -143,7 +143,7 @@ export class ClientTransactionService extends BaseService {
 
     /**
      * Retrieve a Client Transaction
-     * Example Requests: clients/1/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854   clients/1/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854?fields&#x3D;id,officeName
+     * Example Requests: clients/1/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854
      * @endpoint get /v1/clients/{clientId}/transactions/external-id/{transactionExternalId}
      * @param clientId clientId
      * @param transactionExternalId transactionExternalId
@@ -210,7 +210,7 @@ export class ClientTransactionService extends BaseService {
 
     /**
      * Retrieve a Client Transaction
-     * Example Requests: clients/1/transactions/1   clients/1/transactions/1?fields&#x3D;id,officeName
+     * Example Requests: clients/1/transactions/1
      * @endpoint get /v1/clients/{clientId}/transactions/{transactionId}
      * @param clientId clientId
      * @param transactionId transactionId
@@ -363,7 +363,7 @@ export class ClientTransactionService extends BaseService {
 
     /**
      * Retrieve a Client Transaction
-     * Example Requests: clients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854   clients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854?fields&#x3D;id,officeName
+     * Example Requests: clients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854
      * @endpoint get /v1/clients/external-id/{clientExternalId}/transactions/external-id/{transactionExternalId}
      * @param clientExternalId clientExternalId
      * @param transactionExternalId transactionExternalId
@@ -430,7 +430,7 @@ export class ClientTransactionService extends BaseService {
 
     /**
      * Retrieve a Client Transaction
-     * Example Requests: clients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/1   clients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/1?fields&#x3D;id,officeName
+     * Example Requests: clients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/1
      * @endpoint get /v1/clients/external-id/{clientExternalId}/transactions/{transactionId}
      * @param clientExternalId clientExternalId
      * @param transactionId transactionId

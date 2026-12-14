@@ -33,6 +33,10 @@ export interface PostClientsClientIdChargesChargeIdRequest {
     dateFormat?: string;
     externalId?: string;
     locale?: string;
+    /**
+     * Optional savings account funding the payment. Must use the charge currency and office. Transfer withdrawal fee policy applies. Cash payment details cannot be combined with savings funding.
+     */
+    savingsAccountId?: number;
     transactionDate?: string;
 }
 

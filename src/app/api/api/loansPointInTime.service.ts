@@ -65,10 +65,10 @@ export class LoansPointInTimeService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getLoansAtDateExternalIdLoanExternalId(loanExternalId: string, date: object, dateFormat?: string, locale?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<LoanPointInTimeData>;
-    public getLoansAtDateExternalIdLoanExternalId(loanExternalId: string, date: object, dateFormat?: string, locale?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<LoanPointInTimeData>>;
-    public getLoansAtDateExternalIdLoanExternalId(loanExternalId: string, date: object, dateFormat?: string, locale?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<LoanPointInTimeData>>;
-    public getLoansAtDateExternalIdLoanExternalId(loanExternalId: string, date: object, dateFormat?: string, locale?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getLoansAtDateExternalIdLoanExternalId(loanExternalId: string, date: string, dateFormat?: string, locale?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<LoanPointInTimeData>;
+    public getLoansAtDateExternalIdLoanExternalId(loanExternalId: string, date: string, dateFormat?: string, locale?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<LoanPointInTimeData>>;
+    public getLoansAtDateExternalIdLoanExternalId(loanExternalId: string, date: string, dateFormat?: string, locale?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<LoanPointInTimeData>>;
+    public getLoansAtDateExternalIdLoanExternalId(loanExternalId: string, date: string, dateFormat?: string, locale?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (loanExternalId === null || loanExternalId === undefined) {
             throw new Error('Required parameter loanExternalId was null or undefined when calling getLoansAtDateExternalIdLoanExternalId.');
         }
@@ -162,10 +162,10 @@ export class LoansPointInTimeService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getLoansAtDateLoanId(loanId: number, date: object, dateFormat?: string, locale?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<LoanPointInTimeData>;
-    public getLoansAtDateLoanId(loanId: number, date: object, dateFormat?: string, locale?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<LoanPointInTimeData>>;
-    public getLoansAtDateLoanId(loanId: number, date: object, dateFormat?: string, locale?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<LoanPointInTimeData>>;
-    public getLoansAtDateLoanId(loanId: number, date: object, dateFormat?: string, locale?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getLoansAtDateLoanId(loanId: number, date: string, dateFormat?: string, locale?: string, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<LoanPointInTimeData>;
+    public getLoansAtDateLoanId(loanId: number, date: string, dateFormat?: string, locale?: string, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<LoanPointInTimeData>>;
+    public getLoansAtDateLoanId(loanId: number, date: string, dateFormat?: string, locale?: string, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<LoanPointInTimeData>>;
+    public getLoansAtDateLoanId(loanId: number, date: string, dateFormat?: string, locale?: string, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (loanId === null || loanId === undefined) {
             throw new Error('Required parameter loanId was null or undefined when calling getLoansAtDateLoanId.');
         }

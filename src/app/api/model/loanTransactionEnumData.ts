@@ -47,6 +47,9 @@ export interface LoanTransactionEnumData {
     contra?: boolean;
     contractTermination?: boolean;
     creditBalanceRefund?: boolean;
+    deferredCharge?: boolean;
+    deferredChargeAmortization?: boolean;
+    deferredChargeAmortizationAdjustment?: boolean;
     disbursement?: boolean;
     downPayment?: boolean;
     feeRefund?: boolean;

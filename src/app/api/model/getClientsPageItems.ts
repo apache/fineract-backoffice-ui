@@ -35,6 +35,8 @@ export interface GetClientsPageItems {
     officeId?: number;
     officeName?: string;
     reversed?: boolean;
+    savingsAccountId?: number;
+    savingsTransactionId?: number;
     submittedOnDate?: string;
     type?: GetClientsClientIdTransactionsType;
 }
