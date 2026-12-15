@@ -17,7 +17,16 @@
  * under the License.
  */
 
-import { Component, Directive, ElementRef, InjectionToken, inject, input } from '@angular/core';
+import {
+  Component,
+  Directive,
+  ElementRef,
+  InjectionToken,
+  inject,
+  input,
+  afterNextRender,
+  DestroyRef,
+} from '@angular/core';
 import { IonDatetimeButton } from '@ionic/angular/standalone';
 import { createPickersReady } from '../../shared/utils/pickers-ready';
 
@@ -33,10 +42,34 @@ const DATETIME_TARGET_ID = new InjectionToken<string>('DATETIME_TARGET_ID');
 })
 export class StampDatetimeDirective {
   constructor() {
-    inject(ElementRef<HTMLElement>).nativeElement.setAttribute(
-      'datetime',
-      inject(DATETIME_TARGET_ID),
-    );
+    const host = inject(ElementRef<HTMLElement>).nativeElement;
+    host.setAttribute('datetime', inject(DATETIME_TARGET_ID));
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const id = host.getAttribute('aria-labelledby');
+      const label = id && host.ownerDocument.getElementById(id);
+      const root = host.shadowRoot;
+      if (!label || !root) return;
+
+      // Ionic renders the focusable button asynchronously inside its shadow root.
+      // ID references cannot cross that boundary. Include the button itself so the
+      // translated field label and the current date are both announced.
+      const connect = () => {
+        const button = root.querySelector('button[part~="native"]');
+        if (!button) return false;
+        if ('ariaLabelledByElements' in button) {
+          button.ariaLabelledByElements = [label, button];
+          host.removeAttribute('aria-labelledby');
+        }
+        return true;
+      };
+      if (connect()) return;
+      const observer = new MutationObserver(() => {
+        if (connect()) observer.disconnect();
+      });
+      observer.observe(root, { childList: true, subtree: true });
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
   }
 }
 

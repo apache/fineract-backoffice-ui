@@ -106,9 +106,9 @@ test('a date field is addressable by its label', async ({ page }) => {
   await page.goto('/organization/offices/create');
 
   // A date triad has no label slot — the control is a button whose name would otherwise be
-  // whatever date it shows — so `app-date-field` names it by reference instead. This passing
-  // is what proves that reference reaches the button.
-  const opening = page.getByLabel('Opening Date');
+  // whatever date it shows — so `app-date-field` names it by reference instead. Check the native
+  // button, since getByLabel can also match a non-focusable host.
+  const opening = page.getByRole('button', { name: /Opening Date/ });
   await expect(opening).toBeVisible();
 
   // And an unset picker says so rather than showing today, which reads as a chosen value.
@@ -116,4 +116,80 @@ test('a date field is addressable by its label', async ({ page }) => {
   // rather than the unset placeholder. The placeholder path is covered where it applies, in
   // the component's own spec.
   await expect(opening).not.toHaveText('');
+});
+
+async function openStaff(page: Page, path: string): Promise<void> {
+  await signIn(page);
+  await page.route('**/api/v1/offices**', (route) =>
+    route.fulfill({ json: [{ id: 1, name: 'Head Office' }] }),
+  );
+  await page.route('**/api/v1/staff/7**', (route) =>
+    route.fulfill({
+      json: {
+        id: 7,
+        officeId: 1,
+        firstname: 'Ada',
+        lastname: 'Lovelace',
+        joiningDate: '2026-01-05',
+        isLoanOfficer: true,
+        isActive: true,
+      },
+    }),
+  );
+  await page.goto('/organization/staff/' + path);
+}
+
+test('staff creation labels the date button and keeps required fields in the form', async ({
+  page,
+}) => {
+  await openStaff(page, 'create');
+  await expect(page.getByRole('button', { name: /Activation Date .+/ })).toBeEnabled();
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  await expect(save).toBeDisabled();
+  const first = page.getByRole('textbox', { name: /First Name/ });
+  await first.focus();
+  await first.blur();
+  await expect(page.getByTestId('staff-firstname-error')).toHaveId('staff-firstname-error');
+  await first.fill('Ada');
+  await expect(page.getByTestId('staff-firstname-error')).toBeHidden();
+  await page.getByRole('textbox', { name: /Last Name/ }).fill('Lovelace');
+  await page.getByTestId('staff-office-select').click();
+  await page.getByRole('radio', { name: 'Head Office' }).click();
+  await expect(save).toBeEnabled();
+  await page.route('**/api/v1/staff**', (route) =>
+    route.fulfill({ json: route.request().method() === 'POST' ? { resourceId: 7 } : [] }),
+  );
+  const create = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/staff'));
+  await save.click();
+  expect((await create).postDataJSON()).toEqual({
+    officeId: 1,
+    firstname: 'Ada',
+    lastname: 'Lovelace',
+    isLoanOfficer: false,
+    isActive: true,
+    forceStatus: false,
+    joiningDate: expect.stringMatching(/^\d{2} [A-Za-z]+ \d{4}$/),
+    dateFormat: 'dd MMMM yyyy',
+    locale: 'en',
+  });
+  await expect(page).toHaveURL('/organization/staff');
+});
+
+test('staff edit names the disabled picker with the loaded date and preserves the update', async ({
+  page,
+}) => {
+  await openStaff(page, 'edit/7');
+  await expect(page.getByRole('button', { name: /Activation Date .*2026/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Office.*Head Office/ })).toBeDisabled();
+  const first = page.getByRole('textbox', { name: /First Name/ });
+  await expect(first).toHaveValue('Ada');
+  await expect(first).toBeDisabled();
+  await expect(page.getByRole('textbox', { name: /Last Name/ })).toBeDisabled();
+  await expect(page.getByRole('textbox', { name: 'Mobile No' })).toBeDisabled();
+  await page.getByRole('textbox', { name: 'External ID' }).fill('E7');
+  await page.route('**/api/v1/staff?**', (route) => route.fulfill({ json: [] }));
+  const update = page.waitForRequest((r) => r.method() === 'PUT' && r.url().includes('/staff/7'));
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  expect((await update).postDataJSON()).toEqual({ externalId: 'E7', isLoanOfficer: true });
+  await expect(page).toHaveURL('/organization/staff');
 });
