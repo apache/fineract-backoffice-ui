@@ -73,6 +73,85 @@ async function signIn(page: Page): Promise<void> {
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
+async function clickVisibleLabel(page: Page, text: string) {
+  // Ionic forwards pointer events through its slotted label to the control.
+  const label = page.getByText(text, { exact: true });
+  await label.scrollIntoViewIfNeeded();
+  const bounds = await label.boundingBox();
+  if (!bounds) throw new Error(`Missing label: ${text}`);
+  await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+}
+
+for (const mode of ['create', 'edit'] as const) {
+  test(`Groups ${mode} links the name label and preserves office selection`, async ({ page }) => {
+    await signIn(page);
+    await page.route('**/api/v1/configurations/name/enable-business-date**', (route) =>
+      route.fulfill({ json: { name: 'enable-business-date', enabled: true } }),
+    );
+    await page.route('**/api/v1/businessdate**', (route) =>
+      route.fulfill({ json: [{ type: 'BUSINESS_DATE', date: [2026, 5, 9] }] }),
+    );
+    await page.route('**/api/v1/offices**', (route) =>
+      route.fulfill({
+        json: [
+          { id: 1, name: 'Head Office' },
+          { id: 2, name: 'Branch Office' },
+        ],
+      }),
+    );
+    const editing = mode === 'edit';
+    const endpoint = editing ? '/api/v1/groups/7' : '/api/v1/groups';
+    await page.route(
+      (url) => url.pathname.endsWith(endpoint),
+      (route) =>
+        route.fulfill({
+          json:
+            route.request().method() === 'GET'
+              ? { id: 7, name: 'Garden Club', officeId: 1, active: true }
+              : { resourceId: 7 },
+        }),
+    );
+    await page.goto(editing ? '/groups/edit/7' : '/groups/create');
+    const name = page.getByRole('textbox', { name: /Group Name/ });
+    const save = page.getByRole('button', { name: 'Save' });
+    await expect(name).toHaveValue(editing ? 'Garden Club' : '');
+    await clickVisibleLabel(page, 'Group Name');
+    await expect(name).toBeFocused();
+    await name.fill('Garden Society');
+
+    const picker = page.getByTestId('activationDate-picker');
+    if (editing) {
+      await expect(page.getByRole('button', { name: /Office.*Head Office/ })).toBeDisabled();
+      await expect(picker).toHaveCount(0);
+    } else {
+      await expect(save).toBeDisabled();
+      await clickVisibleLabel(page, 'Office');
+      await page.getByRole('radio', { name: 'Branch Office' }).click();
+      await page.getByRole('button', { name: /May 9, 2026/ }).click();
+      await picker.getByRole('button', { name: /Friday, May 8/ }).click();
+      await page.keyboard.press('Escape');
+      await expect(picker).not.toBeVisible();
+    }
+    const request = page.waitForRequest(
+      (req) =>
+        new URL(req.url()).pathname.endsWith(endpoint) &&
+        req.method() === (editing ? 'PUT' : 'POST'),
+    );
+    await save.click();
+    const body = (await request).postDataJSON();
+    if (editing) expect(body).toEqual({ name: 'Garden Society' });
+    else {
+      expect(body).toMatchObject({
+        name: 'Garden Society',
+        officeId: 2,
+        activationDate: '2026-05-08',
+        dateFormat: 'yyyy-MM-dd',
+        active: true,
+      });
+    }
+  });
+}
+
 test('a converted field is addressable by its visible label', async ({ page }) => {
   await signIn(page);
   await page.route('**/api/v1/offices**', (route) =>
