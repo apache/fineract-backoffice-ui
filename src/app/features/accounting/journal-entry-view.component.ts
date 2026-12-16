@@ -297,13 +297,14 @@ export class JournalEntryViewComponent implements OnInit {
     }
     this.journalEntriesService
       .getJournalentries(
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
+        undefined, // officeId
+        undefined, // glAccountId
+        undefined, // manualEntriesOnly
+        undefined, // entrySource
+        undefined, // fromDate
+        undefined, // toDate
+        undefined, // submittedOnDateFrom
+        undefined, // submittedOnDateTo
         entry.transactionId,
       )
       .subscribe({

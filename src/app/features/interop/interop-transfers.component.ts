@@ -40,6 +40,7 @@ import {
   InterOperationService,
   InteropTransferRequestData,
   InteropTransferResponseData,
+  CommandProcessingResult,
   PostLoansLoanIdTransactionsRequest,
 } from '../../api';
 import { FINERACT_DATE_FORMAT, FINERACT_LOCALE } from '../../core/utils/date-formatter';
@@ -232,7 +233,9 @@ export class InteropTransfersComponent {
   private interopService = inject(InterOperationService);
   private notifications = inject(NotificationService);
 
-  readonly result = signal<InteropTransferResponseData | string | null>(null);
+  readonly result = signal<InteropTransferResponseData | CommandProcessingResult | string | null>(
+    null,
+  );
 
   transactionCode = '';
   transferCode = '';

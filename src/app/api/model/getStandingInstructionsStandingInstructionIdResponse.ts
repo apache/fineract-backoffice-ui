@@ -51,6 +51,10 @@ export interface GetStandingInstructionsStandingInstructionIdResponse {
     fromOffice?: GetFromOfficeStandingInstructionSwagger;
     id?: number;
     instructionType?: GetInstructionTypeStandingInstructionSwagger;
+    /**
+     * Business date on which the Execute Standing Instruction job last transferred funds (success or partial) for this instruction; absent when it never has
+     */
+    lastRunDate?: string;
     name?: string;
     priority?: GetPriorityStandingInstructionSwagger;
     recurrenceFrequency?: GetRecurrenceFrequencyStandingInstructionSwagger;

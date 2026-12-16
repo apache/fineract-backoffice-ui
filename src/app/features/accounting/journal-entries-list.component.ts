@@ -344,18 +344,15 @@ export class JournalEntriesListComponent implements OnInit {
             : undefined;
           const transactionId = this.currentFilter || undefined;
           const { officeId, glAccountId, manualEntriesOnly, fromDate, toDate } = this.activeFilters;
-          // The generated client types `fromDate`/`toDate` as `object` — a generator artifact
-          // from an ambiguous OpenAPI date schema — but the endpoint's own documented example
-          // (`fromDate=1 July 2013&dateFormat=dd MMMM yyyy`) shows it wants the same Fineract
-          // date string every other dated command in this codebase sends.
-          const asFineractDate = (date: Date | null): object | undefined =>
-            date ? (formatDateToFineract(date) as unknown as object) : undefined;
+          const asFineractDate = (date: Date | null): string | undefined =>
+            date ? formatDateToFineract(date) : undefined;
 
           return this.journalService
             .getJournalentries(
               officeId,
               glAccountId,
               manualEntriesOnly === '' ? undefined : manualEntriesOnly === 'true',
+              undefined, // entrySource
               asFineractDate(fromDate),
               asFineractDate(toDate),
               undefined, // submittedOnDateFrom

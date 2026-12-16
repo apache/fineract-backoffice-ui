@@ -41,6 +41,10 @@ export interface GetLoansLoanIdTransactionsTransactionIdResponse {
     date?: string;
     externalId?: string;
     feeChargesPortion?: number;
+    /**
+     * Fee Refund decision of a Merchant Issued Refund or Payout Refund. Null when the loan product config is used.
+     */
+    feeRefundCalculation?: boolean;
     id?: number;
     interestPortion?: number;
     loanChargePaidByList?: Set<GetLoansLoanIdLoanChargePaidByData>;

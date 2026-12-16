@@ -229,13 +229,18 @@ export class OfficeTransactionsListComponent implements OnInit {
 
   private loadTransactions(): void {
     this.api.getOfficetransactions().subscribe({
-      next: (raw: string) => {
+      next: (data) => {
         this.hasError.set(false);
         this.errorStatus.set(null);
-        try {
-          this.transactions.set((JSON.parse(raw) as OfficeTransaction[]) || []);
-        } catch {
-          this.transactions.set([]);
+        const raw: unknown = data;
+        if (typeof raw === 'string') {
+          try {
+            this.transactions.set((JSON.parse(raw) as OfficeTransaction[]) || []);
+          } catch {
+            this.transactions.set([]);
+          }
+        } else {
+          this.transactions.set((Array.isArray(raw) ? (raw as OfficeTransaction[]) : []) || []);
         }
       },
       error: (err: unknown) => {

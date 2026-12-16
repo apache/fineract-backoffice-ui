@@ -47,9 +47,9 @@ import { TooltipDirective } from '../../shared/directives/tooltip.directive';
 import {
   GroupsService,
   OfficesService,
-  PostGroupsRequest,
+  GroupCreateRequest,
   PostGroupsGroupIdRequest,
-  PutGroupsGroupIdRequest,
+  GroupUpdateRequest,
   GetOfficesResponse,
 } from '../../api';
 import { createPickersReady } from '../../shared/utils/pickers-ready';
@@ -255,7 +255,7 @@ export class GroupFormComponent implements OnInit {
   readonly isSaving = signal(false);
   readonly originalActive = signal(false);
 
-  readonly group = signal<PostGroupsRequest>({
+  readonly group = signal<Partial<GroupCreateRequest>>({
     active: true,
   });
 
@@ -340,8 +340,8 @@ export class GroupFormComponent implements OnInit {
     this.isSaving.set(true);
 
     if (this.isEditMode() && this.groupId) {
-      const payload: PutGroupsGroupIdRequest = {
-        name: this.group().name,
+      const payload: GroupUpdateRequest = {
+        name: this.group().name ?? '',
       };
       this.groupsService.putGroupsGroupId(this.groupId, payload).subscribe({
         next: (response) => {
@@ -367,7 +367,7 @@ export class GroupFormComponent implements OnInit {
         locale: 'en',
       };
 
-      this.groupsService.postGroups(payload as PostGroupsRequest).subscribe({
+      this.groupsService.postGroups(payload as unknown as GroupCreateRequest).subscribe({
         next: (response) => {
           this.isSaving.set(false);
           this.mutationOutcome.complete({

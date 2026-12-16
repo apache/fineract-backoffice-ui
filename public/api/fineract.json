@@ -441,7 +441,14 @@
         "operationId": "getCreditBureau",
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CreditBureauData" }
+                }
+              }
+            },
             "description": "default response"
           }
         },
@@ -544,7 +551,14 @@
         "operationId": "fetchLoanProducts",
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CreditBureauLoanProductMappingData" }
+                }
+              }
+            },
             "description": "default response"
           }
         },
@@ -564,7 +578,11 @@
         ],
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreditBureauLoanProductMappingData" }
+              }
+            },
             "description": "default response"
           }
         },
@@ -576,7 +594,14 @@
         "operationId": "getCreditBureauLoanProductMapping",
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CreditBureauLoanProductMappingData" }
+                }
+              }
+            },
             "description": "default response"
           }
         },
@@ -587,7 +612,11 @@
         "requestBody": { "content": { "application/json": { "schema": { "type": "string" } } } },
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+              }
+            },
             "description": "default response"
           }
         },
@@ -2060,7 +2089,7 @@
     },
     "/v1/centers": {
       "get": {
-        "description": "The default implementation supports pagination and sorting with the default pagination size set to 200 records. The parameter limit with description -1 will return all entries.\n\nExample Requests:\n\n\n\ncenters\n\n\n\ncenters?fields=name,officeName,joinedDate\n\n\n\ncenters?offset=10&limit=50\n\n\n\ncenters?orderBy=name&sortOrder=DESC",
+        "description": "The default implementation supports pagination and sorting with the default pagination size set to 200 records. The parameter limit with description -1 will return all entries.\n\nExample Requests:\n\n\n\ncenters\n\n\n\ncenters?fields=name,officeName,activationDate\n\n\n\ncenters?offset=10&limit=50\n\n\n\ncenters?orderBy=name&sortOrder=DESC",
         "operationId": "retrieveAllCenters",
         "parameters": [
           {
@@ -2122,7 +2151,7 @@
             "description": "meetingDate",
             "in": "query",
             "name": "meetingDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "dateFormat",
@@ -2440,18 +2469,18 @@
         "operationId": "createCharge",
         "requestBody": {
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/ChargeRequest" } }
+            "application/json": { "schema": { "$ref": "#/components/schemas/ChargeCreateRequest" } }
           },
           "required": true
         },
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PostChargesResponse" }
+                "schema": { "$ref": "#/components/schemas/ChargeCreateResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Create/Define a Charge",
@@ -2501,13 +2530,13 @@
           }
         ],
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/DeleteChargesChargeIdResponse" }
+                "schema": { "$ref": "#/components/schemas/ChargeDeleteResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Delete a Charge",
@@ -2523,16 +2552,20 @@
             "name": "chargeId",
             "required": true,
             "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "description": "template",
+            "in": "query",
+            "name": "template",
+            "schema": { "type": "boolean" }
           }
         ],
         "responses": {
-          "200": {
+          "default": {
             "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/GetChargesResponse" }
-              }
+              "application/json": { "schema": { "$ref": "#/components/schemas/ChargeData" } }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Retrieve a Charge",
@@ -2553,18 +2586,18 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/ChargeRequest" } }
+            "application/json": { "schema": { "$ref": "#/components/schemas/ChargeUpdateRequest" } }
           },
           "required": true
         },
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PutChargesChargeIdResponse" }
+                "schema": { "$ref": "#/components/schemas/ChargeUpdateResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Update a Charge",
@@ -2659,7 +2692,7 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PostClientClientIdAddressesResponse" }
+                "schema": { "$ref": "#/components/schemas/AddressCreateResponse" }
               }
             },
             "description": "OK"
@@ -2693,7 +2726,7 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PutClientClientIdAddressesResponse" }
+                "schema": { "$ref": "#/components/schemas/AddressUpdateResponse" }
               }
             },
             "description": "OK"
@@ -2705,7 +2738,7 @@
     },
     "/v1/clients": {
       "get": {
-        "description": "The list capability of clients can support pagination and sorting.\n\nExample Requests:\n\nclients\n\nclients?fields=displayName,officeName,timeline\n\nclients?offset=10&limit=50\n\nclients?orderBy=displayName&sortOrder=DESC",
+        "description": "The list capability of clients can support pagination and sorting.\n\nExample Requests:\n\nclients\n\nclients?offset=10&limit=50\n\nclients?orderBy=displayName&sortOrder=DESC",
         "operationId": "retrieveAllClients",
         "parameters": [
           {
@@ -2891,7 +2924,7 @@
     },
     "/v1/clients/external-id/{clientExternalId}/transactions/external-id/{transactionExternalId}": {
       "get": {
-        "description": "Example Requests:\nclients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854\n\n\nclients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854?fields=id,officeName",
+        "description": "Example Requests:\nclients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854",
         "operationId": "retrieveClientTransactionByClientAndTransactionExternalId",
         "parameters": [
           {
@@ -2969,7 +3002,7 @@
     },
     "/v1/clients/external-id/{clientExternalId}/transactions/{transactionId}": {
       "get": {
-        "description": "Example Requests:\nclients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/1\n\n\nclients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/1?fields=id,officeName",
+        "description": "Example Requests:\nclients/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854/transactions/1",
         "operationId": "retrieveClientTransactionByClientExternalId",
         "parameters": [
           {
@@ -3073,7 +3106,7 @@
         "x-alternative-operation-id": "delete_9"
       },
       "get": {
-        "description": "Example Requests:\n\nclients/123-456\n\n\nclients/123-456?template=true\n\n\nclients/123-456?fields=id,displayName,officeName",
+        "description": "Example Requests:\n\nclients/123-456\n\n\nclients/123-456?template=true",
         "operationId": "retrieveOneClientByExternalId",
         "parameters": [
           {
@@ -3181,7 +3214,7 @@
     },
     "/v1/clients/external-id/{externalId}/accounts": {
       "get": {
-        "description": "An example of how a loan portfolio summary can be provided. This is requested in a specific use case of the community application.\nIt is quite reasonable to add resources like this to simplify User Interface development.\n\nExample Requests:\n \nclients/123-456/accounts\n\nclients/123-456/accounts?fields=loanAccounts,savingsAccounts",
+        "description": "An example of how a loan portfolio summary can be provided. This is requested in a specific use case of the community application.\nIt is quite reasonable to add resources like this to simplify User Interface development.\n\nExample Requests:\n \nclients/123-456/accounts",
         "operationId": "retrieveAllClientAccountsByExternalId",
         "parameters": [
           {
@@ -3308,7 +3341,7 @@
         },
         "responses": {
           "default": {
-            "content": { "*/*": { "schema": { "type": "string" } } },
+            "content": { "*/*": { "schema": { "type": "integer", "format": "int64" } } },
             "description": "default response"
           }
         },
@@ -3344,7 +3377,7 @@
         "x-alternative-operation-id": "delete_8"
       },
       "get": {
-        "description": "Example Requests:\n\nclients/1\n\n\nclients/1?template=true\n\n\nclients/1?fields=id,displayName,officeName",
+        "description": "Example Requests:\n\nclients/1\n\n\nclients/1?template=true",
         "operationId": "retrieveOneClient",
         "parameters": [
           {
@@ -3452,7 +3485,7 @@
     },
     "/v1/clients/{clientId}/accounts": {
       "get": {
-        "description": "An example of how a loan portfolio summary can be provided. This is requested in a specific use case of the community application.\nIt is quite reasonable to add resources like this to simplify User Interface development.\n\nExample Requests:\n \nclients/1/accounts\n\nclients/1/accounts?fields=loanAccounts,savingsAccounts",
+        "description": "An example of how a loan portfolio summary can be provided. This is requested in a specific use case of the community application.\nIt is quite reasonable to add resources like this to simplify User Interface development.\n\nExample Requests:\n \nclients/1/accounts",
         "operationId": "retrieveAllClientAccounts",
         "parameters": [
           {
@@ -3578,7 +3611,9 @@
         ],
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ClientChargeData" } }
+            },
             "description": "default response"
           }
         },
@@ -3623,7 +3658,7 @@
         "tags": ["Client Charges"]
       },
       "get": {
-        "description": "Example Requests:\nclients/1/charges/1\n\n\nclients/1/charges/1?fields=name,id",
+        "description": "Example Requests:\nclients/1/charges/1",
         "operationId": "retrieveOneClientCharge",
         "parameters": [
           {
@@ -3656,7 +3691,7 @@
         "x-alternative-operation-id": "retrieveClientCharge"
       },
       "post": {
-        "description": "Pay a Client Charge:\n\nMandatory Fields:transactionDate and amount \"Pay either a part of or the entire due amount for a charge.(command=paycharge)\n\nWaive a Client Charge:\n\n\nThis API provides the facility of waiving off the remaining amount on a client charge (command=waive)\n\nShowing request/response for 'Pay a Client Charge'",
+        "description": "Pay a Client Charge:\n\nMandatory Fields:transactionDate and amount \"Pay either a part of or the entire due amount for a charge.(command=paycharge)\n\nWaive a Client Charge:\n\n\nThis API provides the facility of waiving off the remaining amount on a client charge (command=waive)\n\nOptional savingsAccountId funds the payment through a savings withdrawal. Both currencies and offices must match; accounting must be enabled on both sides or disabled on both. The savings product's transfer withdrawal-fee setting applies. Cash payment details cannot be combined with savings funding. Withdrawal permission and access to the source account are required. Undo the client transaction to reverse both legs atomically. Showing request/response for 'Pay a Client Charge'",
         "operationId": "payOrWaiveClientCharge",
         "parameters": [
           {
@@ -3945,6 +3980,7 @@
         "operationId": "createClientFamilyMember",
         "parameters": [
           {
+            "description": "clientId",
             "in": "path",
             "name": "clientId",
             "required": true,
@@ -3954,15 +3990,16 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/ClientFamilyMemberRequest" }
+              "schema": { "$ref": "#/components/schemas/FamilyMemberCreateRequest" }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+                "schema": { "$ref": "#/components/schemas/FamilyMemberCreateResponse" }
               }
             },
             "description": "default response"
@@ -4004,6 +4041,7 @@
         "operationId": "deleteClientFamilyMember",
         "parameters": [
           {
+            "description": "familyMemberId",
             "in": "path",
             "name": "familyMemberId",
             "required": true,
@@ -4021,7 +4059,7 @@
           "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+                "schema": { "$ref": "#/components/schemas/FamilyMemberDeleteResponse" }
               }
             },
             "description": "default response"
@@ -4066,6 +4104,7 @@
         "operationId": "updateClientFamilyMember",
         "parameters": [
           {
+            "description": "familyMemberId",
             "in": "path",
             "name": "familyMemberId",
             "required": true,
@@ -4082,15 +4121,16 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/ClientFamilyMemberRequest" }
+              "schema": { "$ref": "#/components/schemas/FamilyMemberUpdateRequest" }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+                "schema": { "$ref": "#/components/schemas/FamilyMemberUpdateResponse" }
               }
             },
             "description": "default response"
@@ -4103,7 +4143,7 @@
     },
     "/v1/clients/{clientId}/identifiers": {
       "get": {
-        "description": "Example Requests:\nclients/1/identifiers\n\n\nclients/1/identifiers?fields=documentKey,documentType,description",
+        "description": "Example Requests:\nclients/1/identifiers",
         "operationId": "retrieveAllClientIdentifiers",
         "parameters": [
           {
@@ -4145,19 +4185,19 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/PostClientsClientIdIdentifiersRequest" }
+              "schema": { "$ref": "#/components/schemas/ClientIdentifierCreateRequest" }
             }
           },
           "required": true
         },
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PostClientsClientIdIdentifiersResponse" }
+                "schema": { "$ref": "#/components/schemas/ClientIdentifierCreateResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Create an Identifier for a Client",
@@ -4213,22 +4253,20 @@
           }
         ],
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeleteClientsClientIdIdentifiersIdentifierIdResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/ClientIdentifierDeleteResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Delete a Client Identifier",
         "tags": ["Client Identifier"]
       },
       "get": {
-        "description": "Example Requests:\nclients/1/identifier/2\n\n\nclients/1/identifier/2?template=true\n\nclients/1/identifiers/2?fields=documentKey,documentType,description",
+        "description": "Example Requests:\nclients/1/identifier/2\n\n\nclients/1/identifier/2?template=true",
         "operationId": "retrieveOneClientIdentifier",
         "parameters": [
           {
@@ -4282,21 +4320,19 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/ClientIdentifierRequest" }
+              "schema": { "$ref": "#/components/schemas/ClientIdentifierUpdateRequest" }
             }
           },
           "required": true
         },
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PutClientsClientIdIdentifiersIdentifierIdResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/ClientIdentifierUpdateResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Update a Client Identifier",
@@ -4376,7 +4412,7 @@
     },
     "/v1/clients/{clientId}/transactions/external-id/{transactionExternalId}": {
       "get": {
-        "description": "Example Requests:\nclients/1/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854\n\n\nclients/1/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854?fields=id,officeName",
+        "description": "Example Requests:\nclients/1/transactions/external-id/7dd80a7c-ycba-a446-t378-91eb6f53e854",
         "operationId": "retrieveClientTransactionByTransactionExternalId",
         "parameters": [
           {
@@ -4454,7 +4490,7 @@
     },
     "/v1/clients/{clientId}/transactions/{transactionId}": {
       "get": {
-        "description": "Example Requests:\nclients/1/transactions/1\n\n\nclients/1/transactions/1?fields=id,officeName",
+        "description": "Example Requests:\nclients/1/transactions/1",
         "operationId": "retrieveClientTransaction",
         "parameters": [
           {
@@ -5445,7 +5481,14 @@
         ],
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CreditReportData" }
+                }
+              }
+            },
             "description": "default response"
           }
         },
@@ -5466,7 +5509,11 @@
         ],
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+              }
+            },
             "description": "default response"
           }
         },
@@ -5492,7 +5539,11 @@
         ],
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+              }
+            },
             "description": "default response"
           }
         },
@@ -6595,16 +6646,8 @@
           { "in": "query", "name": "status", "schema": { "type": "integer", "format": "int32" } },
           { "in": "query", "name": "orderBy", "schema": { "type": "string" } },
           { "in": "query", "name": "sortOrder", "schema": { "type": "string" } },
-          {
-            "in": "query",
-            "name": "fromDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
-          },
-          {
-            "in": "query",
-            "name": "toDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
-          },
+          { "in": "query", "name": "fromDate", "schema": { "type": "string" } },
+          { "in": "query", "name": "toDate", "schema": { "type": "string" } },
           { "in": "query", "name": "locale", "schema": { "type": "string" } },
           { "in": "query", "name": "dateFormat", "schema": { "type": "string" } }
         ],
@@ -6861,7 +6904,14 @@
         "operationId": "retrieveAll_3",
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/FineractEntityRelationData" }
+                }
+              }
+            },
             "description": "default response"
           }
         },
@@ -6882,7 +6932,11 @@
         ],
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+              }
+            },
             "description": "default response"
           }
         },
@@ -6901,7 +6955,14 @@
         ],
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/FineractEntityToEntityMappingData" }
+                }
+              }
+            },
             "description": "default response"
           }
         },
@@ -6921,7 +6982,11 @@
         "requestBody": { "content": { "application/json": { "schema": { "type": "string" } } } },
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+              }
+            },
             "description": "default response"
           }
         },
@@ -6953,7 +7018,14 @@
         ],
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/FineractEntityToEntityMappingData" }
+                }
+              }
+            },
             "description": "default response"
           }
         },
@@ -6974,7 +7046,11 @@
         "requestBody": { "content": { "application/json": { "schema": { "type": "string" } } } },
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+              }
+            },
             "description": "default response"
           }
         },
@@ -9197,7 +9273,7 @@
     },
     "/v1/groups": {
       "get": {
-        "description": "The default implementation of listing Groups returns 200 entries with support for pagination and sorting. Using the parameter limit with description -1 returns all entries.\n\nExample Requests:\n\n\n\ngroups\n\n\n\ngroups?fields=name,officeName,joinedDate\n\n\n\ngroups?offset=10&limit=50\n\n\n\ngroups?orderBy=name&sortOrder=DESC",
+        "description": "The default implementation of listing Groups returns 200 entries with support for pagination and sorting. Using the parameter limit with description -1 returns all entries.\n\nExample Requests:\n\n\n\ngroups\n\n\n\ngroups?fields=name,officeName,activationDate\n\n\n\ngroups?offset=10&limit=50\n\n\n\ngroups?orderBy=name&sortOrder=DESC",
         "operationId": "retrieveAllGroups",
         "parameters": [
           {
@@ -9279,18 +9355,18 @@
         "operationId": "createGroup",
         "requestBody": {
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/PostGroupsRequest" } }
+            "application/json": { "schema": { "$ref": "#/components/schemas/GroupCreateRequest" } }
           },
           "required": true
         },
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PostGroupsResponse" }
+                "schema": { "$ref": "#/components/schemas/GroupCreateResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Create a Group",
@@ -9394,7 +9470,6 @@
         "operationId": "deleteGroup",
         "parameters": [
           {
-            "description": "groupId",
             "in": "path",
             "name": "groupId",
             "required": true,
@@ -9402,13 +9477,13 @@
           }
         ],
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/DeleteGroupsGroupIdResponse" }
+                "schema": { "$ref": "#/components/schemas/GroupDeleteResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Delete a Group",
@@ -9504,7 +9579,6 @@
         "operationId": "updateGroup",
         "parameters": [
           {
-            "description": "groupId",
             "in": "path",
             "name": "groupId",
             "required": true,
@@ -9513,20 +9587,18 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/PutGroupsGroupIdRequest" }
-            }
+            "application/json": { "schema": { "$ref": "#/components/schemas/GroupUpdateRequest" } }
           },
           "required": true
         },
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PutGroupsGroupIdResponse" }
+                "schema": { "$ref": "#/components/schemas/GroupUpdateResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Update a Group",
@@ -9536,7 +9608,7 @@
     },
     "/v1/groups/{groupId}/accounts": {
       "get": {
-        "description": "Retrieves details of all Loan and Savings accounts associated with this group.\n\n\n\nExample Requests:\n\n\n\ngroups/1/accounts\n\n\n\n\n\ngroups/1/accounts?fields=loanAccounts,savingsAccounts,memberLoanAccounts,\n\nmemberSavingsAccounts",
+        "description": "Retrieves details of all Loan and Savings accounts associated with this group.\n\n\n\nExample Requests:\n\n\n\ngroups/1/accounts\n\n\n\ngroups/1/accounts?fields=loanAccounts,savingsAccounts,memberLoanAccounts,memberSavingsAccounts",
         "operationId": "retrieveAccountsGroup",
         "parameters": [
           {
@@ -9675,13 +9747,13 @@
             "description": "fromDate",
             "in": "query",
             "name": "fromDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "toDate",
             "in": "query",
             "name": "toDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "locale",
@@ -11461,7 +11533,11 @@
         ],
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+              }
+            },
             "description": "default response"
           }
         },
@@ -11491,7 +11567,11 @@
         },
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+              }
+            },
             "description": "default response"
           }
         },
@@ -11696,7 +11776,7 @@
         "tags": ["SCHEDULER JOB"]
       },
       "post": {
-        "description": "Manually Execute Specific Job.",
+        "description": "Manually Execute Specific Job (by short name).",
         "operationId": "executeJobByShortName",
         "parameters": [
           {
@@ -11715,11 +11795,18 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/ExecuteJobRequest" } }
+            "application/json": { "schema": { "$ref": "#/components/schemas/JobExecuteRequest" } }
           }
         },
         "responses": {
-          "200": { "description": "POST: jobs/short-name/SA_PINT?command=executeJob" }
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/JobExecuteResponse" }
+              }
+            },
+            "description": "Accepted"
+          }
         },
         "summary": "Run a Job",
         "tags": ["SCHEDULER JOB"]
@@ -11852,10 +11939,19 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/ExecuteJobRequest" } }
+            "application/json": { "schema": { "$ref": "#/components/schemas/JobExecuteRequest" } }
           }
         },
-        "responses": { "200": { "description": "POST: jobs/1?command=executeJob" } },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/JobExecuteResponse" }
+              }
+            },
+            "description": "Accepted"
+          }
+        },
         "summary": "Run a Job",
         "tags": ["SCHEDULER JOB"]
       },
@@ -11873,18 +11969,16 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/PutJobsJobIDRequest" } }
+            "application/json": { "schema": { "$ref": "#/components/schemas/JobUpdateRequest" } }
           },
           "required": true
         },
         "responses": {
-          "200": {
+          "default": {
             "content": {
-              "application/json": {
-                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
-              }
+              "application/json": { "schema": { "$ref": "#/components/schemas/JobUpdateResponse" } }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Update a Job",
@@ -12072,28 +12166,34 @@
             "schema": { "type": "boolean" }
           },
           {
+            "description": "MANUAL returns manual entries, their reversals and opening balances; SYSTEM returns the entries posted by the system. Any other value is rejected. Combined with manualEntriesOnly=true, SYSTEM returns no entries.",
+            "in": "query",
+            "name": "entrySource",
+            "schema": { "type": "string", "enum": ["MANUAL", "SYSTEM"] }
+          },
+          {
             "description": "fromDate",
             "in": "query",
             "name": "fromDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "toDate",
             "in": "query",
             "name": "toDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "submittedOnDateFrom",
             "in": "query",
             "name": "submittedOnDateFrom",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "submittedOnDateTo",
             "in": "query",
             "name": "submittedOnDateTo",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "transactionId",
@@ -12183,7 +12283,7 @@
         "x-alternative-operation-id": "retrieveAll_1"
       },
       "post": {
-        "description": "Note: A Balanced (simple) Journal entry would have atleast one \"Debit\" and one \"Credit\" entry whose amounts are equal \nCompound Journal entries may have \"n\" debits and \"m\" credits where both \"m\" and \"n\" are greater than 0 and the net sum or all debits and credits are equal \n\n\nMandatory Fields\nofficeId, transactionDate\n\n\ncredits- glAccountId, amount, comments\n\n \ndebits-  glAccountId, amount, comments\n\n \nOptional Fields\npaymentTypeId, accountNumber, checkNumber, routingCode, receiptNumber, bankNumber",
+        "description": "Note: A Balanced (simple) Journal entry would have atleast one \"Debit\" and one \"Credit\" entry whose amounts are equal \nCompound Journal entries may have \"n\" debits and \"m\" credits where both \"m\" and \"n\" are greater than 0 and the net sum or all debits and credits are equal \nA GL account may not appear on both the debit and the credit side of the same entry, even when the lines on that account do not cancel out; this also applies to entries created from an accounting rule whose debit and credit sides share an account. \n\n\nMandatory Fields\nofficeId, transactionDate\n\n\ncredits- glAccountId, amount, comments\n\n \ndebits-  glAccountId, amount, comments\n\n \nOptional Fields\npaymentTypeId, accountNumber, checkNumber, routingCode, receiptNumber, bankNumber",
         "operationId": "createGLJournalEntry",
         "parameters": [
           {
@@ -13182,7 +13282,7 @@
             "in": "query",
             "name": "date",
             "required": true,
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "dateFormat",
@@ -13280,7 +13380,7 @@
             "in": "query",
             "name": "date",
             "required": true,
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "dateFormat",
@@ -13418,7 +13518,7 @@
         "x-alternative-operation-id": "retrieveLoan_1"
       },
       "post": {
-        "description": "Approve Loan Application:\nMandatory Fields: approvedOnDate\nOptional Fields: approvedLoanAmount and expectedDisbursementDate\nApproves the loan application\n\nRecover Loan Guarantee:\nRecovers the loan guarantee\n\nUndo Loan Application Approval:\nUndoes the Loan Application Approval\n\nAssign a Loan Officer:\nAllows you to assign Loan Officer for existing Loan.\n\nUnassign a Loan Officer:\nAllows you to unassign the Loan Officer.\n\nReject Loan Application:\nMandatory Fields: rejectedOnDate\nAllows you to reject the loan application\n\nApplicant Withdraws from Loan Application:\nMandatory Fields: withdrawnOnDate\nAllows the applicant to withdraw the loan application\n\nDisburse Loan:\nMandatory Fields: actualDisbursementDate\nOptional Fields: transactionAmount and fixedEmiAmount\nDisburses the Loan\n\nDisburse Loan To Savings Account:\nMandatory Fields: actualDisbursementDate\nOptional Fields: transactionAmount and fixedEmiAmount\nDisburses the loan to Saving Account\n\nUndo Loan Disbursal:\nUndoes the Loan Disbursal\nShowing request and response for Assign a Loan Officer",
+        "description": "Approve Loan Application:\nMandatory Fields: approvedOnDate\nOptional Fields: approvedLoanAmount and expectedDisbursementDate\nApproves the loan application\n\nRecover Loan Guarantee:\nRecovers the loan guarantee\n\nUndo Loan Application Approval:\nUndoes the Loan Application Approval\n\nAssign a Loan Officer:\nAllows you to assign Loan Officer for existing Loan.\n\nUnassign a Loan Officer:\nAllows you to unassign the Loan Officer.\n\nReject Loan Application:\nMandatory Fields: rejectedOnDate\nAllows you to reject the loan application\n\nApplicant Withdraws from Loan Application:\nMandatory Fields: withdrawnOnDate\nAllows the applicant to withdraw the loan application\n\nDisburse Loan:\nMandatory Fields: actualDisbursementDate\nOptional Fields: transactionAmount and fixedEmiAmount\nDisburses the Loan\n\nDisburse Loan To Savings Account:\nMandatory Fields: actualDisbursementDate\nOptional Fields: transactionAmount and fixedEmiAmount\nDisburses the loan to Saving Account\n\nUndo Loan Disbursal:\nUndoes the Loan Disbursal\n\nRecalculate Loan (command=recalculate):\nRegenerates the repayment schedule of a progressive loan from its terms, replays its transactions and rebuilds its interest schedule model. Meant for repairing loans affected by a defect that has since been fixed.\nShowing request and response for Assign a Loan Officer",
         "operationId": "handleCommandsLoanByExternalId",
         "parameters": [
           {
@@ -13798,7 +13898,7 @@
     },
     "/v1/loans/external-id/{loanExternalId}/charges": {
       "get": {
-        "description": "It lists all the Loan Charges specific to a Loan \n\nExample Requests:\n\nloans/1/charges\n\n\nloans/1/charges?fields=name,amountOrPercentage",
+        "description": "It lists all the Loan Charges specific to a Loan \n\nExample Requests:\n\nloans/external-id/1/charges",
         "operationId": "retrieveAllLoanChargesByLoanExternalId",
         "parameters": [
           {
@@ -13904,7 +14004,7 @@
         "x-alternative-operation-id": "deleteLoanCharge_3"
       },
       "get": {
-        "description": "Retrieves Loan Charge according to the Loan External ID and Loan Charge External IDExample Requests:\n\n/loans/1/charges/1\n\n\n/loans/1/charges/1?fields=name,amountOrPercentage",
+        "description": "Retrieves Loan Charge according to the Loan External ID and Loan Charge External IDExample Requests:\n\n/loans/external-id/1/charges/external-id/1",
         "operationId": "retrieveOneLoanChargeByLoanAndChargeExternalId",
         "parameters": [
           {
@@ -14027,7 +14127,7 @@
     },
     "/v1/loans/external-id/{loanExternalId}/charges/template": {
       "get": {
-        "description": "This is a convenience resource. It can be useful when building maintenance user interface screens for client applications. The template data returned consists of any or all of:\n\nField Defaults\nAllowed description Lists\nExample Request:\n\nloans/1/charges/template\n\n",
+        "description": "This is a convenience resource. It can be useful when building maintenance user interface screens for client applications. The template data returned consists of any or all of:\n\nField Defaults\nAllowed description Lists\nExample Request:\n\nloans/external-id/1/charges/template\n\n",
         "operationId": "retrieveTemplateLoanChargeByLoanExternalId",
         "parameters": [
           {
@@ -14090,7 +14190,7 @@
         "x-alternative-operation-id": "deleteLoanCharge_2"
       },
       "get": {
-        "description": "Retrieves Loan Charge according to the Loan external ID and Loan Charge IDExample Requests:\n\n/loans/1/charges/1\n\n\n/loans/1/charges/1?fields=name,amountOrPercentage",
+        "description": "Retrieves Loan Charge according to the Loan external ID and Loan Charge IDExample Requests:\n\n/loans/external-id/1/charges/1",
         "operationId": "retrieveOneLoanChargeByLoanExternalId",
         "parameters": [
           {
@@ -15000,7 +15100,7 @@
     },
     "/v1/loans/external-id/{loanExternalId}/transactions/template": {
       "get": {
-        "description": "This is a convenience resource. It can be useful when building maintenance user interface screens for client applications. The template data returned consists of any or all of:\n\nField Defaults\nAllowed Value Lists\n\nExample Requests:\n\nloans/1/transactions/template?command=repaymentloans/1/transactions/template?command=merchantIssuedRefundloans/1/transactions/template?command=payoutRefundloans/1/transactions/template?command=goodwillCredit\nloans/1/transactions/template?command=waiveinterest\nloans/1/transactions/template?command=writeoff\nloans/1/transactions/template?command=close-rescheduled\nloans/1/transactions/template?command=close\nloans/1/transactions/template?command=disburse\nloans/1/transactions/template?command=disburseToSavings\nloans/1/transactions/template?command=recoverypayment\nloans/1/transactions/template?command=prepayLoan\nloans/1/transactions/template?command=refundbycash\nloans/1/transactions/template?command=refundbytransfer\nloans/1/transactions/template?command=foreclosure\nloans/1/transactions/template?command=interestPaymentWaiver\nloans/1/transactions/template?command=creditBalanceRefund (returned 'amount' field will have the overpaid value)\nloans/1/transactions/template?command=charge-off\nloans/1/transactions/template?command=downPayment\nloans/1/transactions/template?command=interest-refund",
+        "description": "This is a convenience resource. It can be useful when building maintenance user interface screens for client applications. The template data returned consists of any or all of:\n\nField Defaults\nAllowed Value Lists\n\nExample Requests:\n\nloans/1/transactions/template?command=repaymentloans/1/transactions/template?command=merchantIssuedRefundloans/1/transactions/template?command=payoutRefundloans/1/transactions/template?command=goodwillCredit\nloans/1/transactions/template?command=waiveinterest\nloans/1/transactions/template?command=writeoff\nloans/1/transactions/template?command=close-rescheduled\nloans/1/transactions/template?command=close\nloans/1/transactions/template?command=disburse\nloans/1/transactions/template?command=disburseToSavings\nloans/1/transactions/template?command=recoverypayment\nloans/1/transactions/template?command=prepayLoan\nloans/1/transactions/template?command=refundbycash\nloans/1/transactions/template?command=refundbytransfer\nloans/1/transactions/template?command=foreclosure\nloans/1/transactions/template?command=interestPaymentWaiver\nloans/1/transactions/template?command=creditBalanceRefund (returned 'amount' field will have the overpaid value)\nloans/1/transactions/template?command=charge-off\nloans/1/transactions/template?command=downPayment\nloans/1/transactions/template?command=interest-refund\nloans/1/transactions/template?command=fee-refund",
         "operationId": "retrieveTemplateLoanTransactionByLoanExternalId",
         "parameters": [
           {
@@ -15026,7 +15126,7 @@
             "description": "transactionDate",
             "in": "query",
             "name": "transactionDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "locale",
@@ -15526,7 +15626,7 @@
         "x-alternative-operation-id": "retrieveLoan"
       },
       "post": {
-        "description": "Approve Loan Application:\nMandatory Fields: approvedOnDate\nOptional Fields: approvedLoanAmount and expectedDisbursementDate\nApproves the loan application\n\nRecover Loan Guarantee:\nRecovers the loan guarantee\n\nUndo Loan Application Approval:\nUndoes the Loan Application Approval\n\nAssign a Loan Officer:\nAllows you to assign Loan Officer for existing Loan.\n\nUnassign a Loan Officer:\nAllows you to unassign the Loan Officer.\n\nReject Loan Application:\nMandatory Fields: rejectedOnDate\nAllows you to reject the loan application\n\nApplicant Withdraws from Loan Application:\nMandatory Fields: withdrawnOnDate\nAllows the applicant to withdraw the loan application\n\nDisburse Loan:\nMandatory Fields: actualDisbursementDate\nOptional Fields: transactionAmount and fixedEmiAmount\nDisburses the Loan\n\nDisburse Loan To Savings Account:\nMandatory Fields: actualDisbursementDate\nOptional Fields: transactionAmount and fixedEmiAmount\nDisburses the loan to Saving Account\n\nUndo Loan Disbursal:\nUndoes the Loan Disbursal\nShowing request and response for Assign a Loan Officer",
+        "description": "Approve Loan Application:\nMandatory Fields: approvedOnDate\nOptional Fields: approvedLoanAmount and expectedDisbursementDate\nApproves the loan application\n\nRecover Loan Guarantee:\nRecovers the loan guarantee\n\nUndo Loan Application Approval:\nUndoes the Loan Application Approval\n\nAssign a Loan Officer:\nAllows you to assign Loan Officer for existing Loan.\n\nUnassign a Loan Officer:\nAllows you to unassign the Loan Officer.\n\nReject Loan Application:\nMandatory Fields: rejectedOnDate\nAllows you to reject the loan application\n\nApplicant Withdraws from Loan Application:\nMandatory Fields: withdrawnOnDate\nAllows the applicant to withdraw the loan application\n\nDisburse Loan:\nMandatory Fields: actualDisbursementDate\nOptional Fields: transactionAmount and fixedEmiAmount\nDisburses the Loan\n\nDisburse Loan To Savings Account:\nMandatory Fields: actualDisbursementDate\nOptional Fields: transactionAmount and fixedEmiAmount\nDisburses the loan to Saving Account\n\nUndo Loan Disbursal:\nUndoes the Loan Disbursal\n\nRecalculate Loan (command=recalculate):\nRegenerates the repayment schedule of a progressive loan from its terms, replays its transactions and rebuilds its interest schedule model. Meant for repairing loans affected by a defect that has since been fixed.\nShowing request and response for Assign a Loan Officer",
         "operationId": "handleCommandsLoan",
         "parameters": [
           {
@@ -15906,7 +16006,7 @@
     },
     "/v1/loans/{loanId}/charges": {
       "get": {
-        "description": "It lists all the Loan Charges specific to a Loan \n\nExample Requests:\n\nloans/1/charges\n\n\nloans/1/charges?fields=name,amountOrPercentage",
+        "description": "It lists all the Loan Charges specific to a Loan \n\nExample Requests:\n\nloans/1/charges",
         "operationId": "retrieveAllLoanCharges",
         "parameters": [
           {
@@ -16011,7 +16111,7 @@
         "x-alternative-operation-id": "deleteLoanCharge_1"
       },
       "get": {
-        "description": "Retrieves Loan Charge according to the Loan ID and Loan Charge External IDExample Requests:\n\n/loans/1/charges/1\n\n\n/loans/1/charges/external-id/1?fields=name,amountOrPercentage",
+        "description": "Retrieves Loan Charge according to the Loan ID and Loan Charge External IDExample Requests:\n\n/loans/1/charges/external-id/1",
         "operationId": "retrieveOneLoanChargeByChargeExternalId",
         "parameters": [
           {
@@ -16196,7 +16296,7 @@
         "tags": ["Loan Charges"]
       },
       "get": {
-        "description": "Retrieves Loan Charge according to the Loan ID and Loan Charge IDExample Requests:\n\n/loans/1/charges/1\n\n\n/loans/1/charges/1?fields=name,amountOrPercentage",
+        "description": "Retrieves Loan Charge according to the Loan ID and Loan Charge IDExample Requests:\n\n/loans/1/charges/1",
         "operationId": "retrieveOneLoanCharge",
         "parameters": [
           {
@@ -16318,7 +16418,7 @@
     },
     "/v1/loans/{loanId}/collaterals": {
       "get": {
-        "description": "Example Requests:\n\nloans/1/collaterals\n\n\nloans/1/collaterals?fields=value,description",
+        "description": "Example Requests:\n\nloans/1/collaterals",
         "operationId": "retrieveCollateralDetails",
         "parameters": [
           {
@@ -16440,7 +16540,7 @@
         "tags": ["Loan Collateral"]
       },
       "get": {
-        "description": "Example Requests:\n\n/loans/1/collaterals/1\n\n\n/loans/1/collaterals/1?fields=description,description",
+        "description": "Example Requests:\n\n/loans/1/collaterals/1\n\n\n/loans/1/collaterals/1?fields=value,description",
         "operationId": "retrieveCollateralDetails_1",
         "parameters": [
           {
@@ -17834,7 +17934,7 @@
     },
     "/v1/loans/{loanId}/transactions/template": {
       "get": {
-        "description": "This is a convenience resource. It can be useful when building maintenance user interface screens for client applications. The template data returned consists of any or all of:\n\nField Defaults\nAllowed Value Lists\n\nExample Requests:\n\nloans/1/transactions/template?command=repaymentloans/1/transactions/template?command=merchantIssuedRefundloans/1/transactions/template?command=payoutRefundloans/1/transactions/template?command=goodwillCredit\nloans/1/transactions/template?command=waiveinterest\nloans/1/transactions/template?command=writeoff\nloans/1/transactions/template?command=close-rescheduled\nloans/1/transactions/template?command=close\nloans/1/transactions/template?command=disburse\nloans/1/transactions/template?command=disburseToSavings\nloans/1/transactions/template?command=recoverypayment\nloans/1/transactions/template?command=prepayLoan\nloans/1/transactions/template?command=refundbycash\nloans/1/transactions/template?command=refundbytransfer\nloans/1/transactions/template?command=foreclosure\nloans/1/transactions/template?command=interestPaymentWaiver\nloans/1/transactions/template?command=creditBalanceRefund (returned 'amount' field will have the overpaid value)\nloans/1/transactions/template?command=charge-off\nloans/1/transactions/template?command=downPayment\nloans/1/transactions/template?command=interest-refund",
+        "description": "This is a convenience resource. It can be useful when building maintenance user interface screens for client applications. The template data returned consists of any or all of:\n\nField Defaults\nAllowed Value Lists\n\nExample Requests:\n\nloans/1/transactions/template?command=repaymentloans/1/transactions/template?command=merchantIssuedRefundloans/1/transactions/template?command=payoutRefundloans/1/transactions/template?command=goodwillCredit\nloans/1/transactions/template?command=waiveinterest\nloans/1/transactions/template?command=writeoff\nloans/1/transactions/template?command=close-rescheduled\nloans/1/transactions/template?command=close\nloans/1/transactions/template?command=disburse\nloans/1/transactions/template?command=disburseToSavings\nloans/1/transactions/template?command=recoverypayment\nloans/1/transactions/template?command=prepayLoan\nloans/1/transactions/template?command=refundbycash\nloans/1/transactions/template?command=refundbytransfer\nloans/1/transactions/template?command=foreclosure\nloans/1/transactions/template?command=interestPaymentWaiver\nloans/1/transactions/template?command=creditBalanceRefund (returned 'amount' field will have the overpaid value)\nloans/1/transactions/template?command=charge-off\nloans/1/transactions/template?command=downPayment\nloans/1/transactions/template?command=interest-refund\nloans/1/transactions/template?command=fee-refund",
         "operationId": "retrieveTemplateLoanTransaction",
         "parameters": [
           {
@@ -17860,7 +17960,7 @@
             "description": "transactionDate",
             "in": "query",
             "name": "transactionDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "locale",
@@ -18340,7 +18440,7 @@
     },
     "/v1/offices/external-id/{externalId}": {
       "get": {
-        "description": "Example Requests:\n\noffices/external-id/asd123\n\n\noffices/external-id/asd123?template=true\n\n\noffices/external-id/asd123?fields=id,name,parentName",
+        "description": "Example Requests:\n\noffices/external-id/asd123\n\n\noffices/external-id/asd123?template=true",
         "operationId": "retrieveOneOfficeByExternalId",
         "parameters": [
           {
@@ -18429,7 +18529,7 @@
         },
         "responses": {
           "default": {
-            "content": { "*/*": { "schema": { "type": "string" } } },
+            "content": { "*/*": { "schema": { "type": "integer", "format": "int64" } } },
             "description": "default response"
           }
         },
@@ -18501,7 +18601,14 @@
         "operationId": "retrieveOfficeTransactions",
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/OfficeTransactionData" }
+                }
+              }
+            },
             "description": "default response"
           }
         }
@@ -18511,7 +18618,11 @@
         "requestBody": { "content": { "application/json": { "schema": { "type": "string" } } } },
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+              }
+            },
             "description": "default response"
           }
         }
@@ -18522,7 +18633,11 @@
         "operationId": "newOfficeTransactionDetails",
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OfficeTransactionData" }
+              }
+            },
             "description": "default response"
           }
         }
@@ -18541,7 +18656,11 @@
         ],
         "responses": {
           "default": {
-            "content": { "application/json": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+              }
+            },
             "description": "default response"
           }
         },
@@ -23184,16 +23303,8 @@
             "schema": { "type": "integer", "format": "int64" }
           },
           { "in": "query", "name": "status", "schema": { "type": "integer", "format": "int64" } },
-          {
-            "in": "query",
-            "name": "fromDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
-          },
-          {
-            "in": "query",
-            "name": "toDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
-          },
+          { "in": "query", "name": "fromDate", "schema": { "type": "string" } },
+          { "in": "query", "name": "toDate", "schema": { "type": "string" } },
           { "in": "query", "name": "locale", "schema": { "type": "string" } },
           { "in": "query", "name": "dateFormat", "schema": { "type": "string" } },
           { "in": "query", "name": "offset", "schema": { "type": "integer", "format": "int32" } },
@@ -23741,13 +23852,13 @@
             "description": "fromDate",
             "in": "query",
             "name": "fromDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "toDate",
             "in": "query",
             "name": "toDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           }
         ],
         "responses": {
@@ -23859,13 +23970,13 @@
           "required": true
         },
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/PostStandingInstructionsResponse" }
+                "schema": { "$ref": "#/components/schemas/StandingInstructionCreateResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Create new Standing Instruction",
@@ -24019,20 +24130,19 @@
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/StandingInstructionUpdatesRequest" }
+              "schema": { "$ref": "#/components/schemas/StandingInstructionUpdateRequest" }
             }
-          }
+          },
+          "description": "The update payload; not required when command=delete"
         },
         "responses": {
-          "200": {
+          "default": {
             "content": {
               "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PutStandingInstructionsStandingInstructionIdResponse"
-                }
+                "schema": { "$ref": "#/components/schemas/StandingInstructionUpdateResponse" }
               }
             },
-            "description": "OK"
+            "description": "default response"
           }
         },
         "summary": "Update Standing Instruction | Delete Standing Instruction",
@@ -25449,7 +25559,9 @@
         "responses": {
           "default": {
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/TemplateData" } }
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TemplateDetailsData" }
+              }
             }
           }
         },
@@ -25581,7 +25693,9 @@
         "responses": {
           "default": {
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/TemplateData" } }
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TemplateDetailsData" }
+              }
             }
           }
         },
@@ -27417,7 +27531,7 @@
     },
     "/v1/working-capital-loans/external-id/{loanExternalId}/transactions/external-id/{transactionExternalId}": {
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.",
+        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nFor undo, adjust and adjustByDelta the transaction external id is resolved while the command runs, on every attempt of the command retry policy (fineract.retry.instances.executeCommand.*), not when the request is received. When it points to a reversed transaction - typically because a concurrent adjust on the same transaction has just moved it to its replacement - the command is retried and applies to the transaction the external id points to then. So several adjustments sent at the same time against the same external id are each applied once, to the live transaction, whatever order they run in. When the external id is still on a reversed transaction after the last attempt, the call fails with the 403 above. The response names the transaction that was actually reversed (subResourceId) and its replacement (resourceId).",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanExternalIdTransactionExternalId",
         "parameters": [
           {
@@ -27496,7 +27610,7 @@
             "description": "transactionDate",
             "in": "query",
             "name": "transactionDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "locale",
@@ -27557,7 +27671,7 @@
         "tags": ["Working Capital Loan Transactions"]
       },
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.",
+        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone. A command sent by numeric transaction id is not retried for that error: the same id stays reversed.",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanExternalIdTransactionId",
         "parameters": [
           {
@@ -28843,7 +28957,7 @@
     },
     "/v1/working-capital-loans/{loanId}/transactions/external-id/{transactionExternalId}": {
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.",
+        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nFor undo, adjust and adjustByDelta the transaction external id is resolved while the command runs, on every attempt of the command retry policy (fineract.retry.instances.executeCommand.*), not when the request is received. When it points to a reversed transaction - typically because a concurrent adjust on the same transaction has just moved it to its replacement - the command is retried and applies to the transaction the external id points to then. So several adjustments sent at the same time against the same external id are each applied once, to the live transaction, whatever order they run in. When the external id is still on a reversed transaction after the last attempt, the call fails with the 403 above. The response names the transaction that was actually reversed (subResourceId) and its replacement (resourceId).",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanIdTransactionExternalId",
         "parameters": [
           {
@@ -28922,7 +29036,7 @@
             "description": "transactionDate",
             "in": "query",
             "name": "transactionDate",
-            "schema": { "$ref": "#/components/schemas/DateParam" }
+            "schema": { "type": "string" }
           },
           {
             "description": "locale",
@@ -28983,7 +29097,7 @@
         "tags": ["Working Capital Loan Transactions"]
       },
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.",
+        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone. A command sent by numeric transaction id is not retried for that error: the same id stays reversed.",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanIdTransactionId",
         "parameters": [
           {
@@ -29403,14 +29517,16 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/CalendarRequest" } }
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CalendarCreateRequest" }
+            }
           }
         },
         "responses": {
           "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+                "schema": { "$ref": "#/components/schemas/CalendarCreateResponse" }
               }
             },
             "description": "default response"
@@ -29467,7 +29583,7 @@
           "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+                "schema": { "$ref": "#/components/schemas/CalendarDeleteResponse" }
               }
             },
             "description": "default response"
@@ -29521,12 +29637,18 @@
             "schema": { "type": "integer", "format": "int64" }
           }
         ],
-        "requestBody": { "content": { "application/json": { "schema": { "type": "string" } } } },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CalendarUpdateRequest" }
+            }
+          }
+        },
         "responses": {
           "default": {
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CommandProcessingResult" }
+                "schema": { "$ref": "#/components/schemas/CalendarUpdateResponse" }
               }
             },
             "description": "default response"
@@ -29742,7 +29864,14 @@
             "schema": { "type": "integer", "format": "int64" }
           }
         ],
-        "responses": { "200": { "description": "Not Shown: The corresponding Binary file" } },
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": { "schema": { "type": "string", "format": "binary" } }
+            },
+            "description": "The binary file"
+          }
+        },
         "summary": "Retrieve Binary File associated with Document",
         "tags": ["Documents"]
       }
@@ -29789,7 +29918,16 @@
           { "in": "query", "name": "output", "schema": { "type": "string" } },
           { "in": "header", "name": "Accept", "schema": { "type": "string" } }
         ],
-        "responses": { "default": { "content": { "*/*": {} }, "description": "default response" } }
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": { "schema": { "type": "string", "format": "binary" } },
+              "text/plain": { "schema": { "type": "string" } }
+            },
+            "description": "Image content or a Base64 data URL"
+          },
+          "default": { "content": { "*/*": {} }, "description": "default response" }
+        }
       },
       "post": {
         "deprecated": true,
@@ -30895,6 +31033,13 @@
           "percentage": { "type": "number", "format": "double" }
         }
       },
+      "AddressCreateResponse": {
+        "type": "object",
+        "properties": {
+          "clientId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
+      },
       "AddressData": {
         "type": "object",
         "properties": {
@@ -30933,6 +31078,13 @@
           "townVillage": { "type": "string" },
           "updatedBy": { "type": "string" },
           "updatedOn": { "type": "string", "format": "date" }
+        }
+      },
+      "AddressUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "clientId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
         }
       },
       "AdvancedMappingToExpenseAccountData": {
@@ -31325,6 +31477,59 @@
           "warning": { "type": "string", "example": "Accuracy Warning" }
         }
       },
+      "CalendarCreateRequest": {
+        "type": "object",
+        "properties": {
+          "dateFormat": { "type": "string" },
+          "description": { "type": "string", "maxLength": 100, "minLength": 0 },
+          "duration": { "type": "integer", "format": "int32" },
+          "endDate": { "type": "string" },
+          "firstReminder": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "frequency": { "type": "integer", "format": "int32", "maximum": 4, "minimum": 1 },
+          "interval": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "locale": { "type": "string" },
+          "location": { "type": "string", "maxLength": 50, "minLength": 0 },
+          "meetingtime": { "type": "string" },
+          "remindById": { "type": "integer", "format": "int32", "maximum": 3, "minimum": 1 },
+          "repeating": { "type": "boolean" },
+          "repeatsOnDay": { "type": "integer", "format": "int32", "maximum": 7, "minimum": 1 },
+          "repeatsOnDayOfMonth": { "type": "integer", "format": "int32" },
+          "repeatsOnLastWeekdayOfMonth": { "type": "integer", "format": "int32" },
+          "repeatsOnNthDayOfMonth": { "type": "integer", "format": "int32" },
+          "secondReminder": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "startDate": { "type": "string", "minLength": 1 },
+          "timeFormat": { "type": "string" },
+          "title": { "type": "string", "maxLength": 50, "minLength": 0 },
+          "typeId": { "type": "integer", "format": "int32", "maximum": 4, "minimum": 1 }
+        },
+        "required": ["startDate", "title", "typeId"]
+      },
+      "CalendarCreateResponse": {
+        "type": "object",
+        "properties": {
+          "clientId": { "type": "integer", "format": "int64" },
+          "entityId": { "type": "integer", "format": "int64" },
+          "entityType": { "type": "string" },
+          "groupId": { "type": "integer", "format": "int64" },
+          "loanId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
+      },
       "CalendarData": {
         "type": "object",
         "properties": {
@@ -31394,18 +31599,49 @@
           "typeId": { "type": "string" }
         }
       },
-      "CalendarRequest": {
+      "CalendarDeleteResponse": {
+        "type": "object",
+        "properties": { "resourceId": { "type": "integer", "format": "int64" } }
+      },
+      "CalendarUpdateRequest": {
         "type": "object",
         "properties": {
           "dateFormat": { "type": "string" },
-          "frequency": { "type": "string" },
-          "interval": { "type": "string" },
+          "description": { "type": "string", "maxLength": 100, "minLength": 0 },
+          "duration": { "type": "integer", "format": "int32" },
+          "endDate": { "type": "string" },
+          "firstReminder": { "type": "integer", "format": "int32" },
+          "frequency": { "type": "integer", "format": "int32", "maximum": 4, "minimum": 1 },
+          "interval": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
           "locale": { "type": "string" },
-          "repeating": { "type": "string" },
-          "repeatsOnDay": { "type": "string" },
+          "location": { "type": "string", "maxLength": 50, "minLength": 0 },
+          "meetingtime": { "type": "string" },
+          "newMeetingDate": { "type": "string" },
+          "presentMeetingDate": { "type": "string" },
+          "remindById": { "type": "integer", "format": "int32", "maximum": 3, "minimum": 1 },
+          "repeating": { "type": "boolean" },
+          "repeatsOnDay": { "type": "integer", "format": "int32", "maximum": 7, "minimum": 1 },
+          "repeatsOnDayOfMonth": { "type": "integer", "format": "int32" },
+          "repeatsOnLastWeekdayOfMonth": { "type": "integer", "format": "int32" },
+          "repeatsOnNthDayOfMonth": { "type": "integer", "format": "int32" },
+          "reschedulebasedOnMeetingDates": { "type": "boolean" },
+          "secondReminder": { "type": "integer", "format": "int32" },
           "startDate": { "type": "string" },
-          "title": { "type": "string" },
-          "typeId": { "type": "string" }
+          "timeFormat": { "type": "string" },
+          "title": { "type": "string", "maxLength": 50, "minLength": 0 },
+          "typeId": { "type": "integer", "format": "int32", "maximum": 4, "minimum": 1 }
+        }
+      },
+      "CalendarUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "changes": { "type": "object", "additionalProperties": { "type": "object" } },
+          "resourceId": { "type": "integer", "format": "int64" }
         }
       },
       "CampaignPreviewData": {
@@ -31484,19 +31720,35 @@
         "type": "object",
         "properties": {
           "accountNo": { "type": "string" },
+          "activationDate": { "type": "string", "format": "date" },
+          "active": { "type": "boolean" },
+          "closureReasons": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CodeValueData" }
+          },
           "collectionMeetingCalendar": { "$ref": "#/components/schemas/CalendarData" },
           "datatables": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/DatatableData" },
-            "writeOnly": true
+            "items": { "$ref": "#/components/schemas/DatatableData" }
           },
+          "dateFormat": { "type": "string" },
           "externalId": { "type": "string" },
           "hierarchy": { "type": "string" },
           "id": { "type": "integer", "format": "int64" },
+          "installmentDue": { "type": "number" },
+          "locale": { "type": "string" },
           "name": { "type": "string" },
+          "officeId": { "type": "integer", "format": "int64" },
           "officeName": { "type": "string" },
           "rowIndex": { "type": "integer", "format": "int32" },
-          "staffName": { "type": "string" }
+          "staffId": { "type": "integer", "format": "int64" },
+          "staffName": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/EnumOptionData" },
+          "submittedOnDate": { "type": "string", "format": "date" },
+          "timeline": { "$ref": "#/components/schemas/GroupTimelineData" },
+          "totalCollected": { "type": "number" },
+          "totalOverdue": { "type": "number" },
+          "totaldue": { "type": "number" }
         }
       },
       "ChangeInstanceModeRequest": {
@@ -31545,8 +31797,17 @@
           "allowedLoanChargeTime": { "type": "boolean" },
           "allowedSavingsChargeCalculationType": { "type": "boolean" },
           "allowedSavingsChargeTime": { "type": "boolean" },
+          "amortizationCalculationType": { "type": "string", "enum": ["FLAT", "EFFECTIVE_RATE"] },
+          "amortizationDays": { "type": "integer", "format": "int32" },
+          "amortizationIncomeType": { "type": "string", "enum": ["FEE", "INTEREST"] },
+          "amortizationPeriodType": {
+            "type": "string",
+            "enum": ["NONE", "FULL_LOAN_TERM", "NUMBER_OF_DAYS"]
+          },
+          "amortized": { "type": "boolean" },
           "amount": { "type": "number" },
           "annualFee": { "type": "boolean" },
+          "chargeAppliesTo": { "type": "integer", "format": "int32" },
           "chargeCalculation": { "type": "integer", "format": "int32" },
           "chargePaymentMode": { "type": "integer", "format": "int32" },
           "chargeTimeType": { "type": "integer", "format": "int32" },
@@ -31557,7 +31818,10 @@
           "downPaymentCharge": { "type": "boolean" },
           "enableFreeWithdrawal": { "type": "boolean" },
           "enablePaymentType": { "type": "boolean" },
+          "feeFrequency": { "type": "integer", "format": "int32" },
           "feeInterval": { "type": "integer", "format": "int32" },
+          "feeOnDay": { "type": "integer", "format": "int32" },
+          "feeOnMonth": { "type": "integer", "format": "int32" },
           "feeOnMonthDay": {
             "type": "object",
             "properties": {
@@ -31582,6 +31846,7 @@
               "monthValue": { "type": "integer", "format": "int32" }
             }
           },
+          "freeWithdrawalFrequency": { "type": "integer", "format": "int32" },
           "frequencyFreeWithdrawalCharge": { "type": "integer", "format": "int32" },
           "id": { "type": "integer", "format": "int64" },
           "incomeAccountId": { "type": "integer", "format": "int64" },
@@ -31593,6 +31858,7 @@
           "new": { "type": "boolean" },
           "overdueInstallment": { "type": "boolean" },
           "paymentType": { "$ref": "#/components/schemas/PaymentType" },
+          "paymentTypeId": { "type": "integer", "format": "int64" },
           "penalty": { "type": "boolean" },
           "percentageOfApprovedAmount": { "type": "boolean" },
           "percentageOfDisbursementAmount": { "type": "boolean" },
@@ -31600,14 +31866,104 @@
           "restartFrequencyEnum": { "type": "integer", "format": "int32" },
           "savingsCharge": { "type": "boolean" },
           "taxGroup": { "$ref": "#/components/schemas/TaxGroup" },
+          "taxGroupId": { "type": "integer", "format": "int64" },
           "workingCapitalLoanCharge": { "type": "boolean" }
         }
+      },
+      "ChargeCreateRequest": {
+        "type": "object",
+        "properties": {
+          "active": { "type": "boolean" },
+          "amortizationCalculationType": { "type": "string" },
+          "amortizationDays": { "type": "integer", "format": "int32" },
+          "amortizationIncomeType": { "type": "string" },
+          "amortizationPeriodType": { "type": "string" },
+          "amount": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "chargeAppliesTo": { "type": "integer", "format": "int32" },
+          "chargeCalculationType": { "type": "integer", "format": "int32" },
+          "chargePaymentMode": { "type": "integer", "format": "int32" },
+          "chargeTimeType": { "type": "integer", "format": "int32" },
+          "countFrequencyType": { "type": "integer", "format": "int32" },
+          "currencyCode": { "type": "string", "maxLength": 3, "minLength": 0 },
+          "enableFreeWithdrawalCharge": { "type": "boolean" },
+          "enablePaymentType": { "type": "boolean" },
+          "feeFrequency": { "type": "integer", "format": "int32", "maximum": 3, "minimum": 0 },
+          "feeInterval": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "feeOnMonthDay": { "type": "string" },
+          "freeWithdrawalFrequency": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "incomeAccountId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "locale": { "type": "string" },
+          "maxCap": { "type": "number", "exclusiveMinimum": true, "minimum": 0 },
+          "minCap": { "type": "number", "exclusiveMinimum": true, "minimum": 0 },
+          "monthDayFormat": { "type": "string" },
+          "name": { "type": "string", "maxLength": 100, "minLength": 0 },
+          "paymentTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "penalty": { "type": "boolean" },
+          "restartCountFrequency": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "taxGroupId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          }
+        },
+        "required": ["amount", "chargeAppliesTo", "chargeCalculationType", "currencyCode", "name"]
+      },
+      "ChargeCreateResponse": {
+        "type": "object",
+        "properties": { "resourceId": { "type": "integer", "format": "int64" } }
       },
       "ChargeData": {
         "type": "object",
         "properties": {
           "accountMappingForChargeConfig": { "type": "string" },
           "active": { "type": "boolean" },
+          "amortizationCalculationType": { "$ref": "#/components/schemas/StringEnumOptionData" },
+          "amortizationCalculationTypeOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StringEnumOptionData" }
+          },
+          "amortizationDays": { "type": "integer", "format": "int32" },
+          "amortizationIncomeType": { "$ref": "#/components/schemas/StringEnumOptionData" },
+          "amortizationIncomeTypeOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StringEnumOptionData" }
+          },
+          "amortizationPeriodType": { "$ref": "#/components/schemas/StringEnumOptionData" },
+          "amortizationPeriodTypeOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StringEnumOptionData" }
+          },
           "amount": { "type": "number" },
           "assetAccountOptions": {
             "type": "array",
@@ -31712,36 +32068,100 @@
           }
         }
       },
-      "ChargeRequest": {
+      "ChargeDeleteResponse": {
         "type": "object",
-        "properties": {
-          "active": { "type": "boolean" },
-          "amount": { "type": "number", "format": "double" },
-          "chargeAppliesTo": { "type": "integer", "format": "int32" },
-          "chargeCalculationType": { "type": "integer", "format": "int32" },
-          "chargePaymentMode": { "type": "integer", "format": "int32" },
-          "chargeTimeType": { "type": "integer", "format": "int32" },
-          "currencyCode": { "type": "string" },
-          "enablePaymentType": { "type": "boolean" },
-          "feeFrequency": { "type": "string" },
-          "feeInterval": { "type": "string" },
-          "feeOnMonthDay": { "type": "string" },
-          "incomeAccountId": { "type": "integer", "format": "int64" },
-          "locale": { "type": "string" },
-          "maxCap": { "type": "number" },
-          "minCap": { "type": "number" },
-          "monthDayFormat": { "type": "string" },
-          "name": { "type": "string" },
-          "paymentTypeId": { "type": "integer", "format": "int64" },
-          "penalty": { "type": "boolean" },
-          "taxGroupId": { "type": "integer", "format": "int64" }
-        }
+        "properties": { "resourceId": { "type": "integer", "format": "int64" } }
       },
       "ChargeToGLAccountMapper": {
         "type": "object",
         "properties": {
           "charge": { "$ref": "#/components/schemas/ChargeData" },
           "incomeAccount": { "$ref": "#/components/schemas/GLAccountData" }
+        }
+      },
+      "ChargeUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "active": { "type": "boolean" },
+          "amortizationCalculationType": { "type": "string" },
+          "amortizationDays": { "type": "integer", "format": "int32" },
+          "amortizationIncomeType": { "type": "string" },
+          "amortizationPeriodType": { "type": "string" },
+          "amount": {
+            "type": "number",
+            "format": "double",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "chargeAppliesTo": { "type": "integer", "format": "int32" },
+          "chargeCalculationType": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 5,
+            "minimum": 1
+          },
+          "chargePaymentMode": { "type": "integer", "format": "int32", "maximum": 1, "minimum": 0 },
+          "chargeTimeType": { "type": "integer", "format": "int32" },
+          "countFrequencyType": { "type": "integer", "format": "int32" },
+          "currencyCode": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 0,
+            "pattern": ".*\\S.*"
+          },
+          "enableFreeWithdrawalCharge": { "type": "boolean" },
+          "enablePaymentType": { "type": "boolean" },
+          "feeFrequency": { "type": "integer", "format": "int32", "maximum": 3, "minimum": 0 },
+          "feeInterval": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "feeOnMonthDay": { "type": "string" },
+          "freeWithdrawalFrequency": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "incomeAccountId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "locale": { "type": "string" },
+          "maxCap": { "type": "number", "exclusiveMinimum": true, "minimum": 0 },
+          "minCap": { "type": "number", "exclusiveMinimum": true, "minimum": 0 },
+          "monthDayFormat": { "type": "string" },
+          "name": { "type": "string", "maxLength": 100, "minLength": 0, "pattern": ".*\\S.*" },
+          "paymentTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "penalty": { "type": "boolean" },
+          "restartCountFrequency": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "taxGroupId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          }
+        }
+      },
+      "ChargeUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "changes": { "type": "object", "additionalProperties": { "type": "object" } },
+          "resourceId": { "type": "integer", "format": "int64" }
         }
       },
       "ClassificationToGLAccountData": {
@@ -31856,6 +32276,37 @@
           "createdDate": { "type": "string", "format": "date-time" },
           "lastModifiedBy": { "type": "integer", "format": "int64" },
           "lastModifiedDate": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ClientChargeData": {
+        "type": "object",
+        "properties": {
+          "amount": { "type": "number" },
+          "amountOutstanding": { "type": "number" },
+          "amountPaid": { "type": "number" },
+          "amountWaived": { "type": "number" },
+          "amountWrittenOff": { "type": "number" },
+          "chargeCalculationType": { "$ref": "#/components/schemas/EnumOptionData" },
+          "chargeId": { "type": "integer", "format": "int64" },
+          "chargeOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ChargeData" }
+          },
+          "chargeTimeType": { "$ref": "#/components/schemas/EnumOptionData" },
+          "clientId": { "type": "integer", "format": "int64" },
+          "clientTransactionDatas": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ClientTransactionData" }
+          },
+          "currency": { "$ref": "#/components/schemas/CurrencyData" },
+          "dueDate": { "type": "string", "format": "date" },
+          "id": { "type": "integer", "format": "int64" },
+          "inactivationDate": { "type": "string", "format": "date" },
+          "isActive": { "type": "boolean" },
+          "isPaid": { "type": "boolean" },
+          "isWaived": { "type": "boolean" },
+          "name": { "type": "string" },
+          "penalty": { "type": "boolean" }
         }
       },
       "ClientCollateralCreateRequest": {
@@ -32007,28 +32458,6 @@
           "transferToOfficeName": { "type": "string" }
         }
       },
-      "ClientFamilyMemberRequest": {
-        "type": "object",
-        "properties": {
-          "age": { "type": "integer", "format": "int64" },
-          "clientId": { "type": "integer", "format": "int64" },
-          "dateFormat": { "type": "string" },
-          "dateOfBirth": { "type": "string" },
-          "familyMembers": { "type": "string" },
-          "firstName": { "type": "string" },
-          "genderId": { "type": "integer", "format": "int64" },
-          "id": { "type": "integer", "format": "int64" },
-          "isDependent": { "type": "boolean" },
-          "lastName": { "type": "string" },
-          "locale": { "type": "string" },
-          "maritalStatusId": { "type": "integer", "format": "int64" },
-          "middleName": { "type": "string" },
-          "mobileNumber": { "type": "string" },
-          "professionId": { "type": "integer", "format": "int64" },
-          "qualification": { "type": "string" },
-          "relationshipId": { "type": "integer", "format": "int64" }
-        }
-      },
       "ClientFamilyMembersData": {
         "type": "object",
         "properties": {
@@ -32071,14 +32500,49 @@
       "ClientIdentifier": {
         "type": "object",
         "properties": {
+          "active": { "type": "integer", "format": "int32" },
+          "client": { "$ref": "#/components/schemas/Client" },
           "createdBy": { "type": "integer", "format": "int64" },
           "createdDate": { "type": "string", "format": "date-time" },
+          "description": { "type": "string" },
+          "documentKey": { "type": "string" },
+          "documentType": { "$ref": "#/components/schemas/CodeValue" },
+          "expiryDate": { "type": "string", "format": "date" },
           "id": { "type": "integer", "format": "int64" },
+          "issuanceDate": { "type": "string", "format": "date" },
           "lastModifiedBy": { "type": "integer", "format": "int64" },
           "lastModifiedDate": { "type": "string", "format": "date-time" },
-          "new": { "type": "boolean" }
+          "new": { "type": "boolean" },
+          "status": { "type": "integer", "format": "int32" }
         },
         "required": ["createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate"]
+      },
+      "ClientIdentifierCreateRequest": {
+        "type": "object",
+        "properties": {
+          "dateFormat": { "type": "string" },
+          "description": { "type": "string" },
+          "documentKey": { "type": "string", "minLength": 1 },
+          "documentTypeId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "expiryDate": { "type": "string" },
+          "issuanceDate": { "type": "string" },
+          "locale": { "type": "string" },
+          "status": { "type": "string" }
+        },
+        "required": ["documentKey", "documentTypeId"]
+      },
+      "ClientIdentifierCreateResponse": {
+        "type": "object",
+        "properties": {
+          "clientId": { "type": "integer", "format": "int64" },
+          "officeId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
       },
       "ClientIdentifierData": {
         "type": "object",
@@ -32097,17 +32561,45 @@
           "status": { "type": "string" }
         }
       },
-      "ClientIdentifierRequest": {
+      "ClientIdentifierDeleteResponse": {
         "type": "object",
         "properties": {
-          "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
-          "description": { "type": "string", "example": "Document has been verified" },
-          "documentKey": { "type": "string", "example": "KA-54677" },
-          "documentTypeId": { "type": "integer", "format": "int64", "example": 1 },
-          "expiryDate": { "type": "string", "example": "01 January 2034" },
-          "issuanceDate": { "type": "string", "example": "01 January 2024" },
-          "locale": { "type": "string", "example": "en" },
-          "status": { "type": "string", "example": "Active" }
+          "clientId": { "type": "integer", "format": "int64" },
+          "officeId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
+      },
+      "ClientIdentifierUpdateChanges": {
+        "type": "object",
+        "properties": {
+          "description": { "type": "string" },
+          "documentKey": { "type": "string" },
+          "documentTypeId": { "type": "integer", "format": "int64" },
+          "expiryDate": { "type": "string", "format": "date" },
+          "issuanceDate": { "type": "string", "format": "date" },
+          "status": { "type": "string" }
+        }
+      },
+      "ClientIdentifierUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "dateFormat": { "type": "string" },
+          "description": { "type": "string" },
+          "documentKey": { "type": "string" },
+          "documentTypeId": { "type": "integer", "format": "int64" },
+          "expiryDate": { "type": "string" },
+          "issuanceDate": { "type": "string" },
+          "locale": { "type": "string" },
+          "status": { "type": "string" }
+        }
+      },
+      "ClientIdentifierUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "changes": { "$ref": "#/components/schemas/ClientIdentifierUpdateChanges" },
+          "clientId": { "type": "integer", "format": "int64" },
+          "officeId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
         }
       },
       "ClientNonPersonData": {
@@ -32139,7 +32631,28 @@
           "status": { "$ref": "#/components/schemas/EnumOptionData" }
         }
       },
-      "ClientTextSearch": { "type": "object", "properties": { "text": { "type": "string" } } },
+      "ClientTextSearch": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "INVALID",
+                "PENDING",
+                "ACTIVE",
+                "TRANSFER_IN_PROGRESS",
+                "TRANSFER_ON_HOLD",
+                "CLOSED",
+                "REJECTED",
+                "WITHDRAWN"
+              ]
+            }
+          },
+          "text": { "type": "string" }
+        }
+      },
       "ClientTimelineData": {
         "type": "object",
         "properties": {
@@ -32155,6 +32668,29 @@
           "submittedByLastname": { "type": "string" },
           "submittedByUsername": { "type": "string" },
           "submittedOnDate": { "type": "string", "format": "date" }
+        }
+      },
+      "ClientTransactionData": {
+        "type": "object",
+        "properties": {
+          "amount": { "type": "number" },
+          "clientChargeId": { "type": "integer", "format": "int64" },
+          "currency": { "$ref": "#/components/schemas/CurrencyData" },
+          "date": { "type": "string", "format": "date" },
+          "externalId": { "type": "string" },
+          "id": { "type": "integer", "format": "int64" },
+          "officeId": { "type": "integer", "format": "int64" },
+          "officeName": { "type": "string" },
+          "paymentDetailData": { "$ref": "#/components/schemas/PaymentDetailData" },
+          "paymentTypeOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PaymentTypeData" }
+          },
+          "reversed": { "type": "boolean" },
+          "savingsAccountId": { "type": "integer", "format": "int64" },
+          "savingsTransactionId": { "type": "integer", "format": "int64" },
+          "submittedOnDate": { "type": "string", "format": "date" },
+          "type": { "$ref": "#/components/schemas/EnumOptionData" }
         }
       },
       "Code": {
@@ -32407,11 +32943,45 @@
           "value": { "type": "string" }
         }
       },
+      "CreditBureauData": {
+        "type": "object",
+        "properties": {
+          "country": { "type": "string" },
+          "creditBureauId": { "type": "integer", "format": "int64" },
+          "creditBureauName": { "type": "string" },
+          "creditBureauSummary": { "type": "string" },
+          "implementationKey": { "type": "integer", "format": "int64" },
+          "productName": { "type": "string" }
+        }
+      },
+      "CreditBureauLoanProductMappingData": {
+        "type": "object",
+        "properties": {
+          "active": { "type": "boolean" },
+          "alias": { "type": "string" },
+          "creditbureauLoanProductMappingId": { "type": "integer", "format": "int64" },
+          "creditbureauSummary": { "type": "string" },
+          "isCreditCheckMandatory": { "type": "boolean" },
+          "loanProductId": { "type": "integer", "format": "int64" },
+          "loanProductName": { "type": "string" },
+          "organisationCreditBureauId": { "type": "integer", "format": "int64" },
+          "skipCrediCheckInFailure": { "type": "boolean" },
+          "stalePeriod": { "type": "integer", "format": "int64" }
+        }
+      },
       "CreditDebit": {
         "type": "object",
         "properties": {
           "amount": { "type": "number" },
           "glAccountId": { "type": "integer", "format": "int64" }
+        }
+      },
+      "CreditReportData": {
+        "type": "object",
+        "properties": {
+          "creditBureauId": { "type": "integer", "format": "int64" },
+          "id": { "type": "integer", "format": "int64" },
+          "nationalId": { "type": "string" }
         }
       },
       "CurrencyConfigurationData": {
@@ -32476,9 +33046,22 @@
       "DatatableChecksData": { "type": "object" },
       "DatatableData": {
         "type": "object",
-        "properties": { "registeredTableName": { "type": "string" } }
+        "properties": {
+          "columnHeaderData": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ResultsetColumnHeaderData" }
+          },
+          "registeredTableName": { "type": "string" }
+        }
       },
-      "DateParam": { "type": "object" },
+      "DatatableEntry": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "object", "additionalProperties": { "type": "object" } },
+          "registeredTableName": { "type": "string", "minLength": 1 }
+        },
+        "required": ["registeredTableName"]
+      },
       "DeleteAccountNumberFormatsResponse": {
         "type": "object",
         "description": "DeleteAccountNumberFormatsResponse",
@@ -32498,11 +33081,6 @@
         }
       },
       "DeleteCentersChanges": { "type": "object" },
-      "DeleteChargesChargeIdResponse": {
-        "type": "object",
-        "description": "DeleteChargesChargeIdResponse",
-        "properties": { "resourceId": { "type": "integer", "format": "int64", "example": 1 } }
-      },
       "DeleteClientsClientIdChargesChargeIdResponse": {
         "type": "object",
         "description": "DeleteClientsClientIdChargesChargeIdResponse",
@@ -32510,15 +33088,6 @@
           "clientId": { "type": "integer", "format": "int64", "example": 189 },
           "officeId": { "type": "integer", "format": "int64", "example": 1 },
           "resourceId": { "type": "integer", "format": "int64", "example": 164 }
-        }
-      },
-      "DeleteClientsClientIdIdentifiersIdentifierIdResponse": {
-        "type": "object",
-        "description": "DeleteClientsClientIdIdentifiersIdentifierIdResponse",
-        "properties": {
-          "clientId": { "type": "integer", "format": "int64", "example": 1 },
-          "officeId": { "type": "integer", "format": "int64", "example": 1 },
-          "resourceId": { "type": "integer", "format": "int64", "example": 3 }
         }
       },
       "DeleteClientsClientIdResponse": {
@@ -32618,15 +33187,6 @@
         "properties": {
           "officeId": { "type": "integer", "format": "int64", "example": 1 },
           "resourceId": { "type": "integer", "format": "int64", "example": 9 }
-        }
-      },
-      "DeleteGroupsGroupIdResponse": {
-        "type": "object",
-        "description": "DeleteGroupsGroupIdResponse",
-        "properties": {
-          "groupId": { "type": "integer", "format": "int64", "example": 2 },
-          "officeId": { "type": "integer", "format": "int64", "example": 1 },
-          "resourceId": { "type": "integer", "format": "int64", "example": 2 }
         }
       },
       "DeleteHolidaysHolidayIdResponse": {
@@ -33124,17 +33684,6 @@
           "value": { "type": "string", "example": "ASSET" }
         }
       },
-      "ExecuteJobRequest": {
-        "type": "object",
-        "description": "ExecuteJobRequest",
-        "properties": {
-          "jobParameters": {
-            "type": "array",
-            "example": "Update loan Summary",
-            "items": { "$ref": "#/components/schemas/JobParameterDTO" }
-          }
-        }
-      },
       "ExecuteWorkingCapitalLoanTransactionCommandRequest": {
         "type": "object",
         "description": "Request for transaction command executed on a transaction named in the path: undo, adjust, adjustByDelta, discountFee or discountFeeAdjustment. For command=undo use only note and reversalExternalId. For command=adjust and command=adjustByDelta dateFormat / locale / transactionDate / transactionAmount / classificationId / note / reversalExternalId / externalId / paymentDetails are accepted.",
@@ -33148,7 +33697,7 @@
           "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
           "externalId": {
             "type": "string",
-            "description": "Optional external id for the created transaction. For command=adjust and command=adjustByDelta this is the id of the replacement, when there is one (same as term-loan adjust). The reversed transaction keeps its original external id. If omitted and auto-generation is enabled, a new id is generated for the replacement.",
+            "description": "Optional external id for the created transaction. For command=adjust and command=adjustByDelta this is the id of the replacement, when there is one (same as term-loan adjust). If omitted and auto-generation is enabled, a new id is generated for the replacement. Inheritance (command=adjust, adjustByDelta): set it to the external id of the transaction being adjusted and that external id moves to the replacement - it is removed from the reversed transaction, so the external id keeps pointing to the live transaction and the next adjustment can be sent against it again. A full reversal (new amount 0) has no replacement, so the external id stays on the reversed transaction. Any other value leaves the reversed transaction's external id where it is and must be unique (already.exists otherwise).",
             "example": "replacement-ext-001"
           },
           "locale": { "type": "string", "example": "en_GB" },
@@ -33179,7 +33728,12 @@
         "properties": {
           "changes": {
             "type": "object",
-            "additionalProperties": { "type": "object", "example": {} },
+            "additionalProperties": {
+              "type": "object",
+              "description": "For command=adjust and adjustByDelta with a replacement, adjustedTransaction describes the reversed transaction (id included) and externalIdInherited tells whether its external id moved to the replacement",
+              "example": {}
+            },
+            "description": "For command=adjust and adjustByDelta with a replacement, adjustedTransaction describes the reversed transaction (id included) and externalIdInherited tells whether its external id moved to the replacement",
             "example": {}
           },
           "clientId": { "type": "integer", "format": "int64", "example": 2 },
@@ -33187,7 +33741,22 @@
           "loanId": { "type": "integer", "format": "int64", "example": 3 },
           "officeId": { "type": "integer", "format": "int64", "example": 1 },
           "resourceExternalId": { "type": "string", "example": "repayment-ext-001" },
-          "resourceId": { "type": "integer", "format": "int64", "example": 4 }
+          "resourceId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "For command=adjust and adjustByDelta: the replacement transaction, or the reversed transaction when the adjustment reversed it in full",
+            "example": 4
+          },
+          "subResourceExternalId": {
+            "type": "string",
+            "description": "External id of subResourceId after the adjustment: empty when the replacement inherited it"
+          },
+          "subResourceId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "For command=adjust and adjustByDelta with a replacement: the transaction that was actually reversed. When the command was sent by transaction external id, this is the transaction that external id pointed to when the command ran, which may be a later replacement than the one it pointed to when the request was sent",
+            "example": 3
+          }
         }
       },
       "ExtensionData": {
@@ -33398,6 +33967,92 @@
           "id": { "type": "integer", "format": "int64" }
         }
       },
+      "FamilyMemberCreateRequest": {
+        "type": "object",
+        "properties": {
+          "age": { "type": "integer", "format": "int64", "minimum": 0 },
+          "dateFormat": { "type": "string" },
+          "dateOfBirth": { "type": "string" },
+          "firstName": { "type": "string", "minLength": 1 },
+          "genderId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "isDependent": { "type": "boolean" },
+          "lastName": { "type": "string" },
+          "locale": { "type": "string" },
+          "maritalStatusId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "middleName": { "type": "string" },
+          "mobileNumber": { "type": "string" },
+          "professionId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "qualification": { "type": "string" },
+          "relationshipId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          }
+        },
+        "required": ["firstName", "relationshipId"]
+      },
+      "FamilyMemberCreateResponse": {
+        "type": "object",
+        "properties": {
+          "clientId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
+      },
+      "FamilyMemberDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "clientId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
+      },
+      "FamilyMemberUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "age": { "type": "integer", "format": "int64", "minimum": 0 },
+          "dateFormat": { "type": "string" },
+          "dateOfBirth": { "type": "string" },
+          "firstName": { "type": "string" },
+          "genderId": { "type": "integer", "format": "int64", "minimum": 0 },
+          "isDependent": { "type": "boolean" },
+          "lastName": { "type": "string" },
+          "locale": { "type": "string" },
+          "maritalStatusId": { "type": "integer", "format": "int64", "minimum": 0 },
+          "middleName": { "type": "string" },
+          "mobileNumber": { "type": "string" },
+          "professionId": { "type": "integer", "format": "int64", "minimum": 0 },
+          "qualification": { "type": "string" },
+          "relationshipId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          }
+        }
+      },
+      "FamilyMemberUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "changes": { "type": "object", "additionalProperties": { "type": "object" } },
+          "clientId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
+      },
       "FieldConfigurationData": {
         "type": "object",
         "properties": {
@@ -33463,6 +34118,28 @@
             "enum": ["ASSET", "LIABILITY", "EQUITY", "INCOME", "EXPENSE"]
           },
           "name": { "type": "string" }
+        }
+      },
+      "FineractEntityRelationData": {
+        "type": "object",
+        "properties": {
+          "fromEntityType": { "type": "integer", "format": "int32" },
+          "id": { "type": "integer", "format": "int64" },
+          "mappingTypes": { "type": "string" },
+          "toEntityType": { "type": "integer", "format": "int32" }
+        }
+      },
+      "FineractEntityToEntityMappingData": {
+        "type": "object",
+        "properties": {
+          "endDate": { "type": "string", "format": "date" },
+          "fromEntity": { "type": "string" },
+          "fromId": { "type": "integer", "format": "int64" },
+          "mapId": { "type": "integer", "format": "int64" },
+          "relationId": { "type": "integer", "format": "int64" },
+          "startDate": { "type": "string", "format": "date" },
+          "toEntity": { "type": "string" },
+          "toId": { "type": "integer", "format": "int64" }
         }
       },
       "FloatingRate": {
@@ -33639,6 +34316,7 @@
       "Fund": {
         "type": "object",
         "properties": {
+          "externalId": { "type": "string" },
           "id": { "type": "integer", "format": "int64" },
           "name": { "type": "string" },
           "new": { "type": "boolean" }
@@ -34801,22 +35479,6 @@
           "id": { "type": "integer", "format": "int32", "example": 1 }
         }
       },
-      "GetChargesAppliesToResponse": {
-        "type": "object",
-        "properties": {
-          "code": { "type": "string", "example": "chargeAppliesTo.loan" },
-          "description": { "type": "string", "example": "Loan" },
-          "id": { "type": "integer", "format": "int64", "example": 1 }
-        }
-      },
-      "GetChargesCalculationTypeResponse": {
-        "type": "object",
-        "properties": {
-          "code": { "type": "string", "example": "chargeCalculationType.flat" },
-          "description": { "type": "string", "example": "Flat" },
-          "id": { "type": "integer", "format": "int64", "example": 1 }
-        }
-      },
       "GetChargesChargeCalculationType": {
         "type": "object",
         "properties": {
@@ -34853,59 +35515,6 @@
           "displaySymbol": { "type": "string", "example": "$" },
           "name": { "type": "string", "example": "US Dollar" },
           "nameCode": { "type": "string", "example": "currency.USD" }
-        }
-      },
-      "GetChargesFeeFrequencyResponse": {
-        "type": "object",
-        "properties": {
-          "code": { "type": "string", "example": "periodFrequencyType.months" },
-          "id": { "type": "integer", "format": "int64", "example": 2 },
-          "value": { "type": "string", "example": "Monthly" }
-        }
-      },
-      "GetChargesPaymentModeResponse": {
-        "type": "object",
-        "properties": {
-          "code": { "type": "string", "example": "chargepaymentmode.accounttransfer" },
-          "description": { "type": "string", "example": "Account Transfer" },
-          "id": { "type": "integer", "format": "int64", "example": 1 }
-        }
-      },
-      "GetChargesResponse": {
-        "type": "object",
-        "description": "GetChargesResponse",
-        "properties": {
-          "active": { "type": "boolean", "example": true },
-          "amount": { "type": "number", "format": "double", "example": 230.56 },
-          "chargeAppliesTo": { "$ref": "#/components/schemas/GetChargesAppliesToResponse" },
-          "chargeCalculationType": {
-            "$ref": "#/components/schemas/GetChargesCalculationTypeResponse"
-          },
-          "chargePaymentMode": { "$ref": "#/components/schemas/GetChargesPaymentModeResponse" },
-          "chargeTimeType": { "$ref": "#/components/schemas/GetChargesTimeTypeResponse" },
-          "currency": { "$ref": "#/components/schemas/GetChargesCurrencyResponse" },
-          "feeFrequency": { "$ref": "#/components/schemas/GetChargesFeeFrequencyResponse" },
-          "id": { "type": "integer", "format": "int64", "example": 1 },
-          "maxCap": { "type": "number" },
-          "minCap": { "type": "number" },
-          "name": { "type": "string", "example": "Loan Service fee" },
-          "penalty": { "type": "boolean", "example": false },
-          "taxGroup": { "$ref": "#/components/schemas/GetChargesTaxGroup" }
-        }
-      },
-      "GetChargesTaxGroup": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "integer", "format": "int64", "example": 1 },
-          "name": { "type": "string", "example": "tax" }
-        }
-      },
-      "GetChargesTimeTypeResponse": {
-        "type": "object",
-        "properties": {
-          "code": { "type": "string", "example": "chargeTimeType.disbursement" },
-          "description": { "type": "string", "example": "Disbursement" },
-          "id": { "type": "integer", "format": "int64", "example": 1 }
         }
       },
       "GetClassificationToIncomeAccountMappings": {
@@ -35108,6 +35717,8 @@
           "officeId": { "type": "integer", "format": "int64", "example": 1 },
           "officeName": { "type": "string", "example": "Head Office" },
           "reversed": { "type": "boolean", "example": true },
+          "savingsAccountId": { "type": "integer", "format": "int64" },
+          "savingsTransactionId": { "type": "integer", "format": "int64" },
           "submittedOnDate": { "type": "string", "format": "date" },
           "type": { "$ref": "#/components/schemas/GetClientsClientIdTransactionsType" }
         }
@@ -35232,6 +35843,8 @@
           "officeId": { "type": "integer", "format": "int64", "example": 1 },
           "officeName": { "type": "string", "example": "Head Office" },
           "reversed": { "type": "boolean", "example": false },
+          "savingsAccountId": { "type": "integer", "format": "int64" },
+          "savingsTransactionId": { "type": "integer", "format": "int64" },
           "submittedOnDate": { "type": "string", "format": "date" },
           "type": { "$ref": "#/components/schemas/GetClientsClientIdTransactionsType" }
         }
@@ -35651,6 +36264,13 @@
         "properties": {
           "financialActivityData": { "$ref": "#/components/schemas/FinancialActivityData" },
           "glAccountData": { "$ref": "#/components/schemas/GLAccountData" },
+          "glAccountOptions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/GLAccountData" }
+            }
+          },
           "id": { "type": "integer", "format": "int64", "example": 1 }
         }
       },
@@ -36255,6 +36875,13 @@
         "type": "object",
         "description": "GetFixedDepositProductsProductIdResponse",
         "properties": {
+          "accountingMappingOptions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/GLAccountData" }
+            }
+          },
           "accountingMappings": {
             "$ref": "#/components/schemas/GetFixedDepositProductsProductIdAccountingMappings"
           },
@@ -36444,10 +37071,30 @@
         "type": "object",
         "description": "GetGLAccountsResponse",
         "properties": {
+          "assetHeaderAccountOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GLAccountData" }
+          },
           "description": { "type": "string", "example": "Desc" },
           "disabled": { "type": "boolean", "example": false },
+          "equityHeaderAccountOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GLAccountData" }
+          },
+          "expenseHeaderAccountOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GLAccountData" }
+          },
           "glCode": { "type": "string", "example": "100001" },
           "id": { "type": "integer", "format": "int64", "example": 16 },
+          "incomeHeaderAccountOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GLAccountData" }
+          },
+          "liabilityHeaderAccountOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GLAccountData" }
+          },
           "manualEntriesAllowed": { "type": "boolean", "example": true },
           "name": { "type": "string", "example": "Cash" },
           "nameDecorated": { "type": "string", "example": "....Cash" },
@@ -36499,6 +37146,10 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/GLAccountData" }
           },
+          "incomeHeaderAccountOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GLAccountData" }
+          },
           "liabilityHeaderAccountOptions": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/GLAccountData" }
@@ -36524,6 +37175,10 @@
         "type": "object",
         "description": "GetGLClosureResponse",
         "properties": {
+          "allowedOffices": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OfficeData" }
+          },
           "closingDate": { "type": "string", "format": "date", "example": "2013-01-02" },
           "comments": { "type": "string", "example": "closed" },
           "createdByUserId": { "type": "integer", "format": "int64", "example": 1 },
@@ -36769,6 +37424,7 @@
       "GetGroupsPageItems": {
         "type": "object",
         "properties": {
+          "accountNo": { "type": "string", "example": "000000004" },
           "active": { "type": "boolean", "example": false },
           "externalId": { "type": "string", "example": "000-1A" },
           "hierarchy": { "type": "string", "example": ".4." },
@@ -37197,6 +37853,10 @@
             "items": { "$ref": "#/components/schemas/GetLoanProductsAssetAccountOptions" },
             "uniqueItems": true
           },
+          "equityAccountOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GLAccountData" }
+          },
           "expenseAccountOptions": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/GetLoanProductsExpenseAccountOptions" },
@@ -37563,6 +38223,13 @@
         "type": "object",
         "description": "GetLoanProductsProductIdResponse",
         "properties": {
+          "accountingMappingOptions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/GLAccountData" }
+            }
+          },
           "accountingMappings": { "$ref": "#/components/schemas/GetLoanAccountingMappings" },
           "accountingRule": { "$ref": "#/components/schemas/GetLoanProductsAccountingRule" },
           "allowApprovedDisbursedAmountsOverApplied": { "type": "boolean", "example": true },
@@ -37660,6 +38327,7 @@
           "enableAccrualActivityPosting": { "type": "boolean", "example": false },
           "enableAutoRepaymentForDownPayment": { "type": "boolean", "example": false },
           "enableBuyDownFee": { "type": "boolean", "example": false },
+          "enableChargeAmortization": { "type": "boolean", "example": false },
           "enableDownPayment": { "type": "boolean", "example": false },
           "enableIncomeCapitalization": { "type": "boolean", "example": false },
           "enableInstallmentLevelDelinquency": { "type": "boolean", "example": false },
@@ -37849,6 +38517,7 @@
           },
           "daysInYearType": { "$ref": "#/components/schemas/GetLoanProductsDaysInYearType" },
           "enableBuyDownFee": { "type": "boolean", "example": false },
+          "enableChargeAmortization": { "type": "boolean", "example": false },
           "enableIncomeCapitalization": { "type": "boolean", "example": false },
           "endDate": { "type": "string", "format": "date" },
           "firstRepaymentDayOfMonth": {
@@ -38057,9 +38726,16 @@
             "uniqueItems": true
           },
           "daysInYearCustomStrategy": { "$ref": "#/components/schemas/StringEnumOptionData" },
+          "daysInYearCustomStrategyOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StringEnumOptionData" },
+            "uniqueItems": true
+          },
           "daysInYearType": { "$ref": "#/components/schemas/GetLoanProductsDaysInYearType" },
           "daysInYearTypeCustomStrategyOptions": {
             "type": "array",
+            "deprecated": true,
+            "description": "Never returned by the API; use daysInYearCustomStrategyOptions",
             "items": { "$ref": "#/components/schemas/StringEnumOptionData" },
             "uniqueItems": true
           },
@@ -38069,6 +38745,7 @@
             "uniqueItems": true
           },
           "enableBuyDownFee": { "type": "boolean", "example": false },
+          "enableChargeAmortization": { "type": "boolean", "example": false },
           "enableIncomeCapitalization": { "type": "boolean", "example": false },
           "includeInBorrowerCycle": { "type": "boolean", "example": false },
           "interestCalculationPeriodType": {
@@ -38415,6 +39092,7 @@
         "properties": {
           "clientCollateralId": { "type": "integer", "format": "int64", "example": 1 },
           "collateralId": { "type": "integer", "format": "int64", "example": 1 },
+          "id": { "type": "integer", "format": "int64", "example": 1 },
           "name": { "type": "string", "example": "Gold" },
           "pctToBase": { "type": "number", "example": 40 },
           "quantity": { "type": "number", "example": 1 },
@@ -38565,6 +39243,10 @@
         "type": "object",
         "description": "Set of charges",
         "properties": {
+          "amortizationCalculationType": { "$ref": "#/components/schemas/StringEnumOptionData" },
+          "amortizationDays": { "type": "integer", "format": "int32", "example": 30 },
+          "amortizationIncomeType": { "$ref": "#/components/schemas/StringEnumOptionData" },
+          "amortizationPeriodType": { "$ref": "#/components/schemas/StringEnumOptionData" },
           "amount": { "type": "number", "example": 102.0 },
           "amountOrPercentage": { "type": "number", "example": 102.0 },
           "amountOutstanding": { "type": "number", "example": 102.0 },
@@ -38686,6 +39368,9 @@
           "contra": { "type": "boolean", "example": false },
           "contractTermination": { "type": "boolean", "example": false },
           "creditBalanceRefund": { "type": "boolean", "example": false },
+          "deferredCharge": { "type": "boolean", "example": false },
+          "deferredChargeAmortization": { "type": "boolean", "example": false },
+          "deferredChargeAmortizationAdjustment": { "type": "boolean", "example": false },
           "disbursement": { "type": "boolean", "example": false },
           "goodwillCredit": { "type": "boolean", "example": false },
           "id": { "type": "integer", "format": "int64", "example": 1 },
@@ -38916,6 +39601,7 @@
             "items": { "$ref": "#/components/schemas/GetLoansLoanIdCollateralData" }
           },
           "currency": { "$ref": "#/components/schemas/GetLoansLoanIdCurrency" },
+          "daysInYearCustomStrategy": { "$ref": "#/components/schemas/StringEnumOptionData" },
           "delinquencyRange": { "$ref": "#/components/schemas/DelinquencyRangeData" },
           "delinquent": { "$ref": "#/components/schemas/GetLoansLoanIdDelinquencySummary" },
           "disallowExpectedDisbursements": { "type": "boolean", "example": false },
@@ -39191,6 +39877,11 @@
           "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
           "externalId": { "type": "string", "example": "3" },
           "feeChargesPortion": { "type": "number", "example": 100.0 },
+          "feeRefundCalculation": {
+            "type": "boolean",
+            "description": "Fee Refund decision of a Merchant Issued Refund or Payout Refund. Null when the loan product config is used.",
+            "example": false
+          },
           "fixedEmiAmount": { "type": "number", "example": 100.0 },
           "id": { "type": "integer", "format": "int64", "example": 1 },
           "interestPortion": { "type": "number", "example": 100.0 },
@@ -39319,6 +40010,11 @@
           "date": { "type": "string", "format": "date" },
           "externalId": { "type": "string", "example": "20120514" },
           "feeChargesPortion": { "type": "number", "format": "double", "example": 23.9 },
+          "feeRefundCalculation": {
+            "type": "boolean",
+            "description": "Fee Refund decision of a Merchant Issued Refund or Payout Refund. Null when the loan product config is used.",
+            "example": false
+          },
           "id": { "type": "integer", "format": "int64", "example": 3 },
           "interestPortion": { "type": "number", "format": "double", "example": 559.88 },
           "loanChargePaidByList": {
@@ -39383,6 +40079,10 @@
           "clientId": { "type": "integer", "format": "int64", "example": 1 },
           "clientName": { "type": "string", "example": "Kampala first Client" },
           "clientOfficeId": { "type": "integer", "format": "int64", "example": 2 },
+          "daysInYearCustomStrategyOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StringEnumOptionData" }
+          },
           "productOptions": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/GetLoansTemplateProductOptions" },
@@ -39451,6 +40151,12 @@
           "actorId": { "type": "integer", "format": "int64", "example": 1 },
           "content": { "type": "string", "example": "a" },
           "createdAt": { "type": "string", "example": "a" },
+          "createdAtTenant": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation time in the tenant time zone, with offset",
+            "example": "2026-01-15T15:36:19.900905+05:30"
+          },
           "id": { "type": "integer", "format": "int64", "example": 1 },
           "isRead": { "type": "boolean", "example": true },
           "isSystemGenerated": { "type": "boolean", "example": true },
@@ -39903,6 +40609,10 @@
           "definitions": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/ProvisioningCriteriaDefinitionData" }
+          },
+          "glAccounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GLAccountData" }
           },
           "loanProducts": {
             "type": "array",
@@ -40571,6 +41281,13 @@
         "type": "object",
         "description": "GetRecurringDepositProductsProductIdResponse",
         "properties": {
+          "accountingMappingOptions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/GLAccountData" }
+            }
+          },
           "accountingMappings": {
             "$ref": "#/components/schemas/GetRecurringDepositProductsProductIdAccountingMappings"
           },
@@ -41216,6 +41933,10 @@
             "items": { "$ref": "#/components/schemas/GetSavingsProductsAssetAccountOptions" },
             "uniqueItems": true
           },
+          "equityAccountOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GLAccountData" }
+          },
           "expenseAccountOptions": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/GetSavingsProductsExpenseAccountOptions" },
@@ -41534,6 +42255,13 @@
         "type": "object",
         "description": "GetSavingsProductsProductIdResponse",
         "properties": {
+          "accountingMappingOptions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/GLAccountData" }
+            }
+          },
           "accountingMappings": {
             "$ref": "#/components/schemas/GetSavingsProductsAccountingMappings"
           },
@@ -41998,6 +42726,11 @@
           "id": { "type": "integer", "format": "int64", "example": 1 },
           "instructionType": {
             "$ref": "#/components/schemas/GetInstructionTypeStandingInstructionSwagger"
+          },
+          "lastRunDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Business date on which the Execute Standing Instruction job last transferred funds (success or partial) for this instruction; absent when it never has"
           },
           "name": { "type": "string", "example": "test standing" },
           "priority": { "$ref": "#/components/schemas/GetPriorityStandingInstructionSwagger" },
@@ -42680,6 +43413,13 @@
         "type": "object",
         "description": "GetWorkingCapitalLoanProductsProductIdResponse",
         "properties": {
+          "accountingMappingOptions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/GLAccountData" }
+            }
+          },
           "accountingMappings": {
             "type": "object",
             "additionalProperties": { "$ref": "#/components/schemas/GLAccountData" }
@@ -42894,7 +43634,10 @@
         "properties": {
           "accountingMappingOptions": {
             "type": "object",
-            "additionalProperties": { "type": "object" }
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/GLAccountData" }
+            }
           },
           "accountingRuleOptions": {
             "type": "array",
@@ -43516,6 +44259,58 @@
           "transferOnHold": { "type": "boolean" }
         }
       },
+      "GroupCreateRequest": {
+        "type": "object",
+        "properties": {
+          "accountNo": { "type": "string", "maxLength": 20, "minLength": 0 },
+          "activationDate": { "type": "string" },
+          "active": { "type": "boolean" },
+          "centerId": { "type": "integer", "format": "int64" },
+          "clientMembers": {
+            "type": "array",
+            "items": { "type": "integer", "format": "int64" },
+            "uniqueItems": true
+          },
+          "datatables": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DatatableEntry" }
+          },
+          "dateFormat": { "type": "string" },
+          "externalId": { "type": "string", "maxLength": 100, "minLength": 0 },
+          "locale": { "type": "string" },
+          "name": { "type": "string", "maxLength": 100, "minLength": 0 },
+          "officeId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "staffId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "submittedOnDate": { "type": "string" }
+        },
+        "required": ["active", "name", "officeId"]
+      },
+      "GroupCreateResponse": {
+        "type": "object",
+        "properties": {
+          "groupId": { "type": "integer", "format": "int64" },
+          "officeId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
+      },
+      "GroupDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "groupId": { "type": "integer", "format": "int64" },
+          "officeId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
+      },
       "GroupGeneralData": {
         "type": "object",
         "properties": {
@@ -43619,8 +44414,10 @@
       "GroupRole": {
         "type": "object",
         "properties": {
+          "client": { "$ref": "#/components/schemas/Client" },
           "id": { "type": "integer", "format": "int64" },
-          "new": { "type": "boolean" }
+          "new": { "type": "boolean" },
+          "role": { "$ref": "#/components/schemas/CodeValue" }
         }
       },
       "GroupRoleData": {
@@ -43632,7 +44429,53 @@
           "role": { "$ref": "#/components/schemas/CodeValueData" }
         }
       },
-      "GroupTimelineData": { "type": "object" },
+      "GroupTimelineData": {
+        "type": "object",
+        "properties": {
+          "activatedByFirstname": { "type": "string" },
+          "activatedByLastname": { "type": "string" },
+          "activatedByUsername": { "type": "string" },
+          "activatedOnDate": { "type": "string", "format": "date" },
+          "closedByFirstname": { "type": "string" },
+          "closedByLastname": { "type": "string" },
+          "closedByUsername": { "type": "string" },
+          "closedOnDate": { "type": "string", "format": "date" },
+          "submittedByFirstname": { "type": "string" },
+          "submittedByLastname": { "type": "string" },
+          "submittedByUsername": { "type": "string" },
+          "submittedOnDate": { "type": "string", "format": "date" }
+        }
+      },
+      "GroupUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "activationDate": { "type": "string" },
+          "active": { "type": "boolean" },
+          "centerId": { "type": "integer", "format": "int64" },
+          "dateFormat": { "type": "string" },
+          "externalId": { "type": "string", "maxLength": 100, "minLength": 0 },
+          "groupId": { "type": "integer", "format": "int64" },
+          "locale": { "type": "string" },
+          "name": { "type": "string", "maxLength": 100, "minLength": 0 },
+          "staffId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "submittedOnDate": { "type": "string" }
+        },
+        "required": ["name"]
+      },
+      "GroupUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "changes": { "type": "object", "additionalProperties": { "type": "object" } },
+          "groupId": { "type": "integer", "format": "int64" },
+          "officeId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
+      },
       "GuarantorData": {
         "type": "object",
         "properties": {
@@ -43895,7 +44738,8 @@
         "type": "object",
         "description": "InlineJobRequest",
         "properties": {
-          "loanIds": { "type": "array", "items": { "type": "integer", "format": "int64" } }
+          "loanIds": { "type": "array", "items": { "type": "integer", "format": "int64" } },
+          "savingsIds": { "type": "array", "items": { "type": "integer", "format": "int64" } }
         }
       },
       "InlineJobResponse": {
@@ -44100,6 +44944,15 @@
       "InteropAccountData": {
         "type": "object",
         "properties": {
+          "accountBalance": { "type": "number" },
+          "accountId": { "type": "string" },
+          "accountType": {
+            "type": "string",
+            "enum": ["INVALID", "INDIVIDUAL", "GROUP", "JLG", "GLIM", "GSIM"]
+          },
+          "activatedOn": { "type": "string", "format": "date" },
+          "availableBalance": { "type": "number" },
+          "balanceOn": { "type": "string", "format": "date" },
           "changes": { "type": "object", "additionalProperties": { "type": "object" } },
           "clientId": { "type": "integer", "format": "int64" },
           "commandId": { "type": "integer", "format": "int64" },
@@ -44107,27 +44960,87 @@
             "type": "object",
             "additionalProperties": { "type": "object" }
           },
+          "currency": { "type": "string" },
+          "depositType": {
+            "type": "string",
+            "enum": [
+              "depositAccountType.invalid",
+              "depositAccountType.savingsDeposit",
+              "depositAccountType.fixedDeposit",
+              "depositAccountType.recurringDeposit",
+              "depositAccountType.currentDeposit"
+            ]
+          },
           "externalIdOrNull": { "$ref": "#/components/schemas/ExternalId" },
           "glimId": { "type": "integer", "format": "int64" },
           "groupId": { "type": "integer", "format": "int64" },
           "gsimId": { "type": "integer", "format": "int64" },
+          "identifiers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InteropIdentifierData" }
+          },
           "loanExternalId": { "$ref": "#/components/schemas/ExternalId" },
           "loanId": { "type": "integer", "format": "int64" },
           "officeId": { "type": "integer", "format": "int64" },
           "productId": { "type": "integer", "format": "int64" },
+          "productName": { "type": "string" },
           "resourceExternalId": { "$ref": "#/components/schemas/ExternalId" },
           "resourceId": { "type": "integer", "format": "int64" },
           "resourceIdentifier": { "type": "string" },
           "rollbackTransaction": { "type": "boolean" },
+          "savingProductId": { "type": "string" },
           "savingsId": { "type": "integer", "format": "int64" },
+          "shortProductName": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "INVALID",
+              "SUBMITTED_AND_PENDING_APPROVAL",
+              "APPROVED",
+              "ACTIVE",
+              "TRANSFER_IN_PROGRESS",
+              "TRANSFER_ON_HOLD",
+              "WITHDRAWN_BY_APPLICANT",
+              "REJECTED",
+              "CLOSED",
+              "PRE_MATURE_CLOSURE",
+              "MATURED"
+            ]
+          },
+          "statusUpdateOn": { "type": "string", "format": "date" },
           "subResourceExternalId": { "$ref": "#/components/schemas/ExternalId" },
           "subResourceId": { "type": "integer", "format": "int64" },
           "subResources": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/CommandProcessingSubResourceResult" }
           },
-          "transactionId": { "type": "string" }
-        }
+          "subStatus": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "INACTIVE",
+              "DORMANT",
+              "ESCHEAT",
+              "BLOCK",
+              "BLOCK_CREDIT",
+              "BLOCK_DEBIT"
+            ]
+          },
+          "transactionId": { "type": "string" },
+          "withdrawnOn": { "type": "string", "format": "date" }
+        },
+        "required": [
+          "accountBalance",
+          "accountId",
+          "activatedOn",
+          "availableBalance",
+          "currency",
+          "identifiers",
+          "productName",
+          "savingProductId",
+          "shortProductName",
+          "status"
+        ]
       },
       "InteropIdentifierAccountResponseData": {
         "type": "object",
@@ -44163,6 +45076,28 @@
         },
         "required": ["accountId"]
       },
+      "InteropIdentifierData": {
+        "type": "object",
+        "properties": {
+          "idType": {
+            "type": "string",
+            "enum": [
+              "MSISDN",
+              "EMAIL",
+              "PERSONAL_ID",
+              "BUSINESS",
+              "DEVICE",
+              "ACCOUNT_ID",
+              "IBAN",
+              "ALIAS",
+              "BBAN"
+            ]
+          },
+          "idValue": { "type": "string" },
+          "subIdOrType": { "type": "string" }
+        },
+        "required": ["idType", "idValue"]
+      },
       "InteropIdentifierRequestData": {
         "type": "object",
         "properties": { "accountId": { "type": "string", "minLength": 1 } },
@@ -44182,6 +45117,10 @@
           "glimId": { "type": "integer", "format": "int64" },
           "groupId": { "type": "integer", "format": "int64" },
           "gsimId": { "type": "integer", "format": "int64" },
+          "identifiers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InteropIdentifierData" }
+          },
           "loanExternalId": { "$ref": "#/components/schemas/ExternalId" },
           "loanId": { "type": "integer", "format": "int64" },
           "officeId": { "type": "integer", "format": "int64" },
@@ -44198,7 +45137,8 @@
             "items": { "$ref": "#/components/schemas/CommandProcessingSubResourceResult" }
           },
           "transactionId": { "type": "string" }
-        }
+        },
+        "required": ["identifiers"]
       },
       "InteropKycResponseData": {
         "type": "object",
@@ -44619,19 +45559,51 @@
           "version": { "type": "integer", "format": "int64", "example": 1 }
         }
       },
+      "JobExecuteRequest": {
+        "type": "object",
+        "properties": {
+          "jobParameters": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/JobParameterDTO" }
+          }
+        }
+      },
+      "JobExecuteResponse": {
+        "type": "object",
+        "properties": { "resourceId": { "type": "integer", "format": "int64" } }
+      },
       "JobParameterDTO": {
         "type": "object",
-        "example": "Update loan Summary",
         "properties": {
           "parameterName": { "type": "string" },
           "parameterValue": { "type": "string" }
+        }
+      },
+      "JobUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "active": { "type": "boolean" },
+          "cronExpression": { "type": "string" },
+          "displayName": { "type": "string" },
+          "jobId": { "type": "integer", "format": "int64" }
+        }
+      },
+      "JobUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "changes": { "type": "object", "additionalProperties": { "type": "object" } },
+          "resourceId": { "type": "integer", "format": "int64" }
         }
       },
       "JournalEntryCommand": {
         "type": "object",
         "properties": {
           "accountNumber": { "type": "string" },
-          "accountingRuleId": { "type": "integer", "format": "int64" },
+          "accountingRule": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID of the accounting rule to apply"
+          },
           "amount": { "type": "number" },
           "bankNumber": { "type": "string" },
           "checkNumber": { "type": "string" },
@@ -44666,7 +45638,7 @@
           "comments": { "type": "string" },
           "createdByUserId": { "type": "integer", "format": "int64" },
           "createdByUserName": { "type": "string" },
-          "createdDate": { "type": "string", "format": "date" },
+          "createdDate": { "type": "string", "format": "date-time" },
           "credits": { "type": "array", "items": { "$ref": "#/components/schemas/CreditDebit" } },
           "currency": { "$ref": "#/components/schemas/CurrencyData" },
           "currencyCode": { "type": "string" },
@@ -44708,7 +45680,11 @@
           "comments": { "type": "string", "example": "Manual entry" },
           "createdByUserId": { "type": "integer", "format": "int64", "example": 1 },
           "createdByUserName": { "type": "string", "example": "mifos" },
-          "createdDate": { "type": "string", "format": "date" },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2011-12-03T10:15:30+01:00"
+          },
           "currency": { "$ref": "#/components/schemas/CurrencyItem" },
           "entityId": { "type": "integer", "format": "int64", "example": 1 },
           "entityType": { "$ref": "#/components/schemas/EnumOptionType" },
@@ -44741,14 +45717,24 @@
           "loanId": { "type": "integer", "format": "int64" },
           "lockOwner": {
             "type": "string",
-            "enum": ["LOAN_COB_CHUNK_PROCESSING", "LOAN_INLINE_COB_PROCESSING"]
+            "enum": [
+              "LOAN_COB_CHUNK_PROCESSING",
+              "LOAN_INLINE_COB_PROCESSING",
+              "SAVINGS_COB_CHUNK_PROCESSING",
+              "SAVINGS_INLINE_COB_PROCESSING"
+            ]
           },
           "lockPlacedOn": { "type": "string", "format": "date-time" },
           "lockPlacedOnCobBusinessDate": { "type": "string", "format": "date" },
           "new": { "type": "boolean" },
           "newLockOwner": {
             "type": "string",
-            "enum": ["LOAN_COB_CHUNK_PROCESSING", "LOAN_INLINE_COB_PROCESSING"],
+            "enum": [
+              "LOAN_COB_CHUNK_PROCESSING",
+              "LOAN_INLINE_COB_PROCESSING",
+              "SAVINGS_COB_CHUNK_PROCESSING",
+              "SAVINGS_INLINE_COB_PROCESSING"
+            ],
             "writeOnly": true
           },
           "stacktrace": { "type": "string" },
@@ -45338,6 +46324,7 @@
           "enableAccrualActivityPosting": { "type": "boolean" },
           "enableAutoRepaymentForDownPayment": { "type": "boolean" },
           "enableBuyDownFee": { "type": "boolean" },
+          "enableChargeAmortization": { "type": "boolean" },
           "enableDownPayment": { "type": "boolean" },
           "enableIncomeCapitalization": { "type": "boolean" },
           "enableInstallmentLevelDelinquency": { "type": "boolean" },
@@ -45784,6 +46771,7 @@
           "enableAccrualActivityPosting": { "type": "boolean" },
           "enableAutoRepaymentForDownPayment": { "type": "boolean" },
           "enableBuyDownFee": { "type": "boolean" },
+          "enableChargeAmortization": { "type": "boolean" },
           "enableDownPayment": { "type": "boolean" },
           "enableIncomeCapitalization": { "type": "boolean" },
           "equalAmortization": { "type": "boolean" },
@@ -46011,6 +46999,7 @@
           "externalId": { "$ref": "#/components/schemas/ExternalId" },
           "externalLoanId": { "$ref": "#/components/schemas/ExternalId" },
           "feeChargesPortion": { "type": "number" },
+          "feeRefundCalculation": { "type": "boolean" },
           "fixedEmiAmount": { "type": "number" },
           "id": { "type": "integer", "format": "int64" },
           "interestPortion": { "type": "number" },
@@ -46112,6 +47101,9 @@
           "contra": { "type": "boolean" },
           "contractTermination": { "type": "boolean" },
           "creditBalanceRefund": { "type": "boolean" },
+          "deferredCharge": { "type": "boolean" },
+          "deferredChargeAmortization": { "type": "boolean" },
+          "deferredChargeAmortizationAdjustment": { "type": "boolean" },
           "disbursement": { "type": "boolean" },
           "downPayment": { "type": "boolean" },
           "feeRefund": { "type": "boolean" },
@@ -46482,6 +47474,28 @@
           "rowIndex": { "type": "integer", "format": "int32" }
         }
       },
+      "OfficeTransactionData": {
+        "type": "object",
+        "properties": {
+          "allowedOffices": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OfficeData" }
+          },
+          "currency": { "$ref": "#/components/schemas/CurrencyData" },
+          "currencyOptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CurrencyData" }
+          },
+          "description": { "type": "string" },
+          "fromOfficeId": { "type": "integer", "format": "int64" },
+          "fromOfficeName": { "type": "string" },
+          "id": { "type": "integer", "format": "int64" },
+          "toOfficeId": { "type": "integer", "format": "int64" },
+          "toOfficeName": { "type": "string" },
+          "transactionAmount": { "type": "number" },
+          "transactionDate": { "type": "string", "format": "date" }
+        }
+      },
       "OldestCOBProcessedLoanDTO": {
         "type": "object",
         "properties": {
@@ -46849,12 +47863,33 @@
       "PaymentTypeUpdateRequest": {
         "type": "object",
         "properties": {
-          "codeName": { "type": "string", "maxLength": 100, "minLength": 0 },
-          "description": { "type": "string", "maxLength": 500, "minLength": 0 },
-          "isCashPayment": { "type": "boolean" },
-          "isSystemDefined": { "type": "boolean" },
+          "codeName": {
+            "type": "string",
+            "description": "Omitted or null keeps the current value",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "description": {
+            "type": "string",
+            "description": "Omitted or null keeps the current value",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "isCashPayment": {
+            "type": "boolean",
+            "description": "Omitted or null keeps the current value"
+          },
+          "isSystemDefined": {
+            "type": "boolean",
+            "description": "Omitted or null keeps the current value"
+          },
           "name": { "type": "string", "minLength": 1 },
-          "position": { "type": "integer", "format": "int64", "minimum": 0 }
+          "position": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Omitted or null keeps the current value",
+            "minimum": 0
+          }
         },
         "required": ["name"]
       },
@@ -46915,8 +47950,19 @@
         "type": "object",
         "description": "PostAccountTransfersResponse",
         "properties": {
-          "resourceId": { "type": "integer", "format": "int64", "example": 1 },
-          "savingsId": { "type": "integer", "format": "int64", "example": 1 }
+          "resourceId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The id of the account transfer details",
+            "example": 1
+          },
+          "savingsId": { "type": "integer", "format": "int64", "example": 1 },
+          "subResourceId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The id of the account transfer transaction; use this id to undo the transfer",
+            "example": 1
+          }
         }
       },
       "PostAccountingRulesResponse": {
@@ -47160,22 +48206,12 @@
           "expenseAccountId": { "type": "integer", "format": "int64", "example": 1 }
         }
       },
-      "PostChargesResponse": {
-        "type": "object",
-        "description": "PostChargesResponse",
-        "properties": { "resourceId": { "type": "integer", "format": "int64", "example": 1 } }
-      },
       "PostClassificationToIncomeAccountMappings": {
         "type": "object",
         "properties": {
           "classificationCodeValueId": { "type": "integer", "format": "int64", "example": 1 },
           "incomeAccountId": { "type": "integer", "format": "int64", "example": 1 }
         }
-      },
-      "PostClientClientIdAddressesResponse": {
-        "type": "object",
-        "description": "PostClientClientIdAddressesResponse",
-        "properties": { "resourceId": { "type": "integer", "format": "int64", "example": 15 } }
       },
       "PostClientsClientIdChanges": {
         "type": "object",
@@ -47189,6 +48225,12 @@
           "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
           "externalId": { "type": "string", "example": "3e7791ce-aa10-11ec-b909-0242ac120002" },
           "locale": { "type": "string", "example": "en" },
+          "savingsAccountId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Optional savings account funding the payment. Must use the charge currency and office. Transfer withdrawal fee policy applies. Cash payment details cannot be combined with savings funding.",
+            "example": 1
+          },
           "transactionDate": { "type": "string", "example": "01 September 2015" }
         }
       },
@@ -47199,6 +48241,12 @@
           "clientId": { "type": "integer", "format": "int64", "example": 189 },
           "officeId": { "type": "integer", "format": "int64", "example": 1 },
           "resourceId": { "type": "integer", "format": "int64", "example": 157 },
+          "savingsId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Savings account funding the payment, when supplied",
+            "example": 1
+          },
           "subResourceExternalId": {
             "type": "string",
             "example": "95174ff9-1a75-4d72-a413-6f9b1cb988b7"
@@ -47224,29 +48272,6 @@
           "chargeId": { "type": "integer", "format": "int64", "example": 189 },
           "officeId": { "type": "integer", "format": "int64", "example": 1 },
           "resourceId": { "type": "integer", "format": "int64", "example": 164 }
-        }
-      },
-      "PostClientsClientIdIdentifiersRequest": {
-        "type": "object",
-        "description": "PostClientsClientIdIdentifiersRequest",
-        "properties": {
-          "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
-          "description": { "type": "string", "example": "Document has been verified" },
-          "documentKey": { "type": "string", "example": "KA-54677" },
-          "documentTypeId": { "type": "integer", "format": "int64", "example": 1 },
-          "expiryDate": { "type": "string", "example": "01 January 2034" },
-          "issuanceDate": { "type": "string", "example": "01 January 2024" },
-          "locale": { "type": "string", "example": "en" },
-          "status": { "type": "string", "example": "Active" }
-        }
-      },
-      "PostClientsClientIdIdentifiersResponse": {
-        "type": "object",
-        "description": "PostClientsClientIdIdentifiersResponse",
-        "properties": {
-          "clientId": { "type": "integer", "format": "int64", "example": 1 },
-          "officeId": { "type": "integer", "format": "int64", "example": 1 },
-          "resourceId": { "type": "integer", "format": "int64", "example": 3 }
         }
       },
       "PostClientsClientIdRequest": {
@@ -47801,7 +48826,13 @@
           "preClosurePenalInterestOnTypeId": { "type": "integer", "format": "int32", "example": 1 },
           "productId": { "type": "integer", "format": "int64", "example": 1 },
           "submittedOnDate": { "type": "string", "example": "01 March 2014" },
-          "transferInterestToSavings": { "type": "boolean", "example": false }
+          "transferInterestToSavings": { "type": "boolean", "example": false },
+          "transferToSavingsId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Savings account credited at maturity; required when maturityInstructionId is 200 (transfer to savings)",
+            "example": 1
+          }
         }
       },
       "PostFixedDepositAccountsResponse": {
@@ -47949,21 +48980,6 @@
           "resourceId": { "type": "integer", "format": "int64", "example": 9 }
         }
       },
-      "PostGroupsDatatable": {
-        "type": "object",
-        "description": "Entries for the datatables registered against this entity",
-        "properties": {
-          "data": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "object",
-              "description": "The datatable columns and their values"
-            },
-            "description": "The datatable columns and their values"
-          },
-          "registeredTableName": { "type": "string", "example": "dt_registered_table" }
-        }
-      },
       "PostGroupsGroupIdChanges": {
         "type": "object",
         "properties": {
@@ -48034,34 +49050,6 @@
           "groupId": { "type": "integer", "format": "int64", "example": 1 },
           "officeId": { "type": "integer", "format": "int64", "example": 1 },
           "resourceId": { "type": "integer", "format": "int64", "example": 1 }
-        }
-      },
-      "PostGroupsRequest": {
-        "type": "object",
-        "description": "PostGroupsRequest",
-        "properties": {
-          "activationDate": { "type": "string", "example": "04 March 2011" },
-          "active": { "type": "boolean", "example": false },
-          "datatables": {
-            "type": "array",
-            "description": "Entries for the datatables registered against this entity",
-            "items": { "$ref": "#/components/schemas/PostGroupsDatatable" }
-          },
-          "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
-          "externalId": { "type": "string", "example": "externalId1" },
-          "locale": { "type": "string", "example": "en" },
-          "name": { "type": "string", "example": "Pending Group" },
-          "officeId": { "type": "integer", "format": "int64", "example": 1 },
-          "submittedOnDate": { "type": "string", "example": "04 March 2011" }
-        }
-      },
-      "PostGroupsResponse": {
-        "type": "object",
-        "description": "PostGroupsResponse",
-        "properties": {
-          "groupId": { "type": "integer", "format": "int64", "example": 2 },
-          "officeId": { "type": "integer", "format": "int64", "example": 1 },
-          "resourceId": { "type": "integer", "format": "int64", "example": 2 }
         }
       },
       "PostHolidaysHolidayIdRequest": {
@@ -48267,6 +49255,7 @@
           "enableAccrualActivityPosting": { "type": "boolean", "example": false },
           "enableAutoRepaymentForDownPayment": { "type": "boolean", "example": false },
           "enableBuyDownFee": { "type": "boolean", "example": false },
+          "enableChargeAmortization": { "type": "boolean", "example": false },
           "enableDownPayment": { "type": "boolean", "example": false },
           "enableIncomeCapitalization": { "type": "boolean", "example": false },
           "enableInstallmentLevelDelinquency": { "type": "boolean", "example": false },
@@ -48945,6 +49934,11 @@
           "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
           "dueDate": { "type": "string", "example": "28 June 2022" },
           "externalId": { "type": "string", "example": "3e7791ce-aa10-11ec-b909-0242ac120002" },
+          "feeRefundCalculation": {
+            "type": "boolean",
+            "description": "Optional. Controls whether Fee Refund transaction should be created for this refund. If not provided, loan product config is used.",
+            "example": false
+          },
           "frequencyNumber": { "type": "integer", "format": "int32" },
           "frequencyType": { "type": "string", "example": "frequencyType" },
           "interestRefundCalculation": {
@@ -49560,7 +50554,12 @@
             "uniqueItems": true
           },
           "maximumShares": { "type": "integer", "format": "int32", "example": 30 },
-          "minimumActivePeriodForDividends": { "type": "integer", "format": "int32", "example": 1 },
+          "minimumActivePeriodForDividends": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Minimum holding age in days, measured from the original share purchase date to the dividend period end date. Purchases at least this old qualify; dividend weighting counts only days within the dividend period.",
+            "example": 1
+          },
           "minimumShares": { "type": "integer", "format": "int32", "example": 10 },
           "minimumactiveperiodFrequencyType": {
             "type": "integer",
@@ -50291,14 +51290,6 @@
           "dividendPeriodEndDate": { "type": "string", "example": "01 April 2016" },
           "dividendPeriodStartDate": { "type": "string", "example": "01 January 2015" },
           "locale": { "type": "string", "example": "en" }
-        }
-      },
-      "PostStandingInstructionsResponse": {
-        "type": "object",
-        "description": "PostStandingInstructionsResponse",
-        "properties": {
-          "clientId": { "type": "integer", "format": "int64", "example": 1 },
-          "resourceId": { "type": "integer", "format": "int32", "example": 65 }
         }
       },
       "PostSurveySurveyNameApptableIdRequest": {
@@ -51671,72 +52662,6 @@
           "principalPortion": { "type": "number", "format": "double", "example": 10.0 }
         }
       },
-      "PutChargesChargeIdRequest": {
-        "type": "object",
-        "description": "PutChargesChargeIdRequest",
-        "properties": {
-          "active": { "type": "boolean", "example": true },
-          "amount": { "type": "number", "format": "double", "example": 230.56 },
-          "chargeAppliesTo": { "type": "integer", "format": "int32", "example": 1 },
-          "chargeCalculationType": { "type": "integer", "format": "int32", "example": 1 },
-          "chargePaymentMode": { "type": "integer", "format": "int32", "example": 1 },
-          "chargeTimeType": { "type": "integer", "format": "int32", "example": 1 },
-          "countFrequencyType": { "type": "integer", "format": "int32", "example": 1 },
-          "currencyCode": { "type": "string", "example": "USD" },
-          "enableFreeWithdrawalCharge": { "type": "boolean", "example": true },
-          "enablePaymentType": { "type": "boolean", "example": true },
-          "feeFrequency": { "type": "string", "example": "1" },
-          "feeInterval": { "type": "integer", "format": "int32", "example": 1 },
-          "feeOnMonthDay": { "type": "string", "example": "01 March" },
-          "freeWithdrawalFrequency": { "type": "integer", "format": "int32", "example": 1 },
-          "locale": { "type": "string", "example": "en" },
-          "maxCap": { "type": "number", "example": 120.0 },
-          "minCap": { "type": "number", "example": 10.0 },
-          "monthDayFormat": { "type": "string", "example": "dd MMMM" },
-          "name": { "type": "string", "example": "Loan service fee(changed)" },
-          "paymentTypeId": { "type": "integer", "format": "int64", "example": 1 },
-          "penalty": { "type": "boolean", "example": false },
-          "restartCountFrequency": { "type": "integer", "format": "int32", "example": 10 },
-          "taxGroupId": { "type": "integer", "format": "int64", "example": 1 }
-        }
-      },
-      "PutChargesChargeIdResponse": {
-        "type": "object",
-        "description": "PutChargesChargeIdResponse",
-        "properties": {
-          "changes": { "$ref": "#/components/schemas/PutChargesChargeIdRequest" },
-          "resourceId": { "type": "integer", "format": "int64", "example": 1 }
-        }
-      },
-      "PutClientClientIdAddressesResponse": {
-        "type": "object",
-        "description": "PutClientClientIdAddressesResponse",
-        "properties": { "resourceId": { "type": "integer", "format": "int64", "example": 67 } }
-      },
-      "PutClientsClientIdIdentifiersIdentifierIdChanges": {
-        "type": "object",
-        "description": "PutClientsClientIdIdentifiersIdentifierIdChanges",
-        "properties": {
-          "description": { "type": "string", "example": "Document has been verified" },
-          "documentKey": { "type": "string", "example": "KA-54677" },
-          "documentTypeId": { "type": "integer", "format": "int64", "example": 1 },
-          "expiryDate": { "type": "string", "format": "date" },
-          "issuanceDate": { "type": "string", "format": "date" },
-          "status": { "type": "string", "example": "ACTIVE" }
-        }
-      },
-      "PutClientsClientIdIdentifiersIdentifierIdResponse": {
-        "type": "object",
-        "description": "PutClientsClientIdIdentifiersIdentifierIdResponse",
-        "properties": {
-          "changes": {
-            "$ref": "#/components/schemas/PutClientsClientIdIdentifiersIdentifierIdChanges"
-          },
-          "clientId": { "type": "integer", "format": "int64", "example": 1 },
-          "officeId": { "type": "integer", "format": "int64", "example": 1 },
-          "resourceId": { "type": "integer", "format": "int64", "example": 3 }
-        }
-      },
       "PutClientsClientIdRequest": {
         "type": "object",
         "description": "PutClientsClientIdRequest",
@@ -52155,33 +53080,6 @@
           "value": { "type": "integer", "format": "int64", "example": 2 }
         }
       },
-      "PutGroupsGroupIdChanges": {
-        "type": "object",
-        "properties": {
-          "externalId": { "type": "string", "example": "externalId1" },
-          "name": { "type": "string", "example": "First Group (changed)" },
-          "staffId": { "type": "integer", "format": "int64", "example": 1 }
-        }
-      },
-      "PutGroupsGroupIdRequest": {
-        "type": "object",
-        "description": "PutGroupsGroupIdRequest",
-        "properties": {
-          "externalId": { "type": "string", "example": "externalId1" },
-          "name": { "type": "string", "example": "First Group (changed)" },
-          "staffId": { "type": "integer", "format": "int64", "example": 1 }
-        }
-      },
-      "PutGroupsGroupIdResponse": {
-        "type": "object",
-        "description": "PutGroupsGroupIdResponse",
-        "properties": {
-          "changes": { "$ref": "#/components/schemas/PutGroupsGroupIdChanges" },
-          "groupId": { "type": "integer", "format": "int64", "example": 1 },
-          "officeId": { "type": "integer", "format": "int64", "example": 1 },
-          "resourceId": { "type": "integer", "format": "int64", "example": 1 }
-        }
-      },
       "PutHolidaysHolidayIdRequest": {
         "type": "object",
         "description": "PutHolidaysHolidayIdRequest",
@@ -52333,6 +53231,7 @@
           "enableAccrualActivityPosting": { "type": "boolean", "example": false },
           "enableAutoRepaymentForDownPayment": { "type": "boolean", "example": false },
           "enableBuyDownFee": { "type": "boolean", "example": false },
+          "enableChargeAmortization": { "type": "boolean", "example": false },
           "enableDownPayment": { "type": "boolean", "example": false },
           "enableIncomeCapitalization": { "type": "boolean", "example": false },
           "enableInstallmentLevelDelinquency": { "type": "boolean", "example": false },
@@ -52661,6 +53560,7 @@
         "type": "object",
         "properties": {
           "clientCollateralId": { "type": "integer", "format": "int64", "example": 1 },
+          "id": { "type": "integer", "format": "int64", "example": 1 },
           "quantity": { "type": "number", "example": 1 }
         }
       },
@@ -52727,6 +53627,11 @@
           },
           "createStandingInstructionAtDisbursement": { "type": "boolean", "example": true },
           "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
+          "daysInYearCustomStrategy": {
+            "type": "string",
+            "enum": ["FULL_LEAP_YEAR", "FEB_29_PERIOD_ONLY"],
+            "example": "FULL_LEAP_YEAR"
+          },
           "disbursedAmountPercentageForDownPayment": { "type": "number", "example": 0.0 },
           "disbursementData": {
             "type": "array",
@@ -52827,7 +53732,15 @@
       },
       "PutOfficesOfficeIdResponseChanges": {
         "type": "object",
-        "properties": { "name": { "type": "string", "example": "Name is updated" } }
+        "description": "PutOfficesOfficeIdResponseChanges",
+        "properties": {
+          "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
+          "externalId": { "type": "string", "example": "SYS54-88" },
+          "locale": { "type": "string", "example": "en" },
+          "name": { "type": "string", "example": "Name is updated" },
+          "openingDate": { "type": "string", "example": "02 July 2007" },
+          "parentId": { "type": "integer", "format": "int64", "example": 2 }
+        }
       },
       "PutOrganisationCreditBureauRequest": {
         "type": "object",
@@ -52872,6 +53785,11 @@
         "type": "object",
         "description": "PutProductsTypeProductIdRequest",
         "properties": {
+          "chargesSelected": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PostProductsChargesSelected" },
+            "uniqueItems": true
+          },
           "description": { "type": "string", "example": "Share Product Description." },
           "locale": { "type": "string", "example": "en" },
           "paymentChannelToFundSourceMappings": {
@@ -52882,6 +53800,7 @@
             "uniqueItems": true
           },
           "sharesIssued": { "type": "integer", "format": "int32", "example": 2000 },
+          "shortName": { "type": "string", "example": "SP" },
           "totalShares": { "type": "integer", "format": "int32", "example": 2000 },
           "unitPrice": { "type": "number", "format": "double", "example": 5.0 }
         }
@@ -53276,14 +54195,6 @@
           "resourceId": { "type": "integer", "format": "int64", "example": 1 }
         }
       },
-      "PutStandingInstructionsStandingInstructionIdResponse": {
-        "type": "object",
-        "description": "PutStandingInstructionsStandingInstructionIdResponse",
-        "properties": {
-          "changes": { "$ref": "#/components/schemas/PutUpdateStandingInstructionChanges" },
-          "resourceId": { "type": "integer", "format": "int64", "example": 20 }
-        }
-      },
       "PutTaxesComponentsChanges": {
         "type": "object",
         "properties": {
@@ -53518,12 +54429,6 @@
         "description": "PutTwoFactorConfigurationResponse",
         "properties": {
           "changes": { "$ref": "#/components/schemas/PutTwoFactorConfigurationRequest" }
-        }
-      },
-      "PutUpdateStandingInstructionChanges": {
-        "type": "object",
-        "properties": {
-          "recurrenceInterval": { "type": "integer", "format": "int32", "example": 2 }
         }
       },
       "PutUsersUserIdRequest": {
@@ -53940,7 +54845,30 @@
           "transactionAmount": { "type": "number" }
         }
       },
-      "ReportData": { "type": "object" },
+      "ReportData": {
+        "type": "object",
+        "properties": {
+          "allowedParameters": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReportParameterData" }
+          },
+          "allowedReportSubTypes": { "type": "array", "items": { "type": "string" } },
+          "allowedReportTypes": { "type": "array", "items": { "type": "string" } },
+          "coreReport": { "type": "boolean" },
+          "description": { "type": "string" },
+          "id": { "type": "integer", "format": "int64" },
+          "reportCategory": { "type": "string" },
+          "reportName": { "type": "string" },
+          "reportParameters": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReportParameterData" }
+          },
+          "reportSql": { "type": "string" },
+          "reportSubType": { "type": "string" },
+          "reportType": { "type": "string" },
+          "useReport": { "type": "boolean" }
+        }
+      },
       "ReportExportType": {
         "type": "object",
         "properties": { "key": { "type": "string" }, "queryParameter": { "type": "string" } }
@@ -54101,7 +55029,13 @@
           "timeDisplayType": { "type": "boolean" }
         }
       },
-      "ResultsetColumnValueData": { "type": "object" },
+      "ResultsetColumnValueData": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int32" },
+          "value": { "type": "string" }
+        }
+      },
       "ResultsetRowData": {
         "type": "object",
         "properties": { "row": { "type": "array", "items": { "type": "object" } } }
@@ -54109,7 +55043,7 @@
       "RetrieveLoansPointInTimeExternalIdsRequest": {
         "type": "object",
         "properties": {
-          "date": { "$ref": "#/components/schemas/DateParam" },
+          "date": { "type": "string" },
           "dateFormat": { "type": "string" },
           "externalIds": { "type": "array", "items": { "type": "string" } },
           "locale": { "type": "string" }
@@ -54118,7 +55052,7 @@
       "RetrieveLoansPointInTimeRequest": {
         "type": "object",
         "properties": {
-          "date": { "$ref": "#/components/schemas/DateParam" },
+          "date": { "type": "string" },
           "dateFormat": { "type": "string" },
           "loanIds": { "type": "array", "items": { "type": "integer", "format": "int64" } },
           "locale": { "type": "string" }
@@ -54127,6 +55061,7 @@
       "Role": {
         "type": "object",
         "properties": {
+          "description": { "type": "string" },
           "disabled": { "type": "boolean" },
           "enabled": { "type": "boolean" },
           "id": { "type": "integer", "format": "int64" },
@@ -54515,6 +55450,7 @@
           "externalId": { "$ref": "#/components/schemas/ExternalId" },
           "feeCharge": { "type": "boolean" },
           "feeChargeAndNotReversed": { "type": "boolean" },
+          "forceTransaction": { "type": "boolean" },
           "id": { "type": "integer", "format": "int64" },
           "interestPosting": { "type": "boolean" },
           "interestPostingAndNotReversed": { "type": "boolean" },
@@ -55047,53 +55983,132 @@
           "uploadedInputStream": { "type": "string", "format": "binary" }
         }
       },
+      "StandingInstructionCreateResponse": {
+        "type": "object",
+        "properties": {
+          "clientId": { "type": "integer", "format": "int64" },
+          "resourceId": { "type": "integer", "format": "int64" }
+        }
+      },
       "StandingInstructionCreationRequest": {
         "type": "object",
         "properties": {
           "allowPartialTransfer": { "type": "boolean" },
-          "amount": { "type": "string" },
+          "amount": { "type": "number", "exclusiveMinimum": true, "minimum": 0 },
           "dateFormat": { "type": "string" },
-          "fromAccountId": { "type": "string" },
-          "fromAccountType": { "type": "string" },
-          "fromClientId": { "type": "string" },
-          "fromOfficeId": { "type": "string" },
-          "instructionType": { "type": "string" },
+          "fromAccountId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "fromAccountType": { "type": "integer", "format": "int32", "maximum": 2, "minimum": 1 },
+          "fromClientId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "fromOfficeId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "instructionType": { "type": "integer", "format": "int32", "maximum": 2, "minimum": 1 },
           "locale": { "type": "string" },
           "monthDayFormat": { "type": "string" },
           "name": { "type": "string" },
-          "priority": { "type": "string" },
-          "recurrenceFrequency": { "type": "string" },
-          "recurrenceInterval": { "type": "string" },
+          "priority": { "type": "integer", "format": "int32", "maximum": 4, "minimum": 1 },
+          "recurrenceFrequency": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 3,
+            "minimum": 0
+          },
+          "recurrenceInterval": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
           "recurrenceOnMonthDay": { "type": "string" },
-          "recurrenceType": { "type": "string" },
-          "status": { "type": "string" },
-          "toAccountId": { "type": "string" },
-          "toAccountType": { "type": "string" },
-          "toClientId": { "type": "string" },
-          "toOfficeId": { "type": "string" },
-          "transferType": { "type": "string" },
+          "recurrenceType": { "type": "integer", "format": "int32", "maximum": 2, "minimum": 1 },
+          "status": { "type": "integer", "format": "int32", "maximum": 2, "minimum": 1 },
+          "toAccountId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "toAccountType": { "type": "integer", "format": "int32", "maximum": 2, "minimum": 1 },
+          "toClientId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "toOfficeId": {
+            "type": "integer",
+            "format": "int64",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "transferType": { "type": "integer", "format": "int32", "maximum": 3, "minimum": 1 },
+          "validFrom": { "type": "string" },
+          "validTill": { "type": "string" }
+        },
+        "required": [
+          "fromAccountId",
+          "fromAccountType",
+          "fromClientId",
+          "fromOfficeId",
+          "instructionType",
+          "name",
+          "priority",
+          "recurrenceType",
+          "status",
+          "toAccountId",
+          "toAccountType",
+          "toClientId",
+          "toOfficeId",
+          "transferType"
+        ]
+      },
+      "StandingInstructionUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "allowPartialTransfer": { "type": "boolean" },
+          "amount": { "type": "number", "exclusiveMinimum": true, "minimum": 0 },
+          "dateFormat": { "type": "string" },
+          "instructionType": { "type": "integer", "format": "int32", "maximum": 2, "minimum": 1 },
+          "locale": { "type": "string" },
+          "monthDayFormat": { "type": "string" },
+          "priority": { "type": "integer", "format": "int32", "maximum": 4, "minimum": 1 },
+          "recurrenceFrequency": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 3,
+            "minimum": 0
+          },
+          "recurrenceInterval": {
+            "type": "integer",
+            "format": "int32",
+            "exclusiveMinimum": true,
+            "minimum": 0
+          },
+          "recurrenceOnMonthDay": { "type": "string" },
+          "recurrenceType": { "type": "integer", "format": "int32", "maximum": 2, "minimum": 1 },
+          "status": { "type": "integer", "format": "int32", "maximum": 2, "minimum": 1 },
           "validFrom": { "type": "string" },
           "validTill": { "type": "string" }
         }
       },
-      "StandingInstructionUpdatesRequest": {
+      "StandingInstructionUpdateResponse": {
         "type": "object",
         "properties": {
-          "allowPartialTransfer": { "type": "boolean" },
-          "amount": { "type": "string" },
-          "dateFormat": { "type": "string" },
-          "instructionType": { "type": "string" },
-          "locale": { "type": "string" },
-          "monthDayFormat": { "type": "string" },
-          "name": { "type": "string" },
-          "priority": { "type": "string" },
-          "recurrenceFrequency": { "type": "string" },
-          "recurrenceInterval": { "type": "string" },
-          "recurrenceOnMonthDay": { "type": "string" },
-          "recurrenceType": { "type": "string" },
-          "status": { "type": "string" },
-          "validFrom": { "type": "string" },
-          "validTill": { "type": "string" }
+          "changes": { "type": "object", "additionalProperties": { "type": "object" } },
+          "resourceId": { "type": "integer", "format": "int64" }
         }
       },
       "StringEnumOptionData": {
@@ -55329,6 +56344,24 @@
         "type": "object",
         "properties": { "resourceId": { "type": "integer", "format": "int64" } }
       },
+      "TemplateDetailsData": {
+        "type": "object",
+        "properties": {
+          "entities": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TemplateItemData" }
+          },
+          "template": { "$ref": "#/components/schemas/TemplateData" },
+          "types": { "type": "array", "items": { "$ref": "#/components/schemas/TemplateItemData" } }
+        }
+      },
+      "TemplateItemData": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int32" },
+          "name": { "type": "string" }
+        }
+      },
       "TemplateMapperData": {
         "type": "object",
         "properties": {
@@ -55423,7 +56456,10 @@
           "loanWithdrawal",
           "capitalizedIncomeAmortizationAdjustment",
           "buyDownFeeAmortization",
-          "buyDownFeeAmortizationAdjustment"
+          "buyDownFeeAmortizationAdjustment",
+          "deferredCharge",
+          "deferredChargeAmortization",
+          "deferredChargeAmortizationAdjustment"
         ]
       },
       "TransactionTypeEnumData": {

@@ -26,11 +26,26 @@
 
 
 export interface PaymentTypeUpdateRequest { 
+    /**
+     * Omitted or null keeps the current value
+     */
     codeName?: string;
+    /**
+     * Omitted or null keeps the current value
+     */
     description?: string;
+    /**
+     * Omitted or null keeps the current value
+     */
     isCashPayment?: boolean;
+    /**
+     * Omitted or null keeps the current value
+     */
     isSystemDefined?: boolean;
     name: string;
+    /**
+     * Omitted or null keeps the current value
+     */
     position?: number;
 }
 

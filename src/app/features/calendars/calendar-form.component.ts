@@ -21,7 +21,12 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../core/adapters';
-import { CalendarService, CalendarRequest, EnumOptionData } from '../../api';
+import {
+  CalendarService,
+  CalendarCreateRequest,
+  CalendarUpdateRequest,
+  EnumOptionData,
+} from '../../api';
 import {
   IonButton,
   IonCard,
@@ -219,32 +224,42 @@ export class CalendarFormComponent implements OnInit {
 
   onSubmit(): void {
     this.isSaving.set(true);
-    const request: CalendarRequest = {
-      title: this.title(),
-      startDate: formatDateToFineract(this.startDate()),
-      typeId: this.typeId() ?? undefined,
-      dateFormat: FINERACT_DATE_FORMAT,
-      locale: FINERACT_LOCALE,
-    };
+    const parsedTypeId = this.typeId() !== null ? Number(this.typeId()) : undefined;
 
-    const request$ =
-      this.isEditMode && this.calendarId
-        ? this.calendarService.putEntityTypeEntityIdCalendarsCalendarId(
-            this.entityType,
-            this.entityId,
-            this.calendarId,
-            JSON.stringify(request),
-          )
-        : this.calendarService.postEntityTypeEntityIdCalendars(
-            this.entityType,
-            this.entityId,
-            request,
-          );
-
-    request$.subscribe({
-      next: () => this.router.navigate(['/calendars', this.entityType, this.entityId]),
-      error: () => this.isSaving.set(false),
-    });
+    if (this.isEditMode && this.calendarId) {
+      const request: CalendarUpdateRequest = {
+        title: this.title(),
+        startDate: formatDateToFineract(this.startDate()),
+        typeId: parsedTypeId,
+        dateFormat: FINERACT_DATE_FORMAT,
+        locale: FINERACT_LOCALE,
+      };
+      this.calendarService
+        .putEntityTypeEntityIdCalendarsCalendarId(
+          this.entityType,
+          this.entityId,
+          this.calendarId,
+          request,
+        )
+        .subscribe({
+          next: () => this.router.navigate(['/calendars', this.entityType, this.entityId]),
+          error: () => this.isSaving.set(false),
+        });
+    } else {
+      const request: CalendarCreateRequest = {
+        title: this.title(),
+        startDate: formatDateToFineract(this.startDate()),
+        typeId: parsedTypeId ?? 0,
+        dateFormat: FINERACT_DATE_FORMAT,
+        locale: FINERACT_LOCALE,
+      };
+      this.calendarService
+        .postEntityTypeEntityIdCalendars(this.entityType, this.entityId, request)
+        .subscribe({
+          next: () => this.router.navigate(['/calendars', this.entityType, this.entityId]),
+          error: () => this.isSaving.set(false),
+        });
+    }
   }
 
   onCancel(): void {
