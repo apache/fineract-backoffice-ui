@@ -60,7 +60,7 @@ import { I18N } from '../../../core/adapters';
         [disabled]="!hasPrevious()"
         (click)="goTo(0)"
       >
-        <ion-icon name="play-skip-back-outline" slot="icon-only"></ion-icon>
+        <ion-icon name="play-skip-back-outline" slot="icon-only" aria-hidden="true"></ion-icon>
       </ion-button>
       <ion-button
         fill="clear"
@@ -70,7 +70,7 @@ import { I18N } from '../../../core/adapters';
         [disabled]="!hasPrevious()"
         (click)="goTo(pageIndex() - 1)"
       >
-        <ion-icon name="chevron-back-outline" slot="icon-only"></ion-icon>
+        <ion-icon name="chevron-back-outline" slot="icon-only" aria-hidden="true"></ion-icon>
       </ion-button>
       <ion-button
         fill="clear"
@@ -80,7 +80,7 @@ import { I18N } from '../../../core/adapters';
         [disabled]="!hasNext()"
         (click)="goTo(pageIndex() + 1)"
       >
-        <ion-icon name="chevron-forward-outline" slot="icon-only"></ion-icon>
+        <ion-icon name="chevron-forward-outline" slot="icon-only" aria-hidden="true"></ion-icon>
       </ion-button>
       <ion-button
         fill="clear"
@@ -90,7 +90,7 @@ import { I18N } from '../../../core/adapters';
         [disabled]="!hasNext()"
         (click)="goTo(lastPageIndex())"
       >
-        <ion-icon name="play-skip-forward-outline" slot="icon-only"></ion-icon>
+        <ion-icon name="play-skip-forward-outline" slot="icon-only" aria-hidden="true"></ion-icon>
       </ion-button>
     </div>
   `,

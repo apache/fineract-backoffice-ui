@@ -133,9 +133,9 @@ function localeDate(iso: string | null): string | null {
           "
         >
           @if (viewport.isMobile() || sidebarService.isCollapsed()) {
-            <ion-icon name="menu-outline"></ion-icon>
+            <ion-icon name="menu-outline" aria-hidden="true"></ion-icon>
           } @else {
-            <ion-icon name="chevron-back-outline"></ion-icon>
+            <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
           }
         </button>
         <!--
@@ -220,14 +220,17 @@ function localeDate(iso: string | null): string | null {
               (mobileSearchOpen() ? 'COMMON.CLOSE' : 'COMMON.SEARCH') | appTranslate
             "
           >
-            <ion-icon [name]="mobileSearchOpen() ? 'close-outline' : 'search-outline'"></ion-icon>
+            <ion-icon
+              [name]="mobileSearchOpen() ? 'close-outline' : 'search-outline'"
+              aria-hidden="true"
+            ></ion-icon>
           </button>
           <button
             id="header-overflow"
             class="icon-btn"
             [attr.aria-label]="'nav.moreActions' | appTranslate"
           >
-            <ion-icon name="ellipsis-vertical-outline"></ion-icon>
+            <ion-icon name="ellipsis-vertical-outline" aria-hidden="true"></ion-icon>
           </button>
         </div>
 
@@ -279,9 +282,9 @@ function localeDate(iso: string | null): string | null {
         [attr.aria-label]="'COMMON.TOGGLE_THEME' | appTranslate"
       >
         @if (themeService.isDarkMode()) {
-          <ion-icon name="sunny-outline"></ion-icon>
+          <ion-icon name="sunny-outline" aria-hidden="true"></ion-icon>
         } @else {
-          <ion-icon name="moon-outline"></ion-icon>
+          <ion-icon name="moon-outline" aria-hidden="true"></ion-icon>
         }
       </button>
 
