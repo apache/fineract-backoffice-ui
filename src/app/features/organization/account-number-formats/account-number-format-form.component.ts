@@ -17,9 +17,10 @@
  * under the License.
  */
 
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { FormFieldComponent } from '../../../ui/form-field/form-field.component';
 import { TranslatePipe } from '../../../core/adapters';
 import {
   IonButton,
@@ -27,8 +28,6 @@ import {
   IonCardContent,
   IonCardHeader,
   IonCardTitle,
-  IonItem,
-  IonLabel,
   IonSelect,
   IonSelectOption,
   IonSpinner,
@@ -50,8 +49,7 @@ import {
     TranslatePipe,
     IonButton,
     IonSpinner,
-    IonItem,
-    IonLabel,
+    FormFieldComponent,
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
@@ -75,12 +73,8 @@ import {
         <ion-card-content>
           <form #formatForm="ngForm" (ngSubmit)="onSubmit()" class="format-form">
             <div class="form-grid">
-              <ion-item fill="outline">
-                <ion-label position="stacked">{{
-                  'ACCOUNT_NUMBER_FORMATS.ACCOUNT_TYPE' | appTranslate
-                }}</ion-label>
+              <app-form-field label="ACCOUNT_NUMBER_FORMATS.ACCOUNT_TYPE" [required]="true">
                 <ion-select
-                  [attr.aria-label]="'ACCOUNT_NUMBER_FORMATS.ACCOUNT_TYPE' | appTranslate"
                   interface="popover"
                   name="accountType"
                   [(ngModel)]="format.accountType"
@@ -92,14 +86,10 @@ import {
                     <ion-select-option [value]="option.id">{{ option.value }}</ion-select-option>
                   }
                 </ion-select>
-              </ion-item>
+              </app-form-field>
 
-              <ion-item fill="outline">
-                <ion-label position="stacked">{{
-                  'ACCOUNT_NUMBER_FORMATS.PREFIX_TYPE' | appTranslate
-                }}</ion-label>
+              <app-form-field label="ACCOUNT_NUMBER_FORMATS.PREFIX_TYPE">
                 <ion-select
-                  [attr.aria-label]="'ACCOUNT_NUMBER_FORMATS.PREFIX_TYPE' | appTranslate"
                   interface="popover"
                   name="prefixType"
                   [(ngModel)]="format.prefixType"
@@ -109,7 +99,7 @@ import {
                     <ion-select-option [value]="option.id">{{ option.value }}</ion-select-option>
                   }
                 </ion-select>
-              </ion-item>
+              </app-form-field>
             </div>
 
             <div class="form-actions">
@@ -171,21 +161,24 @@ export class AccountNumberFormatFormComponent implements OnInit {
   readonly isSaving = signal(false);
 
   readonly accountTypeOptions = signal<EnumOptionData[]>([]);
-  readonly prefixTypeOptions = signal<EnumOptionData[]>([]);
-  allPrefixTypeOptions: Record<string, EnumOptionData[]> = {};
+  private readonly allPrefixTypeOptions = signal<Record<string, EnumOptionData[]>>({});
+  // The template groups prefixes by account type value (CLIENT), not code (accountType.client).
+  private readonly accountTypeLabel = signal<string | undefined>(undefined);
+  readonly prefixTypeOptions = computed(() => {
+    const label = this.accountTypeLabel();
+    return label ? (this.allPrefixTypeOptions()[label] ?? []) : [];
+  });
 
   format: { accountType: number | undefined; prefixType: number | undefined } = {
     accountType: undefined,
     prefixType: undefined,
   };
 
-  private selectedAccountTypeCode = '';
-
   ngOnInit(): void {
     this.accountNumberFormatService.getAccountnumberformatsTemplate().subscribe({
       next: (template: GetAccountNumberFormatsResponseTemplate) => {
         this.accountTypeOptions.set(template.accountTypeOptions ?? []);
-        this.allPrefixTypeOptions = template.prefixTypeOptions ?? {};
+        this.allPrefixTypeOptions.set(template.prefixTypeOptions ?? {});
       },
       error: (err: unknown) => {
         console.error('Failed to load account number format template', err);
@@ -207,8 +200,7 @@ export class AccountNumberFormatFormComponent implements OnInit {
       next: (data: GetAccountNumberFormatsIdResponse) => {
         this.format.accountType = data.accountType?.id;
         this.format.prefixType = data.prefixType?.id;
-        this.selectedAccountTypeCode = data.accountType?.code ?? '';
-        this.prefixTypeOptions.set(this.allPrefixTypeOptions[this.selectedAccountTypeCode] ?? []);
+        this.accountTypeLabel.set(data.accountType?.value);
       },
       error: (err: unknown) => {
         console.error('Failed to load account number format', err);
@@ -217,15 +209,11 @@ export class AccountNumberFormatFormComponent implements OnInit {
   }
 
   onAccountTypeChange(selectedId: number | undefined): void {
-    if (selectedId == null) {
-      this.prefixTypeOptions.set([]);
-      this.selectedAccountTypeCode = '';
-      this.format.prefixType = undefined;
-      return;
-    }
-    const matched = this.accountTypeOptions().find((o) => o.id === selectedId);
-    this.selectedAccountTypeCode = matched?.code ?? '';
-    this.prefixTypeOptions.set(this.allPrefixTypeOptions[this.selectedAccountTypeCode] ?? []);
+    const matched =
+      selectedId == null
+        ? undefined
+        : this.accountTypeOptions().find((option) => option.id === selectedId);
+    this.accountTypeLabel.set(matched?.value);
     this.format.prefixType = undefined;
   }
 

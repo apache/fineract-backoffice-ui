@@ -209,3 +209,66 @@ test.describe('Account number formats', () => {
     expect(sent.deletes[0]).toContain('/accountnumberformats/1');
   });
 });
+
+test.describe('Organization account number formats', () => {
+  const path = '/organization/account-number-formats';
+  async function clickLabel(page: Page, text: string) {
+    const label = page.getByText(text, { exact: true });
+    await label.scrollIntoViewIfNeeded();
+    const bounds = await label.boundingBox();
+    if (!bounds) throw new Error(`Missing label: ${text}`);
+    await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  }
+
+  test('changing the type clears the previous prefix and offers only matching options', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const sent = await mockFormats(page, []);
+    await page.goto(path + '/create');
+    const prefix = page.getByRole('button', { name: /^Prefix Type/ });
+    await expect(prefix).toBeDisabled();
+    await clickLabel(page, 'Account Type');
+    await page.getByRole('radio', { name: 'CLIENT' }).click();
+    await expect(prefix).toBeEnabled();
+    await clickLabel(page, 'Prefix Type');
+    await page.getByRole('radio', { name: 'OFFICE_NAME' }).click();
+    await clickLabel(page, 'Account Type');
+    await page.getByRole('radio', { name: 'LOAN' }).click();
+    await expect(prefix).not.toHaveAccessibleName(/OFFICE_NAME/);
+    await clickLabel(page, 'Prefix Type');
+    await expect(page.getByRole('radio', { name: 'PRODUCT_SHORT_NAME' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'OFFICE_NAME' })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => sent.posts).toEqual([{ accountType: 2 }]);
+  });
+
+  for (const first of ['template', '1']) {
+    test(`edit offers the client prefix with ${first === '1' ? 'the record' : 'the template'} loaded first`, async ({
+      page,
+    }) => {
+      await signIn(page);
+      const sent = await mockFormats(page);
+      const root = '/api/v1/accountnumberformats/';
+      const loaded = page.waitForResponse((response) =>
+        new URL(response.url()).pathname.endsWith(root + first),
+      );
+      await page.route(/\/accountnumberformats\/(template|1)(?:\?|$)/, async (route) => {
+        if (route.request().method() !== 'GET') return route.fallback();
+        const url = new URL(route.request().url());
+        if (!url.pathname.endsWith(root + first)) await (await loaded).finished();
+        await route.fulfill({
+          json: url.pathname.endsWith('/template') ? TEMPLATE : CLIENT_FORMAT,
+        });
+      });
+      await page.goto(path + '/edit/1');
+      await expect(page.getByRole('button', { name: /Account Type.*CLIENT/ })).toBeDisabled();
+      await expect(page.getByRole('button', { name: /^Prefix Type/ })).toBeEnabled();
+      await clickLabel(page, 'Prefix Type');
+      await page.getByRole('radio', { name: 'OFFICE_NAME' }).click();
+      await page.getByRole('button', { name: 'Save' }).click();
+      await expect.poll(() => sent.puts.map((put) => put.body)).toEqual([{ prefixType: 1 }]);
+    });
+  }
+});
