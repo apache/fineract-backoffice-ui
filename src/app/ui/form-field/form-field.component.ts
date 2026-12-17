@@ -84,6 +84,7 @@ import { TooltipDirective } from '../../shared/directives/tooltip.directive';
           color="danger"
           class="field-error"
           role="alert"
+          [attr.id]="errorId()"
           [attr.data-testid]="errorTestId()"
           >{{ errorKey() | appTranslate }}</ion-note
         >
@@ -119,6 +120,8 @@ export class FormFieldComponent {
   readonly hint = input('');
   /** Translation key for the message shown once the control is invalid and touched. */
   readonly errorKey = input('COMMON.REQUIRED');
+  /** Optional target for the projected control’s aria-describedby. */
+  readonly errorId = input<string | null>(null);
   /** `data-testid` for the error note, so a spec can address it as it did before. */
   readonly errorTestId = input<string | null>(null);
 
