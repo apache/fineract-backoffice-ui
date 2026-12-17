@@ -193,3 +193,77 @@ test('staff edit names the disabled picker with the loaded date and preserves th
   expect((await update).postDataJSON()).toEqual({ externalId: 'E7', isLoanOfficer: true });
   await expect(page).toHaveURL('/organization/staff');
 });
+
+async function clickCenterLabel(page: Page, text: string): Promise<void> {
+  const label = page.getByText(text, { exact: true });
+  await label.scrollIntoViewIfNeeded();
+  const bounds = await label.boundingBox();
+  if (!bounds) throw new Error(`Missing label: ${text}`);
+  await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+}
+
+for (const mode of ['create', 'edit'] as const) {
+  test(`Centers ${mode} labels controls and preserves the submitted data`, async ({ page }) => {
+    await signIn(page);
+    await page.route('**/api/v1/configurations/name/enable-business-date**', (route) =>
+      route.fulfill({ json: { name: 'enable-business-date', enabled: true } }),
+    );
+    await page.route('**/api/v1/businessdate**', (route) =>
+      route.fulfill({ json: [{ type: 'BUSINESS_DATE', date: [2026, 5, 9] }] }),
+    );
+    await page.route('**/api/v1/offices**', (route) =>
+      route.fulfill({
+        json: [
+          { id: 1, name: 'Head Office' },
+          { id: 2, name: 'Branch Office' },
+        ],
+      }),
+    );
+    const editing = mode === 'edit';
+    const endpoint = editing ? '/api/v1/centers/7' : '/api/v1/centers';
+    await page.route(
+      (url) => url.pathname.endsWith(endpoint),
+      (route) =>
+        route.fulfill({
+          json:
+            route.request().method() === 'GET'
+              ? { id: 7, name: 'Garden Center', officeId: 1, active: false }
+              : { resourceId: 7 },
+        }),
+    );
+    await page.goto(editing ? '/centers/edit/7' : '/centers/create');
+    const name = page.getByRole('textbox', { name: 'Center Name' });
+    const save = page.getByRole('button', { name: 'Save' });
+    await expect(name).toHaveValue(editing ? 'Garden Center' : '');
+    await clickCenterLabel(page, 'Center Name');
+    await expect(name).toBeFocused();
+    await name.fill('Garden Society Center');
+
+    if (editing) {
+      await expect(page.getByRole('button', { name: /Office.*Head Office/ })).toBeDisabled();
+      await expect(page.getByTestId('activationDate-picker')).toHaveCount(0);
+    } else {
+      await expect(save).toBeDisabled();
+      await clickCenterLabel(page, 'Office');
+      await page.getByRole('radio', { name: 'Branch Office' }).click();
+    }
+    const request = page.waitForRequest(
+      (req) =>
+        new URL(req.url()).pathname.endsWith(endpoint) &&
+        req.method() === (editing ? 'PUT' : 'POST'),
+    );
+    await save.click();
+    const body = (await request).postDataJSON();
+    if (editing) {
+      expect(body).toEqual({ name: 'Garden Society Center' });
+    } else {
+      expect(body).toMatchObject({
+        name: 'Garden Society Center',
+        officeId: 2,
+        activationDate: '2026-05-09',
+        dateFormat: 'yyyy-MM-dd',
+        locale: 'en',
+      });
+    }
+  });
+}

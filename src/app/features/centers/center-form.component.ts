@@ -52,6 +52,7 @@ import {
   PutCentersCenterIdRequest,
   GetOfficesResponse,
 } from '../../api';
+import { FormFieldComponent } from '../../ui/form-field/form-field.component';
 import { createPickersReady } from '../../shared/utils/pickers-ready';
 
 /**
@@ -66,6 +67,7 @@ import { createPickersReady } from '../../shared/utils/pickers-ready';
   standalone: true,
   imports: [
     FormsModule,
+    FormFieldComponent,
     TranslatePipe,
     IonButton,
     IonSpinner,
@@ -102,21 +104,21 @@ import { createPickersReady } from '../../shared/utils/pickers-ready';
           <form #centerForm="ngForm" (ngSubmit)="onSubmit()" class="center-form">
             <div class="form-grid">
               <!-- Name -->
-              <ion-item fill="outline" [appTooltip]="'HELP.CENTER_NAME_DESC' | appTranslate">
-                <ion-label position="stacked">{{ 'CENTERS.NAME' | appTranslate }}</ion-label>
-                <ion-input
-                  [attr.aria-label]="'CENTERS.NAME' | appTranslate"
-                  name="name"
-                  [(ngModel)]="center().name"
-                  required
-                ></ion-input>
-              </ion-item>
+              <app-form-field
+                label="CENTERS.NAME"
+                [required]="true"
+                [appTooltip]="'HELP.CENTER_NAME_DESC' | appTranslate"
+              >
+                <ion-input name="name" [(ngModel)]="center().name" required></ion-input>
+              </app-form-field>
 
               <!-- Office -->
-              <ion-item fill="outline" [appTooltip]="'HELP.OFFICE_DESC' | appTranslate">
-                <ion-label position="stacked">{{ 'COMMON.OFFICE' | appTranslate }}</ion-label>
+              <app-form-field
+                label="COMMON.OFFICE"
+                [required]="true"
+                [appTooltip]="'HELP.OFFICE_DESC' | appTranslate"
+              >
                 <ion-select
-                  [attr.aria-label]="'COMMON.OFFICE' | appTranslate"
                   interface="popover"
                   name="officeId"
                   [(ngModel)]="center().officeId"
@@ -127,7 +129,7 @@ import { createPickersReady } from '../../shared/utils/pickers-ready';
                     <ion-select-option [value]="office.id">{{ office.name }}</ion-select-option>
                   }
                 </ion-select>
-              </ion-item>
+              </app-form-field>
 
               <!-- Activation Date -->
               @if (!isEditMode()) {
