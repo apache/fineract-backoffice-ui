@@ -21,6 +21,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../core/adapters';
+import { FormFieldComponent } from '../../../ui/form-field/form-field.component';
 import { FundsService, FundRequest } from '../../../api';
 import {
   IonButton,
@@ -29,8 +30,6 @@ import {
   IonCardHeader,
   IonCardTitle,
   IonInput,
-  IonItem,
-  IonLabel,
   IonSpinner,
 } from '@ionic/angular/standalone';
 
@@ -43,12 +42,11 @@ import {
   standalone: true,
   imports: [
     FormsModule,
+    FormFieldComponent,
     TranslatePipe,
     IonButton,
     IonSpinner,
     IonInput,
-    IonItem,
-    IonLabel,
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
@@ -69,24 +67,13 @@ import {
 
         <ion-card-content>
           <form #fundForm="ngForm" (ngSubmit)="onSubmit()" class="fund-form">
-            <ion-item fill="outline">
-              <ion-label position="stacked">{{ 'FUNDS.NAME' | appTranslate }}</ion-label>
-              <ion-input
-                [attr.aria-label]="'FUNDS.NAME' | appTranslate"
-                name="name"
-                [(ngModel)]="fund().name"
-                required
-              ></ion-input>
-            </ion-item>
+            <app-form-field label="FUNDS.NAME" [required]="true">
+              <ion-input name="name" [(ngModel)]="fund().name" required></ion-input>
+            </app-form-field>
 
-            <ion-item fill="outline">
-              <ion-label position="stacked">{{ 'FUNDS.EXTERNAL_ID' | appTranslate }}</ion-label>
-              <ion-input
-                [attr.aria-label]="'FUNDS.EXTERNAL_ID' | appTranslate"
-                name="externalId"
-                [(ngModel)]="fund().externalId"
-              ></ion-input>
-            </ion-item>
+            <app-form-field label="FUNDS.EXTERNAL_ID">
+              <ion-input name="externalId" [(ngModel)]="fund().externalId"></ion-input>
+            </app-form-field>
 
             <div class="form-actions">
               <ion-button fill="clear" type="button" (click)="onCancel()" [disabled]="isSaving()">

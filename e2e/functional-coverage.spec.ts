@@ -775,7 +775,17 @@ test.describe('Organization Create Flows', () => {
     await expect(page.locator(CARD_TITLE).first()).toContainText(/Create Staff/i);
   });
 
-  test('funds create form loads', async ({ page }) => {
+  // The slotted text delegates pointer events to the input. Click where the
+  // text is painted so the browser, not the test, chooses the event target.
+  async function clickFundLabel(page: Page, text: string) {
+    const label = page.getByText(text, { exact: true });
+    await label.scrollIntoViewIfNeeded();
+    const rect = await label.boundingBox();
+    if (!rect) throw new Error('Label is not visible: ' + text);
+    await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  }
+
+  test('funds create links the name label and submits a blank optional ID', async ({ page }) => {
     await page.route('**/api/v1/funds**', async (route) => {
       await route.fulfill({ status: 200, contentType: 'application/json', body: EMPTY_ARRAY });
     });
@@ -784,6 +794,38 @@ test.describe('Organization Create Flows', () => {
     await page.getByRole('button', { name: /Create/i }).click();
     await expect(page).toHaveURL('/organization/funds/create');
     await expect(page.locator(CARD_TITLE).first()).toContainText(/Create Fund/i);
+
+    const name = page.getByRole('textbox', { name: /^Name/ });
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(save).toBeDisabled();
+    await clickFundLabel(page, 'Name');
+    await expect(name).toBeFocused();
+    await name.fill('Relief Fund');
+    const post = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/funds'));
+    await save.click();
+    expect((await post).postDataJSON()).toEqual({ name: 'Relief Fund', externalId: '' });
+    await expect(page).toHaveURL('/organization/funds');
+  });
+
+  test('funds edit links the external ID label and preserves the loaded name', async ({ page }) => {
+    await page.route('**/api/v1/funds**', (route) =>
+      route.fulfill({
+        json: route.request().url().endsWith('/funds/7')
+          ? { id: 7, name: 'Relief Fund', externalId: 'RF-7' }
+          : [],
+      }),
+    );
+    await page.goto('/organization/funds/edit/7');
+    await expect(page.getByRole('textbox', { name: /^Name/ })).toHaveValue('Relief Fund');
+    const external = page.getByRole('textbox', { name: 'External ID' });
+    await expect(external).toHaveValue('RF-7');
+    await clickFundLabel(page, 'External ID');
+    await expect(external).toBeFocused();
+    await external.fill('RF-9');
+    const put = page.waitForRequest((r) => r.method() === 'PUT' && r.url().endsWith('/funds/7'));
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    expect((await put).postDataJSON()).toEqual({ name: 'Relief Fund', externalId: 'RF-9' });
+    await expect(page).toHaveURL('/organization/funds');
   });
 
   test('payment types create form loads', async ({ page }) => {
