@@ -17,6 +17,7 @@
  * under the License.
  */
 
+import { FormFieldComponent } from '../../ui/form-field/form-field.component';
 import { Component, OnInit, afterNextRender, computed, inject, signal } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
@@ -67,6 +68,7 @@ import {
   standalone: true,
   imports: [
     FormsModule,
+    FormFieldComponent,
     TranslatePipe,
     HelpIconComponent,
     StepperComponent,
@@ -454,32 +456,23 @@ import {
               ngModelGroup="step3"
             >
               <!-- Common fields -->
-              <ion-item fill="outline" [appTooltip]="'HELP.EXTERNAL_ID_DESC' | appTranslate">
-                <ion-label position="stacked">{{ 'COMMON.EXTERNAL_ID' | appTranslate }}</ion-label>
-                <ion-input
-                  [attr.aria-label]="'COMMON.EXTERNAL_ID' | appTranslate"
-                  name="externalId"
-                  [(ngModel)]="client().externalId"
-                ></ion-input>
-              </ion-item>
+              <app-form-field
+                label="COMMON.EXTERNAL_ID"
+                [appTooltip]="'HELP.EXTERNAL_ID_DESC' | appTranslate"
+              >
+                <ion-input name="externalId" [(ngModel)]="client().externalId"></ion-input>
+              </app-form-field>
 
-              <ion-item fill="outline" [appTooltip]="'HELP.MOBILE_NO_DESC' | appTranslate">
-                <ion-label position="stacked">{{ 'COMMON.MOBILE_NO' | appTranslate }}</ion-label>
-                <ion-input
-                  [attr.aria-label]="'COMMON.MOBILE_NO' | appTranslate"
-                  name="mobileNo"
-                  [(ngModel)]="client().mobileNo"
-                ></ion-input>
-              </ion-item>
+              <app-form-field
+                label="COMMON.MOBILE_NO"
+                [appTooltip]="'HELP.MOBILE_NO_DESC' | appTranslate"
+              >
+                <ion-input name="mobileNo" [(ngModel)]="client().mobileNo"></ion-input>
+              </app-form-field>
 
-              <ion-item fill="outline" [appTooltip]="'HELP.EMAIL_DESC' | appTranslate">
-                <ion-label position="stacked">{{ 'COMMON.EMAIL' | appTranslate }}</ion-label>
-                <ion-input
-                  [attr.aria-label]="'COMMON.EMAIL' | appTranslate"
-                  name="emailAddress"
-                  [(ngModel)]="client().emailAddress"
-                ></ion-input>
-              </ion-item>
+              <app-form-field label="COMMON.EMAIL" [appTooltip]="'HELP.EMAIL_DESC' | appTranslate">
+                <ion-input name="emailAddress" [(ngModel)]="client().emailAddress"></ion-input>
+              </app-form-field>
             </div>
 
             <div class="form-actions">

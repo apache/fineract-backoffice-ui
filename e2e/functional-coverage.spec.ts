@@ -279,7 +279,14 @@ test.describe('Client CRUD Workflow', () => {
 
     /* step 3 (Contact Details, all optional): save should already be enabled */
     await expect(page.getByRole('button', { name: BTN_SAVE })).toBeEnabled();
-    await page.locator('input[name="externalId"]').fill('EXT-TEST-001');
+    const externalId = page.locator('input[name="externalId"]');
+    const label = page.getByText('External ID', { exact: true });
+    await label.scrollIntoViewIfNeeded();
+    const bounds = await label.boundingBox();
+    if (!bounds) throw new Error('Missing External ID label');
+    await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await expect(externalId).toBeFocused();
+    await externalId.fill('EXT-TEST-001');
     await page.locator('input[name="mobileNo"]').fill('9876543210');
     await page.locator('input[name="emailAddress"]').fill('test@example.com');
 
