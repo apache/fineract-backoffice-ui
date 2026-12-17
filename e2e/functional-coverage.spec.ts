@@ -341,6 +341,58 @@ test.describe('Client CRUD Workflow', () => {
     await expect(page).toHaveURL('/clients');
   });
 
+  test('should prefill and submit the client contact fields in edit mode', async ({ page }) => {
+    const client = {
+      ...ACTIVE_CLIENT,
+      externalId: 'EXT-2001',
+      mobileNo: '5550100001',
+      emailAddress: 'before@example.test',
+    };
+    await setupClientMocks(page, [client]);
+    await mockClientViewApis(page, client);
+    await page.route('**/api/v1/clients/2001**', (route) =>
+      route.request().method() === 'PUT'
+        ? route.fulfill({ json: { resourceId: client.id } })
+        : route.fallback(),
+    );
+    await page.goto('/clients/edit/2001');
+    const inputs = [
+      {
+        field: page.locator('input[name="externalId"]'),
+        before: client.externalId,
+        after: 'EXT-2001-EDIT',
+      },
+      {
+        field: page.locator('input[name="mobileNo"]'),
+        before: client.mobileNo,
+        after: '5550100002',
+      },
+      {
+        field: page.locator('input[name="emailAddress"]'),
+        before: client.emailAddress,
+        after: 'after@example.test',
+      },
+    ];
+    for (const { field, before, after } of inputs) {
+      await expect(field).toHaveValue(before);
+      await field.fill(after);
+    }
+    const update = page.waitForRequest(
+      (request) =>
+        request.method() === 'PUT' &&
+        new URL(request.url()).pathname.endsWith('/api/v1/clients/2001'),
+    );
+    await page.getByRole('button', { name: BTN_SAVE }).click();
+    expect((await update).postDataJSON()).toEqual({
+      firstname: client.firstname,
+      lastname: client.lastname,
+      externalId: 'EXT-2001-EDIT',
+      mobileNo: '5550100002',
+      emailAddress: 'after@example.test',
+    });
+    await expect(page).toHaveURL('/clients/view/2001');
+  });
+
   test('should disable office and legal form in edit mode', async ({ page }) => {
     await setupClientMocks(page, [ACTIVE_CLIENT]);
     await mockClientViewApis(page, ACTIVE_CLIENT);
