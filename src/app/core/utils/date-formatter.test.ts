@@ -21,6 +21,7 @@ import {
   FINERACT_DATE_FORMAT,
   formatArrayDate,
   formatDateToFineract,
+  parseDateInput,
   toIsoDate,
 } from './date-formatter';
 
@@ -139,6 +140,35 @@ describe('date-formatter', () => {
       expect(formatDateToFineract([2026])).toBe('');
       expect(formatDateToFineract('not-a-date')).toBe('');
       expect(formatDateToFineract('2026-13-45')).toBe('');
+    });
+  });
+
+  /**
+   * A native date input emits a bare `YYYY-MM-DD`. Like the date-only cases above, these only
+   * fail at a negative UTC offset, which the `TZ=America/New_York` CI run covers.
+   */
+  describe('parseDateInput', () => {
+    it('reads a date input value as the local calendar date', () => {
+      const d = parseDateInput('2026-12-05');
+      expect([d?.getFullYear(), d?.getMonth(), d?.getDate()]).toEqual([2026, 11, 5]);
+    });
+
+    it('keeps the picked day when the result is sent to the platform', () => {
+      expect(formatDateToFineract(parseDateInput('2026-12-05'))).toBe('05 December 2026');
+      expect(formatDateToFineract(parseDateInput('2026-03-01'))).toBe('01 March 2026');
+      expect(formatDateToFineract(parseDateInput('2027-01-01'))).toBe('01 January 2027');
+    });
+
+    it('leaves a string carrying a time to the platform parser', () => {
+      expect(formatDateToFineract(parseDateInput('2026-07-26T14:30:00'))).toBe('26 July 2026');
+    });
+
+    it('returns null for an empty or impossible value', () => {
+      expect(parseDateInput('')).toBeNull();
+      expect(parseDateInput(null)).toBeNull();
+      expect(parseDateInput(undefined)).toBeNull();
+      expect(parseDateInput('not-a-date')).toBeNull();
+      expect(parseDateInput('2026-02-30')).toBeNull();
     });
   });
 });

@@ -96,6 +96,24 @@ export function formatDateToFineract(date: Date | string | number[] | null | und
   return `${day} ${month} ${year}`;
 }
 
+/**
+ * Reads the value of a native date input (`<ion-input type="date">`) as a local calendar date.
+ *
+ * Such an input emits a bare `YYYY-MM-DD`, which `new Date()` reads as UTC midnight. Kept as a
+ * `Date` and formatted later with local getters, the picked day moves back by one west of
+ * Greenwich: 5 December picked in `America/New_York` is sent as `04 December 2026`. Parsing the
+ * parts keeps the day the user chose. A string with a time or zone is left to `new Date()`.
+ *
+ * @param value - The input's value.
+ * @returns The local date, or `null` when the value is empty or not a real date.
+ */
+export function parseDateInput(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  const parts = DATE_ONLY.exec(value);
+  const d = parts ? localDate(+parts[1], +parts[2], +parts[3]) : new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export const FINERACT_DATE_FORMAT = 'dd MMMM yyyy';
 export const FINERACT_LOCALE = 'en';
 
