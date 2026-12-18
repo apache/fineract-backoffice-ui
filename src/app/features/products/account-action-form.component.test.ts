@@ -199,6 +199,41 @@ describe('AccountActionFormComponent', () => {
     expect(overlay.lastToast?.message).toBe('LOANS.ACTION_SUCCESS');
   });
 
+  it('sends the approval dates the user picked in the date inputs', () => {
+    loansSpy.postLoansLoanId.mockReturnValue(of({}) as unknown as Observable<never>);
+    createComponent();
+
+    // What `<ion-input type="date">` emits. Read as UTC midnight, these used to be sent a day
+    // early west of Greenwich (covered by the TZ=America/New_York CI run).
+    component.onActionDateChange('2026-12-05');
+    component.onExpectedDisbursementDateChange('2026-12-07');
+    component.onSubmit();
+
+    expect(loansSpy.postLoansLoanId).toHaveBeenCalledWith(
+      123,
+      expect.objectContaining({
+        approvedOnDate: '05 December 2026',
+        expectedDisbursementDate: '07 December 2026',
+      }),
+      'approve',
+    );
+  });
+
+  it('sends the disbursement date the user picked in the date input', () => {
+    routeParams['command'] = 'disburse';
+    loansSpy.postLoansLoanId.mockReturnValue(of({}) as unknown as Observable<never>);
+    createComponent();
+
+    component.onActionDateChange('2026-03-01');
+    component.onSubmit();
+
+    expect(loansSpy.postLoansLoanId).toHaveBeenCalledWith(
+      123,
+      expect.objectContaining({ actualDisbursementDate: '01 March 2026' }),
+      'disburse',
+    );
+  });
+
   it('should submit disburse loan action successfully', () => {
     routeParams['command'] = 'disburse';
     loansSpy.postLoansLoanId.mockReturnValue(of({}) as unknown as Observable<never>);
