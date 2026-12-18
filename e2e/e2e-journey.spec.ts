@@ -650,9 +650,9 @@ test.describe('E2E: Client Creation', () => {
 
     // Step 3 — Contact Details.
     await page.getByRole('button', { name: 'Next' }).click();
-    await expect(fieldLabel(page, 'External ID')).toBeVisible();
-    await expect(fieldLabel(page, 'Mobile No')).toBeVisible();
-    await expect(fieldLabel(page, 'Email Address')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'External ID', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Mobile No', exact: true })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Email Address', exact: true })).toBeVisible();
   });
 
   test('should have Next disabled until the current step is valid', async ({ page }) => {
