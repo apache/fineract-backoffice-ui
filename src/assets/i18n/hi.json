@@ -2695,6 +2695,11 @@
     "LOAN": "ऋण"
   },
   "MEETINGS": {
+    "ATTENDANCE": "उपस्थिति दर्ज करें",
+    "SELECT_ATTENDANCE": "उपस्थिति की स्थिति चुनें",
+    "NO_ATTENDANCE_PARTICIPANTS": "इस बैठक के लिए कोई सक्रिय प्रतिभागी नहीं है।",
+    "ATTENDANCE_LOAD_ERROR": "बैठक की उपस्थिति लोड नहीं हो सकी।",
+    "ATTENDANCE_SAVE_ERROR": "उपस्थिति सहेजी नहीं जा सकी। फिर से कोशिश करें।",
     "TITLE": "बैठकें",
     "CREATE": "बैठक बनाएं",
     "EDIT": "बैठक संपादित करें",

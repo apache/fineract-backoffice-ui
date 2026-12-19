@@ -22,9 +22,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MeetingsListComponent } from './meetings-list.component';
 import { MeetingsService } from '../../api';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { provideTranslateTesting } from '../../testing/i18n-testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { AuthService } from '../../core/services/auth.service';
+import { ConfigService } from '../../core/services/config.service';
 import { DialogService } from '../../core/services/dialog.service';
 
 describe('MeetingsListComponent', () => {
@@ -37,6 +39,9 @@ describe('MeetingsListComponent', () => {
   beforeEach(async () => {
     serviceSpy = createSpyObj([
       'getEntityTypeEntityIdMeetings',
+      'getEntityTypeEntityIdMeetingsMeetingId',
+      'getEntityTypeEntityIdMeetingsTemplate',
+      'postEntityTypeEntityIdMeetingsMeetingId',
       'deleteEntityTypeEntityIdMeetingsMeetingId',
     ]);
     routerSpy = createSpyObj(['navigate']);
@@ -52,6 +57,8 @@ describe('MeetingsListComponent', () => {
       imports: [MeetingsListComponent],
       providers: [
         ...provideTranslateTesting(),
+        { provide: AuthService, useValue: { currentUser: () => null, hasPermission: () => true } },
+        { provide: ConfigService, useValue: { rbacEnabled: () => true } },
         { provide: MeetingsService, useValue: serviceSpy },
         { provide: Router, useValue: routerSpy },
         { provide: DialogService, useValue: dialogService },
@@ -104,4 +111,67 @@ describe('MeetingsListComponent', () => {
     await fixture.whenStable();
     expect(serviceSpy.deleteEntityTypeEntityIdMeetingsMeetingId).not.toHaveBeenCalled();
   });
+  it('prefills attendance and saves only changed statuses', () => {
+    loadAttendance();
+    serviceSpy.postEntityTypeEntityIdMeetingsMeetingId.mockReturnValue(of({}) as never);
+
+    component.openAttendance({ id: 3 });
+
+    expect(serviceSpy.getEntityTypeEntityIdMeetingsMeetingId).toHaveBeenCalledWith(3, 'groups', 1);
+    expect(serviceSpy.getEntityTypeEntityIdMeetingsTemplate).toHaveBeenCalledWith('groups', 1);
+    expect(component.attendance()?.participants).toEqual([
+      { clientId: 10, name: 'Avery', statusId: 1 },
+      { clientId: 11, name: 'Blair', statusId: undefined },
+      { clientId: 12, name: 'Casey', statusId: undefined },
+    ]);
+    component.setAttendance(10, 2);
+    component.setAttendance(10, 1);
+    component.setAttendance(11, 2);
+    component.saveAttendance();
+
+    expect(serviceSpy.postEntityTypeEntityIdMeetingsMeetingId).toHaveBeenCalledWith(
+      'groups',
+      1,
+      3,
+      'saveOrUpdateAttendance',
+      { meetingAttendance: [{ clientId: 11, attendanceType: { id: 2 } }] },
+    );
+    expect(component.attendanceMeetingId()).toBeUndefined();
+    expect(serviceSpy.getEntityTypeEntityIdMeetings).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps unsaved changes when the attendance request fails', () => {
+    loadAttendance();
+    serviceSpy.postEntityTypeEntityIdMeetingsMeetingId.mockReturnValue(
+      throwError(() => new Error('Save failed')),
+    );
+
+    component.openAttendance({ id: 3 });
+    component.setAttendance(11, 2);
+    component.saveAttendance();
+
+    expect(component.attendanceError()).toBe('MEETINGS.ATTENDANCE_SAVE_ERROR');
+    expect(component.attendanceMeetingId()).toBe(3);
+    expect(component.attendanceEdits().get(11)).toBe(2);
+    expect(component.attendanceSaving()).toBe(false);
+  });
+
+  function loadAttendance(): void {
+    serviceSpy.getEntityTypeEntityIdMeetingsMeetingId.mockReturnValue(
+      of({ clientsAttendance: [{ clientId: 10, attendanceType: { id: 1 } }] }) as never,
+    );
+    serviceSpy.getEntityTypeEntityIdMeetingsTemplate.mockReturnValue(
+      of({
+        clients: [
+          { id: 10, displayName: 'Avery' },
+          { id: 11, displayName: 'Blair' },
+          { id: 12, displayName: 'Casey' },
+        ],
+        attendanceTypeOptions: [
+          { id: 1, value: 'Present' },
+          { id: 2, value: 'Absent' },
+        ],
+      }) as never,
+    );
+  }
 });

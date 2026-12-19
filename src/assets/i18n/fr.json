@@ -2368,6 +2368,11 @@
     "CONFIRM_UNDO": "Défaire l'opération {{id}} de {{amount}} datée du {{date}} ? Elle restera sur le compte, marquée comme contre-passée."
   },
   "MEETINGS": {
+    "ATTENDANCE": "Enregistrer les présences",
+    "SELECT_ATTENDANCE": "Sélectionner un statut de présence",
+    "NO_ATTENDANCE_PARTICIPANTS": "Il n’y a aucun participant actif pour cette réunion.",
+    "ATTENDANCE_LOAD_ERROR": "Impossible de charger les présences à la réunion.",
+    "ATTENDANCE_SAVE_ERROR": "Impossible d’enregistrer les présences. Réessayez.",
     "TITLE": "Réunions",
     "CREATE": "Créer une réunion",
     "EDIT": "Modifier la réunion",
