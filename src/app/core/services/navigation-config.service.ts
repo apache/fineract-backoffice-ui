@@ -198,6 +198,13 @@ const NAV_CONFIG: readonly NavItemConfig[] = [
     icon: 'cash-outline',
   },
   {
+    id: 'loans.payoff-preview',
+    route: '/loans/payoff-preview',
+    requiredPermissions: 'READ_LOAN',
+    labelKey: 'nav.payoffPreview',
+    icon: 'calculator-outline',
+  },
+  {
     id: 'loans.bulk-reassignment',
     route: '/loans/bulk-reassignment',
     requiredPermissions: 'BULKREASSIGN_LOAN',

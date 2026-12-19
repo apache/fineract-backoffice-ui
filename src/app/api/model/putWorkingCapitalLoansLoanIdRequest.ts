@@ -24,6 +24,7 @@
  */
 
 import { PostPaymentAllocationRule } from './postPaymentAllocationRule';
+import { PostWorkingCapitalCreditAllocation } from './postWorkingCapitalCreditAllocation';
 
 
 /**
@@ -41,6 +42,10 @@ export interface PutWorkingCapitalLoansLoanIdRequest {
      */
     breachStartType?: string;
     clientId?: number;
+    /**
+     * Replaces the loan\'s credit allocation rules; an empty list removes them, null or no value keeps them
+     */
+    creditAllocation?: Array<PostWorkingCapitalCreditAllocation>;
     dateFormat?: string;
     delinquencyBucketId?: number;
     delinquencyGraceDays?: number;
@@ -54,6 +59,9 @@ export interface PutWorkingCapitalLoansLoanIdRequest {
     fundId?: number;
     locale?: string;
     nearBreachId?: number;
+    /**
+     * Replaces the loan\'s payment allocation rules; null or no value keeps them
+     */
     paymentAllocation?: Array<PostPaymentAllocationRule>;
     /**
      * Payment amount per repayment period, at most the currency\'s decimal precision. Overrides the product default on PAYMENT_AMOUNT strategy products.

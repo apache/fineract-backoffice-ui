@@ -5318,7 +5318,7 @@
             "description": "OK"
           },
           "400": {
-            "description": "Bad Request: validation.msg.globalConfiguration.stringValue.is.not.one.of.expected.enumerations if stringValue is not one of the configuration's allowedValues"
+            "description": "Bad Request: validation.msg.globalConfiguration.stringValue.is.not.one.of.expected.enumerations if stringValue is not one of the configuration's allowedValues; validation.msg.globalConfiguration.enabled.must.be.true.or.false if enabled is not a JSON boolean or the text true or false"
           }
         },
         "summary": "Update Global Configuration by name",
@@ -5409,7 +5409,7 @@
             "description": "OK"
           },
           "400": {
-            "description": "Bad Request: validation.msg.globalConfiguration.stringValue.is.not.one.of.expected.enumerations if stringValue is not one of the configuration's allowedValues"
+            "description": "Bad Request: validation.msg.globalConfiguration.stringValue.is.not.one.of.expected.enumerations if stringValue is not one of the configuration's allowedValues; validation.msg.globalConfiguration.enabled.must.be.true.or.false if enabled is not a JSON boolean or the text true or false"
           }
         },
         "summary": "Update Global Configuration",
@@ -10174,7 +10174,13 @@
         "description": "Retrieve list of charts associated with a term deposit product(FD or RD).\nExample Requests: interestratecharts?productId=1\n",
         "operationId": "retrieveAllInterestRateCharts",
         "parameters": [
-          { "in": "query", "name": "productId", "schema": { "type": "integer", "format": "int64" } }
+          {
+            "description": "Deposit product ID",
+            "in": "query",
+            "name": "productId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
         ],
         "responses": {
           "200": {
@@ -10187,7 +10193,8 @@
               }
             },
             "description": "OK"
-          }
+          },
+          "400": { "description": "Missing required productId query parameter" }
         },
         "summary": "Retrieve all Charts",
         "tags": ["Interest Rate Chart"],
@@ -10755,6 +10762,26 @@
         }
       }
     },
+    "/v1/internal/loan/{accountId}/status/{statusId}": {
+      "put": {
+        "operationId": "updateLoanStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "in": "path",
+            "name": "statusId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "responses": { "default": { "content": { "*/*": {} }, "description": "default response" } }
+      }
+    },
     "/v1/internal/loan/{loanId}/advanced-payment-allocation-rules": {
       "get": {
         "operationId": "getAdvancedPaymentAllocationRulesOfLoan",
@@ -10877,6 +10904,26 @@
             "description": "default response"
           }
         }
+      }
+    },
+    "/v1/internal/savingsaccounts/{accountId}/status/{statusId}": {
+      "put": {
+        "operationId": "updateSavingsAccountStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "in": "path",
+            "name": "statusId",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "responses": { "default": { "content": { "*/*": {} }, "description": "default response" } }
       }
     },
     "/v1/internal/working-capital-loans/internal/lastCobRun": {
@@ -11845,7 +11892,7 @@
     },
     "/v1/jobs/short-name/{shortName}/runhistory": {
       "get": {
-        "description": "Example Requests:\n\njobs/short-name/SA_PINT/runhistory?offset=0&limit=200",
+        "description": "Example Requests:\n\njobs/short-name/SA_PINT/runhistory?offset=0&limit=100",
         "operationId": "retrieveHistoryByShortName",
         "parameters": [
           {
@@ -13898,7 +13945,7 @@
     },
     "/v1/loans/external-id/{loanExternalId}/charges": {
       "get": {
-        "description": "It lists all the Loan Charges specific to a Loan \n\nExample Requests:\n\nloans/external-id/1/charges",
+        "description": "It lists all the Loan Charges specific to a Loan \n\nExample Requests:\n\nloans/external-id/1/charges\n\n\nloans/external-id/1/charges?fields=name,amountOrPercentage",
         "operationId": "retrieveAllLoanChargesByLoanExternalId",
         "parameters": [
           {
@@ -14004,7 +14051,7 @@
         "x-alternative-operation-id": "deleteLoanCharge_3"
       },
       "get": {
-        "description": "Retrieves Loan Charge according to the Loan External ID and Loan Charge External IDExample Requests:\n\n/loans/external-id/1/charges/external-id/1",
+        "description": "Retrieves Loan Charge according to the Loan External ID and Loan Charge External IDExample Requests:\n\n/loans/external-id/1/charges/external-id/1\n\n\n/loans/external-id/1/charges/external-id/1?fields=name,amountOrPercentage",
         "operationId": "retrieveOneLoanChargeByLoanAndChargeExternalId",
         "parameters": [
           {
@@ -14190,7 +14237,7 @@
         "x-alternative-operation-id": "deleteLoanCharge_2"
       },
       "get": {
-        "description": "Retrieves Loan Charge according to the Loan external ID and Loan Charge IDExample Requests:\n\n/loans/external-id/1/charges/1",
+        "description": "Retrieves Loan Charge according to the Loan external ID and Loan Charge IDExample Requests:\n\n/loans/external-id/1/charges/1\n\n\n/loans/external-id/1/charges/1?fields=name,amountOrPercentage",
         "operationId": "retrieveOneLoanChargeByLoanExternalId",
         "parameters": [
           {
@@ -16006,7 +16053,7 @@
     },
     "/v1/loans/{loanId}/charges": {
       "get": {
-        "description": "It lists all the Loan Charges specific to a Loan \n\nExample Requests:\n\nloans/1/charges",
+        "description": "It lists all the Loan Charges specific to a Loan \n\nExample Requests:\n\nloans/1/charges\n\n\nloans/1/charges?fields=name,amountOrPercentage",
         "operationId": "retrieveAllLoanCharges",
         "parameters": [
           {
@@ -16111,7 +16158,7 @@
         "x-alternative-operation-id": "deleteLoanCharge_1"
       },
       "get": {
-        "description": "Retrieves Loan Charge according to the Loan ID and Loan Charge External IDExample Requests:\n\n/loans/1/charges/external-id/1",
+        "description": "Retrieves Loan Charge according to the Loan ID and Loan Charge External IDExample Requests:\n\n/loans/1/charges/external-id/1\n\n\n/loans/1/charges/external-id/1?fields=name,amountOrPercentage",
         "operationId": "retrieveOneLoanChargeByChargeExternalId",
         "parameters": [
           {
@@ -16296,7 +16343,7 @@
         "tags": ["Loan Charges"]
       },
       "get": {
-        "description": "Retrieves Loan Charge according to the Loan ID and Loan Charge IDExample Requests:\n\n/loans/1/charges/1",
+        "description": "Retrieves Loan Charge according to the Loan ID and Loan Charge IDExample Requests:\n\n/loans/1/charges/1\n\n\n/loans/1/charges/1?fields=name,amountOrPercentage",
         "operationId": "retrieveOneLoanCharge",
         "parameters": [
           {
@@ -26178,7 +26225,7 @@
         "tags": ["Working Capital Loan Products"]
       },
       "post": {
-        "description": "Creates a new Working Capital Loan Product.\n\nMandatory Fields: name, shortName, currencyCode, digitsAfterDecimal, inMultiplesOf, amortizationType, npvDayCount, principal, repaymentEvery, repaymentFrequencyType\n\nPayment amount calculation strategy (paymentAmountCalculationStrategy, default TPV):\n- TPV: periodPaymentRate is mandatory; annualEir, minAnnualEir and maxAnnualEir are not allowed; minPeriodPaymentRate and maxPeriodPaymentRate are optional\n- ANNUAL_EIR: annualEir and discount (> 0) are mandatory; periodPaymentRate, minPeriodPaymentRate and maxPeriodPaymentRate are not allowed; minAnnualEir and maxAnnualEir are optional\n- PAYMENT_AMOUNT: paymentAmount and discount (> 0) are mandatory; periodPaymentRate, minPeriodPaymentRate, maxPeriodPaymentRate, annualEir, minAnnualEir and maxAnnualEir are not allowed; minPaymentAmount and maxPaymentAmount are optional\n\nOptional Fields: externalId, fundId, startDate, closeDate, description, paymentAmountCalculationStrategy, delinquencyBucketClassification, minPrincipal, maxPrincipal, minPeriodPaymentRate, maxPeriodPaymentRate, annualEir, minAnnualEir, maxAnnualEir, paymentAmount, minPaymentAmount, maxPaymentAmount, discount, paymentAllocation, allowAttributeOverrides",
+        "description": "Creates a new Working Capital Loan Product.\n\nMandatory Fields: name, shortName, currencyCode, digitsAfterDecimal, inMultiplesOf, amortizationType, npvDayCount, principal, repaymentEvery, repaymentFrequencyType\n\nPayment amount calculation strategy (paymentAmountCalculationStrategy, default TPV):\n- TPV: periodPaymentRate is mandatory; annualEir, minAnnualEir and maxAnnualEir are not allowed; minPeriodPaymentRate and maxPeriodPaymentRate are optional\n- ANNUAL_EIR: annualEir and discount (> 0) are mandatory; periodPaymentRate, minPeriodPaymentRate and maxPeriodPaymentRate are not allowed; minAnnualEir and maxAnnualEir are optional\n- PAYMENT_AMOUNT: paymentAmount and discount (> 0) are mandatory; periodPaymentRate, minPeriodPaymentRate, maxPeriodPaymentRate, annualEir, minAnnualEir and maxAnnualEir are not allowed; minPaymentAmount and maxPaymentAmount are optional\n\nOptional Fields: externalId, fundId, startDate, closeDate, description, paymentAmountCalculationStrategy, delinquencyBucketClassification, minPrincipal, maxPrincipal, minPeriodPaymentRate, maxPeriodPaymentRate, annualEir, minAnnualEir, maxAnnualEir, paymentAmount, minPaymentAmount, maxPaymentAmount, discount, paymentAllocation, creditAllocation, allowAttributeOverrides",
         "operationId": "createWorkingCapitalLoanProduct",
         "requestBody": {
           "content": {
@@ -27531,7 +27578,7 @@
     },
     "/v1/working-capital-loans/external-id/{loanExternalId}/transactions/external-id/{transactionExternalId}": {
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nFor undo, adjust and adjustByDelta the transaction external id is resolved while the command runs, on every attempt of the command retry policy (fineract.retry.instances.executeCommand.*), not when the request is received. When it points to a reversed transaction - typically because a concurrent adjust on the same transaction has just moved it to its replacement - the command is retried and applies to the transaction the external id points to then. So several adjustments sent at the same time against the same external id are each applied once, to the live transaction, whatever order they run in. When the external id is still on a reversed transaction after the last attempt, the call fails with the 403 above. The response names the transaction that was actually reversed (subResourceId) and its replacement (resourceId).",
+        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The chargeback is paid back by the overpayment first and the rest becomes principal owed again; a closed or overpaid loan reopens when principal is owed again. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone.\n\nFor undo, adjust and adjustByDelta the transaction external id is resolved while the command runs, on every attempt of the command retry policy (fineract.retry.instances.executeCommand.*), not when the request is received. When it points to a reversed transaction - typically because a concurrent adjust on the same transaction has just moved it to its replacement - the command is retried and applies to the transaction the external id points to then. So several adjustments sent at the same time against the same external id are each applied once, to the live transaction, whatever order they run in. When the external id is still on a reversed transaction after the last attempt, the call fails with the 403 above. The response names the transaction that was actually reversed (subResourceId) and its replacement (resourceId).",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanExternalIdTransactionExternalId",
         "parameters": [
           {
@@ -27671,7 +27718,7 @@
         "tags": ["Working Capital Loan Transactions"]
       },
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone. A command sent by numeric transaction id is not retried for that error: the same id stays reversed.",
+        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The chargeback is paid back by the overpayment first and the rest becomes principal owed again; a closed or overpaid loan reopens when principal is owed again. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone. A command sent by numeric transaction id is not retried for that error: the same id stays reversed.",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanExternalIdTransactionId",
         "parameters": [
           {
@@ -28957,7 +29004,7 @@
     },
     "/v1/working-capital-loans/{loanId}/transactions/external-id/{transactionExternalId}": {
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nFor undo, adjust and adjustByDelta the transaction external id is resolved while the command runs, on every attempt of the command retry policy (fineract.retry.instances.executeCommand.*), not when the request is received. When it points to a reversed transaction - typically because a concurrent adjust on the same transaction has just moved it to its replacement - the command is retried and applies to the transaction the external id points to then. So several adjustments sent at the same time against the same external id are each applied once, to the live transaction, whatever order they run in. When the external id is still on a reversed transaction after the last attempt, the call fails with the 403 above. The response names the transaction that was actually reversed (subResourceId) and its replacement (resourceId).",
+        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The chargeback is paid back by the overpayment first and the rest becomes principal owed again; a closed or overpaid loan reopens when principal is owed again. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone.\n\nFor undo, adjust and adjustByDelta the transaction external id is resolved while the command runs, on every attempt of the command retry policy (fineract.retry.instances.executeCommand.*), not when the request is received. When it points to a reversed transaction - typically because a concurrent adjust on the same transaction has just moved it to its replacement - the command is retried and applies to the transaction the external id points to then. So several adjustments sent at the same time against the same external id are each applied once, to the live transaction, whatever order they run in. When the external id is still on a reversed transaction after the last attempt, the call fails with the 403 above. The response names the transaction that was actually reversed (subResourceId) and its replacement (resourceId).",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanIdTransactionExternalId",
         "parameters": [
           {
@@ -29097,7 +29144,7 @@
         "tags": ["Working Capital Loan Transactions"]
       },
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone. A command sent by numeric transaction id is not retried for that error: the same id stays reversed.",
+        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The chargeback is paid back by the overpayment first and the rest becomes principal owed again; a closed or overpaid loan reopens when principal is owed again. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone. A command sent by numeric transaction id is not retried for that error: the same id stays reversed.",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanIdTransactionId",
         "parameters": [
           {
@@ -33712,7 +33759,7 @@
           },
           "transactionAmount": {
             "type": "number",
-            "description": "Transaction amount (command=discountFee, discountFeeAdjustment); command=adjust zero reverses the existing transaction (same as undo). A positive amount reverses it and creates a replacement. command=adjustByDelta: a signed delta on the existing amount (positive increases, negative decreases) - the replacement is existing + transactionAmount; a delta that cancels the existing amount only reverses it, zero is rejected (400) and a decrease beyond the existing amount is refused (403)",
+            "description": "Transaction amount (command=discountFee, discountFeeAdjustment, chargeback); command=adjust zero reverses the existing transaction (same as undo). A positive amount reverses it and creates a replacement. command=adjustByDelta: a signed delta on the existing amount (positive increases, negative decreases) - the replacement is existing + transactionAmount; a delta that cancels the existing amount only reverses it, zero is rejected (400) and a decrease beyond the existing amount is refused (403)",
             "example": 100.0
           },
           "transactionDate": {
@@ -35215,6 +35262,11 @@
             "example": 10000.0
           },
           "principalAdjustment": { "type": "number", "example": 0.0 },
+          "principalChargedBack": {
+            "type": "number",
+            "description": "Principal owed again because of chargebacks",
+            "example": 0.0
+          },
           "principalOutstanding": { "type": "number", "example": 10000.0 },
           "principalPaid": { "type": "number", "example": 10000.0 },
           "principalWrittenOff": {
@@ -43335,6 +43387,19 @@
           "username": { "type": "string", "example": "mifos" }
         }
       },
+      "GetWorkingCapitalCreditAllocation": {
+        "type": "object",
+        "description": "GetWorkingCapitalCreditAllocation",
+        "properties": {
+          "creditAllocationOrder": {
+            "type": "array",
+            "description": "Empty for PRINCIPAL_ONLY",
+            "items": { "$ref": "#/components/schemas/WorkingCapitalCreditAllocationOrder" }
+          },
+          "creditAllocationStrategy": { "type": "string", "example": "RULE_BASED" },
+          "transactionType": { "type": "string", "example": "CHARGEBACK" }
+        }
+      },
       "GetWorkingCapitalLoanBreach": {
         "type": "object",
         "description": "GetWorkingCapitalLoanBreach",
@@ -43445,6 +43510,10 @@
             "items": { "$ref": "#/components/schemas/AdvancedMappingToExpenseAccountData" }
           },
           "closeDate": { "type": "string", "format": "date" },
+          "creditAllocation": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GetWorkingCapitalCreditAllocation" }
+          },
           "currency": { "$ref": "#/components/schemas/CurrencyData" },
           "delinquencyBucket": { "$ref": "#/components/schemas/GetDelinquencyBucket" },
           "delinquencyGraceDays": { "type": "integer", "format": "int32", "example": 1 },
@@ -43551,6 +43620,10 @@
             "items": { "$ref": "#/components/schemas/AdvancedMappingToExpenseAccountData" }
           },
           "closeDate": { "type": "string", "format": "date" },
+          "creditAllocation": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GetWorkingCapitalCreditAllocation" }
+          },
           "currency": { "$ref": "#/components/schemas/CurrencyData" },
           "delinquencyBucket": { "$ref": "#/components/schemas/GetDelinquencyBucket" },
           "delinquencyGraceDays": { "type": "integer", "format": "int32", "example": 1 },
@@ -43671,6 +43744,21 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/ChargeData" }
           },
+          "creditAllocationAllocationTypes": {
+            "type": "array",
+            "description": "Allocation types of a RULE_BASED credit allocation order: PENALTY, FEE and PRINCIPAL",
+            "items": { "$ref": "#/components/schemas/EnumOptionData" }
+          },
+          "creditAllocationStrategyOptions": {
+            "type": "array",
+            "description": "Credit allocation strategies: RULE_BASED and PRINCIPAL_ONLY",
+            "items": { "$ref": "#/components/schemas/EnumOptionData" }
+          },
+          "creditAllocationTransactionTypes": {
+            "type": "array",
+            "description": "Transaction types a credit allocation rule can be given for",
+            "items": { "$ref": "#/components/schemas/EnumOptionData" }
+          },
           "currencyOptions": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/CurrencyData" }
@@ -43738,11 +43826,15 @@
           },
           "principal": {
             "type": "number",
-            "description": "Total principal due: original principal plus principalAdjustment. Already inclusive of principalAdjustment — do not add the two together."
+            "description": "Total principal due: original principal plus principalAdjustment and principalChargedBack. Already inclusive of both - do not add them together."
           },
           "principalAdjustment": {
             "type": "number",
             "description": "Principal re-injected by an over-refunding credit balance refund. Already included in principal."
+          },
+          "principalChargedBack": {
+            "type": "number",
+            "description": "Principal owed again because of chargebacks: the part of the chargebacks the overpayment did not pay back. Already included in principal."
           },
           "principalOutstanding": { "type": "number" },
           "principalPaid": { "type": "number" },
@@ -43802,8 +43894,28 @@
           "submittedOnDate": { "type": "string", "format": "date" },
           "transactionAmount": { "type": "number", "example": 10000.0 },
           "transactionDate": { "type": "string", "format": "date" },
+          "transactionRelations": {
+            "type": "array",
+            "description": "Links from this transaction to another transaction or a charge, e.g. a chargeback (relationType CHARGEBACK) to the repayment it charges back",
+            "items": { "$ref": "#/components/schemas/GetWorkingCapitalLoanTransactionRelationData" }
+          },
           "type": { "$ref": "#/components/schemas/LoanTransactionEnumData" },
           "wcLoanId": { "type": "integer", "format": "int64", "example": 1 }
+        }
+      },
+      "GetWorkingCapitalLoanTransactionRelationData": {
+        "type": "object",
+        "description": "A link from a transaction to another transaction or a charge",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "Amount of the linked transaction",
+            "example": 100.0
+          },
+          "fromLoanTransaction": { "type": "integer", "format": "int64", "example": 35 },
+          "relationType": { "type": "string", "example": "CHARGEBACK" },
+          "toLoanCharge": { "type": "integer", "format": "int64", "example": 12 },
+          "toLoanTransaction": { "type": "integer", "format": "int64", "example": 34 }
         }
       },
       "GetWorkingCapitalLoanTransactionsResponse": {
@@ -43913,6 +44025,11 @@
             "type": "string",
             "description": "Client office name",
             "example": "Head Office"
+          },
+          "creditAllocation": {
+            "type": "array",
+            "description": "The loan's own credit allocation rules, copied from the product at creation or given on the application",
+            "items": { "$ref": "#/components/schemas/GetWorkingCapitalCreditAllocation" }
           },
           "currency": { "$ref": "#/components/schemas/CurrencyData" },
           "delinquencyBucket": { "$ref": "#/components/schemas/GetDelinquencyBucket" },
@@ -51625,6 +51742,27 @@
           "resourceId": { "type": "integer", "format": "int64", "example": 11 }
         }
       },
+      "PostWorkingCapitalCreditAllocation": {
+        "type": "object",
+        "description": "PostWorkingCapitalCreditAllocation",
+        "properties": {
+          "creditAllocationOrder": {
+            "type": "array",
+            "description": "PENALTY, FEE and PRINCIPAL, each exactly once, with orders 1 to 3",
+            "items": { "$ref": "#/components/schemas/WorkingCapitalCreditAllocationOrder" }
+          },
+          "creditAllocationStrategy": {
+            "type": "string",
+            "description": "RULE_BASED (default) requires creditAllocationOrder, PRINCIPAL_ONLY must not have it",
+            "example": "RULE_BASED"
+          },
+          "transactionType": {
+            "type": "string",
+            "description": "CHARGEBACK",
+            "example": "CHARGEBACK"
+          }
+        }
+      },
       "PostWorkingCapitalLoanProductsRequest": {
         "type": "object",
         "description": "PostWorkingCapitalLoanProductsRequest",
@@ -51663,6 +51801,11 @@
             }
           },
           "closeDate": { "type": "string", "example": "10 July 2025" },
+          "creditAllocation": {
+            "type": "array",
+            "description": "Credit allocation rules: how a chargeback is split into principal, fee and penalty. Optional; without a rule a chargeback goes to principal only.",
+            "items": { "$ref": "#/components/schemas/PostWorkingCapitalCreditAllocation" }
+          },
           "currencyCode": { "type": "string", "example": "USD" },
           "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
           "deferredIncomeLiabilityAccountId": {
@@ -52237,6 +52380,11 @@
             "example": "DISBURSEMENT"
           },
           "clientId": { "type": "integer", "format": "int64", "example": 1 },
+          "creditAllocation": {
+            "type": "array",
+            "description": "Overrides the product's credit allocation rules for this loan; an empty list leaves the loan without rules (a chargeback goes to principal only)",
+            "items": { "$ref": "#/components/schemas/PostWorkingCapitalCreditAllocation" }
+          },
           "datatables": {
             "type": "array",
             "example": "List of PostWorkingCapitalLoansDataTable",
@@ -52445,6 +52593,8 @@
           "actualBalance": { "type": "number" },
           "actualDiscountFeeBalance": { "type": "number" },
           "actualPaymentAmount": { "type": "number" },
+          "chargebackAmortizationAmount": { "type": "number" },
+          "chargebackAmount": { "type": "number" },
           "expectedAmortizationAmount": { "type": "number" },
           "expectedBalance": { "type": "number" },
           "expectedDiscountFeeBalance": { "type": "number" },
@@ -52874,7 +53024,11 @@
         "type": "object",
         "description": "PutExternalServiceRequest",
         "properties": {
-          "password": { "type": "string", "example": "XXXX" },
+          "password": {
+            "type": "string",
+            "description": "SMTP password. Send XXXX, or the masked value returned by GET, to keep the stored password.",
+            "example": "XXXX"
+          },
           "username": { "type": "string", "example": "test@mifos.org" }
         }
       },
@@ -54516,6 +54670,11 @@
             }
           },
           "closeDate": { "type": "string", "example": "10 July 2025" },
+          "creditAllocation": {
+            "type": "array",
+            "description": "Replaces the credit allocation rules; an empty list removes them, null or no value keeps them. Existing loans keep their own rules.",
+            "items": { "$ref": "#/components/schemas/PostWorkingCapitalCreditAllocation" }
+          },
           "currencyCode": { "type": "string", "example": "USD" },
           "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
           "deferredIncomeLiabilityAccountId": {
@@ -54603,6 +54762,7 @@
           "overpaymentLiabilityAccountId": { "type": "integer", "format": "int64", "example": 9 },
           "paymentAllocation": {
             "type": "array",
+            "description": "Replaces the payment allocation rules; null or no value keeps them",
             "items": { "$ref": "#/components/schemas/PostPaymentAllocation" }
           },
           "paymentAmount": {
@@ -54707,6 +54867,11 @@
             "example": "DISBURSEMENT"
           },
           "clientId": { "type": "integer", "format": "int64", "example": 1 },
+          "creditAllocation": {
+            "type": "array",
+            "description": "Replaces the loan's credit allocation rules; an empty list removes them, null or no value keeps them",
+            "items": { "$ref": "#/components/schemas/PostWorkingCapitalCreditAllocation" }
+          },
           "dateFormat": { "type": "string", "example": "dd MMMM yyyy" },
           "delinquencyBucketId": { "type": "integer", "format": "int64", "example": 1 },
           "delinquencyGraceDays": { "type": "integer", "format": "int32", "example": 3 },
@@ -54723,6 +54888,7 @@
           "nearBreachId": { "type": "integer", "format": "int64", "example": 1 },
           "paymentAllocation": {
             "type": "array",
+            "description": "Replaces the loan's payment allocation rules; null or no value keeps them",
             "items": { "$ref": "#/components/schemas/PostPaymentAllocationRule" }
           },
           "paymentAmount": {
@@ -56662,6 +56828,18 @@
             "description": "Delinquency range id",
             "example": 1
           }
+        }
+      },
+      "WorkingCapitalCreditAllocationOrder": {
+        "type": "object",
+        "description": "WorkingCapitalCreditAllocationOrder",
+        "properties": {
+          "creditAllocationRule": {
+            "type": "string",
+            "description": "PENALTY, FEE or PRINCIPAL",
+            "example": "PENALTY"
+          },
+          "order": { "type": "integer", "format": "int32", "example": 1 }
         }
       },
       "WorkingCapitalLoanBreachActionData": {

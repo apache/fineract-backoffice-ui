@@ -26,6 +26,7 @@
 import { GetBalance } from './getBalance';
 import { GetWorkingCapitalLoanProductsResponse } from './getWorkingCapitalLoanProductsResponse';
 import { StringEnumOptionData } from './stringEnumOptionData';
+import { GetWorkingCapitalCreditAllocation } from './getWorkingCapitalCreditAllocation';
 import { GetWorkingCapitalLoanCharge } from './getWorkingCapitalLoanCharge';
 import { CodeValueData } from './codeValueData';
 import { GetWorkingCapitalLoanNearBreach } from './getWorkingCapitalLoanNearBreach';
@@ -103,6 +104,10 @@ export interface GetWorkingCapitalLoansLoanIdResponse {
      * Client office name
      */
     clientOfficeName?: string;
+    /**
+     * The loan\'s own credit allocation rules, copied from the product at creation or given on the application
+     */
+    creditAllocation?: Array<GetWorkingCapitalCreditAllocation>;
     currency?: CurrencyData;
     delinquencyBucket?: GetDelinquencyBucket;
     /**

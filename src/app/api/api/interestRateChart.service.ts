@@ -130,15 +130,18 @@ export class InterestRateChartService extends BaseService {
      * Retrieve all Charts
      * Retrieve list of charts associated with a term deposit product(FD or RD). Example Requests: interestratecharts?productId&#x3D;1 
      * @endpoint get /v1/interestratecharts
-     * @param productId 
+     * @param productId Deposit product ID
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getInterestratecharts(productId?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<GetInterestRateChartsResponse>>;
-    public getInterestratecharts(productId?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<GetInterestRateChartsResponse>>>;
-    public getInterestratecharts(productId?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<GetInterestRateChartsResponse>>>;
-    public getInterestratecharts(productId?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getInterestratecharts(productId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<GetInterestRateChartsResponse>>;
+    public getInterestratecharts(productId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<GetInterestRateChartsResponse>>>;
+    public getInterestratecharts(productId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<GetInterestRateChartsResponse>>>;
+    public getInterestratecharts(productId: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (productId === null || productId === undefined) {
+            throw new Error('Required parameter productId was null or undefined when calling getInterestratecharts.');
+        }
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 

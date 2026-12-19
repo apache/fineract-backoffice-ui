@@ -48,13 +48,17 @@ export interface GetWorkingCapitalLoanSummary {
      */
     penaltyWaived?: number;
     /**
-     * Total principal due: original principal plus principalAdjustment. Already inclusive of principalAdjustment — do not add the two together.
+     * Total principal due: original principal plus principalAdjustment and principalChargedBack. Already inclusive of both - do not add them together.
      */
     principal?: number;
     /**
      * Principal re-injected by an over-refunding credit balance refund. Already included in principal.
      */
     principalAdjustment?: number;
+    /**
+     * Principal owed again because of chargebacks: the part of the chargebacks the overpayment did not pay back. Already included in principal.
+     */
+    principalChargedBack?: number;
     principalOutstanding?: number;
     principalPaid?: number;
     realizedIncomeFromDiscountFee?: number;

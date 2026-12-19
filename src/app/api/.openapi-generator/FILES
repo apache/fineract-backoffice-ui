@@ -976,6 +976,7 @@ model/getUserDetailsResponse.ts
 model/getUsersResponse.ts
 model/getUsersTemplateResponse.ts
 model/getUsersUserIdResponse.ts
+model/getWorkingCapitalCreditAllocation.ts
 model/getWorkingCapitalLoanBreach.ts
 model/getWorkingCapitalLoanCharge.ts
 model/getWorkingCapitalLoanChargePaidByData.ts
@@ -986,6 +987,7 @@ model/getWorkingCapitalLoanProductsResponse.ts
 model/getWorkingCapitalLoanProductsTemplateResponse.ts
 model/getWorkingCapitalLoanSummary.ts
 model/getWorkingCapitalLoanTransactionIdResponse.ts
+model/getWorkingCapitalLoanTransactionRelationData.ts
 model/getWorkingCapitalLoanTransactionsResponse.ts
 model/getWorkingCapitalLoansClient.ts
 model/getWorkingCapitalLoansLoanIdOriginatorData.ts
@@ -1402,6 +1404,7 @@ model/postUpdateRescheduleLoansRequest.ts
 model/postUpdateRescheduleLoansResponse.ts
 model/postUsersRequest.ts
 model/postUsersResponse.ts
+model/postWorkingCapitalCreditAllocation.ts
 model/postWorkingCapitalLoanProductsRequest.ts
 model/postWorkingCapitalLoanProductsResponse.ts
 model/postWorkingCapitalLoanTransactionsPaymentDetailRequest.ts
@@ -1685,6 +1688,7 @@ model/workingCapitalBreachTemplateResponse.ts
 model/workingCapitalCollection.ts
 model/workingCapitalCollectionDelinquencyPausePeriod.ts
 model/workingCapitalCollectionRangeScheduleDelinquency.ts
+model/workingCapitalCreditAllocationOrder.ts
 model/workingCapitalLoanBreachActionData.ts
 model/workingCapitalLoanBreachScheduleData.ts
 model/workingCapitalLoanChargeData.ts

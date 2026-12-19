@@ -60,6 +60,13 @@ export const LOANS_ROUTES: Routes = [
     loadComponent: () => import('./loans-list.component').then((m) => m.LoansListComponent),
   },
   {
+    path: 'payoff-preview',
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: 'READ_LOAN' },
+    loadComponent: () =>
+      import('./payoff-schedule-preview.component').then((m) => m.PayoffSchedulePreviewComponent),
+  },
+  {
     path: 'create',
     canActivate: [authGuard, permissionGuard],
     data: { permissions: 'CREATE_LOAN' },

@@ -62,6 +62,10 @@ export interface GetBalance {
      */
     principal?: number;
     principalAdjustment?: number;
+    /**
+     * Principal owed again because of chargebacks
+     */
+    principalChargedBack?: number;
     principalOutstanding?: number;
     principalPaid?: number;
     /**

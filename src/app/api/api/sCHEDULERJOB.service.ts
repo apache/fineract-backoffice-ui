@@ -358,7 +358,7 @@ export class SCHEDULERJOBService extends BaseService {
 
     /**
      * Retrieve Job Run History
-     * Example Requests:  jobs/short-name/SA_PINT/runhistory?offset&#x3D;0&amp;limit&#x3D;200
+     * Example Requests:  jobs/short-name/SA_PINT/runhistory?offset&#x3D;0&amp;limit&#x3D;100
      * @endpoint get /v1/jobs/short-name/{shortName}/runhistory
      * @param shortName short-name
      * @param offset offset

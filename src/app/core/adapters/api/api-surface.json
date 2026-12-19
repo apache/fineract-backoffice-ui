@@ -233,12 +233,15 @@
   ],
   "EntityFieldConfigurationService": ["getFieldconfigurationEntity"],
   "ExternalAssetOwnerLoanProductAttributesService": [
-    "getExternalAssetOwnersLoanProductLoanProductIdAttributes"
+    "getExternalAssetOwnersLoanProductLoanProductIdAttributes",
+    "getExternalAssetOwnersLoanProductTemplate"
   ],
   "ExternalAssetOwnersService": [
+    "getExternalAssetOwnersLoansLoanIdAttributes",
     "getExternalAssetOwnersTransfers",
     "getExternalAssetOwnersTransfersTransferIdJournalEntries",
-    "postExternalAssetOwnersSearch"
+    "postExternalAssetOwnersSearch",
+    "putExternalAssetOwnersLoansLoanIdAttributes"
   ],
   "ExternalEventConfigurationService": [
     "getExternaleventsConfiguration",
@@ -511,6 +514,7 @@
     "postPaymenttypes",
     "putPaymenttypesPaymentTypeId"
   ],
+  "PayoffSchedulePreviewService": ["postPayoffSchedulePreview"],
   "PeriodicAccrualAccountingService": ["postRunaccruals"],
   "PermissionsService": ["getPermissions", "putPermissions"],
   "PovertyLineService": ["getPovertyLinePpiName"],

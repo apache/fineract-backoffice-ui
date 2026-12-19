@@ -41,6 +41,7 @@
     "loans.account-locks",
     "loans.bulk-reassignment",
     "loans.cob-catchup",
+    "loans.payoff-preview",
     "loans.point-in-time",
     "loans.schedule-modify",
     "notifications",

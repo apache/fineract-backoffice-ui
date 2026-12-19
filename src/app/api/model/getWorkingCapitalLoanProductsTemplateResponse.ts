@@ -49,6 +49,18 @@ export interface GetWorkingCapitalLoanProductsTemplateResponse {
     breachStartTypeOptions?: Array<StringEnumOptionData>;
     chargeOffReasonOptions?: Array<CodeValueData>;
     chargeOptions?: Array<ChargeData>;
+    /**
+     * Allocation types of a RULE_BASED credit allocation order: PENALTY, FEE and PRINCIPAL
+     */
+    creditAllocationAllocationTypes?: Array<EnumOptionData>;
+    /**
+     * Credit allocation strategies: RULE_BASED and PRINCIPAL_ONLY
+     */
+    creditAllocationStrategyOptions?: Array<EnumOptionData>;
+    /**
+     * Transaction types a credit allocation rule can be given for
+     */
+    creditAllocationTransactionTypes?: Array<EnumOptionData>;
     currencyOptions?: Array<CurrencyData>;
     delinquencyBucketOptions?: Array<GetDelinquencyBucket>;
     delinquencyMinimumPaymentTypeOptions?: Array<StringEnumOptionData>;
