@@ -88,6 +88,7 @@ const BACKEND_SPECS = [
   'working-capital-servicing-backend.spec.ts',
   'working-capital-product-accounting-backend.spec.ts',
   'working-capital-rbac-backend.spec.ts',
+  'payoff-schedule-preview-backend.spec.ts',
   'loan-servicing-rbac-backend.spec.ts',
   'charge-servicing-backend.spec.ts',
   'client-details-fields.spec.ts',

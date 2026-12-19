@@ -511,6 +511,7 @@
     "postPaymenttypes",
     "putPaymenttypesPaymentTypeId"
   ],
+  "PayoffSchedulePreviewService": ["postPayoffSchedulePreview"],
   "PeriodicAccrualAccountingService": ["postRunaccruals"],
   "PermissionsService": ["getPermissions", "putPermissions"],
   "PovertyLineService": ["getPovertyLinePpiName"],
