@@ -3300,5 +3300,14 @@
     "COL_BALANCE": "Solde de clôture",
     "CAVEAT": "Les dates d'échéance ne sont pas ajustées pour les jours fériés ou chômés. Il s'agit d'un devis, pas d'un échéancier de prêt.",
     "CALCULATION_FAILED": "Impossible de calculer l'échéancier. Vérifiez les conditions et réessayez."
+  },
+  "ASSET_OWNER_ATTRIBUTES": {
+    "TITLE": "Attributs du propriétaire de l'actif",
+    "NONE": "Ce prêt n'a aucun attribut de propriétaire de l'actif.",
+    "FROM_PRODUCT": "Ces valeurs proviennent du produit de prêt. En corriger une crée une copie sur ce prêt.",
+    "FROM_LOAN": "Ces valeurs ont été corrigées sur ce prêt et ne suivent plus le produit.",
+    "NOT_EDITABLE_HERE": "Accepte une combinaison de valeurs, qui ne peut pas encore être modifiée ici.",
+    "LOAD_ERROR": "Impossible de charger les attributs du propriétaire de l'actif.",
+    "SAVE_ERROR": "Impossible d'enregistrer l'attribut. Réessayez."
   }
 }

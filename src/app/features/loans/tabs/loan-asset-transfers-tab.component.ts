@@ -20,6 +20,7 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 
 import { CellTemplateDirective, ColumnDef, DataTableComponent } from '../../../shared';
+import { LoanAssetOwnerAttributesComponent } from './loan-asset-owner-attributes.component';
 import { ExternalAssetOwnersService } from '../../../api';
 
 interface AssetTransferRow {
@@ -46,7 +47,7 @@ interface AssetTransferRow {
 @Component({
   selector: 'app-loan-asset-transfers-tab',
   standalone: true,
-  imports: [DataTableComponent, CellTemplateDirective],
+  imports: [DataTableComponent, CellTemplateDirective, LoanAssetOwnerAttributesComponent],
   template: `
     <app-data-table
       [data]="transfers()"
@@ -60,6 +61,8 @@ interface AssetTransferRow {
         {{ row.owner?.externalId || row.ownerExternalId || '-' }}
       </ng-template>
     </app-data-table>
+
+    <app-loan-asset-owner-attributes [loanId]="loanId()"></app-loan-asset-owner-attributes>
   `,
 })
 export class LoanAssetTransfersTabComponent implements OnInit {

@@ -3316,5 +3316,14 @@
     "COL_BALANCE": "Saldo final",
     "CAVEAT": "Las fechas de vencimiento no se ajustan por festivos ni días no laborables. Es una cotización, no un calendario de préstamo.",
     "CALCULATION_FAILED": "No se pudo calcular el calendario. Revise las condiciones e inténtelo de nuevo."
+  },
+  "ASSET_OWNER_ATTRIBUTES": {
+    "TITLE": "Atributos del propietario del activo",
+    "NONE": "Este préstamo no tiene atributos de propietario del activo.",
+    "FROM_PRODUCT": "Estos valores provienen del producto de préstamo. Corregir uno crea una copia en este préstamo.",
+    "FROM_LOAN": "Estos valores se han corregido en este préstamo y ya no siguen al producto.",
+    "NOT_EDITABLE_HERE": "Admite una combinación de valores, que todavía no se puede editar aquí.",
+    "LOAD_ERROR": "No se pudieron cargar los atributos del propietario del activo.",
+    "SAVE_ERROR": "No se pudo guardar el atributo. Inténtelo de nuevo."
   }
 }

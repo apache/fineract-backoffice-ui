@@ -233,12 +233,15 @@
   ],
   "EntityFieldConfigurationService": ["getFieldconfigurationEntity"],
   "ExternalAssetOwnerLoanProductAttributesService": [
-    "getExternalAssetOwnersLoanProductLoanProductIdAttributes"
+    "getExternalAssetOwnersLoanProductLoanProductIdAttributes",
+    "getExternalAssetOwnersLoanProductTemplate"
   ],
   "ExternalAssetOwnersService": [
+    "getExternalAssetOwnersLoansLoanIdAttributes",
     "getExternalAssetOwnersTransfers",
     "getExternalAssetOwnersTransfersTransferIdJournalEntries",
-    "postExternalAssetOwnersSearch"
+    "postExternalAssetOwnersSearch",
+    "putExternalAssetOwnersLoansLoanIdAttributes"
   ],
   "ExternalEventConfigurationService": [
     "getExternaleventsConfiguration",

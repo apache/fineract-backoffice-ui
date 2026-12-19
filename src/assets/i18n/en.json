@@ -3438,5 +3438,14 @@
     "COL_BALANCE": "Closing balance",
     "CAVEAT": "Due dates are not adjusted for holidays or non-working days. This is a quotation, not a loan schedule.",
     "CALCULATION_FAILED": "The schedule could not be calculated. Check the terms and try again."
+  },
+  "ASSET_OWNER_ATTRIBUTES": {
+    "TITLE": "Asset owner attributes",
+    "NONE": "This loan has no asset owner attributes.",
+    "FROM_PRODUCT": "These values come from the loan product. Correcting one creates a copy on this loan.",
+    "FROM_LOAN": "These values have been corrected on this loan and no longer follow the product.",
+    "NOT_EDITABLE_HERE": "Takes a combination of values, which cannot be edited here yet.",
+    "LOAD_ERROR": "Could not load the asset owner attributes.",
+    "SAVE_ERROR": "Could not save the attribute. Try again."
   }
 }
