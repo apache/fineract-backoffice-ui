@@ -99,4 +99,25 @@ describe('ShareAccountFormComponent', () => {
       expectedPayload as AccountRequest,
     );
   });
+
+  it('sends the application date the user picked in the date input', () => {
+    component.isEditMode.set(false);
+    component.account.set({ clientId: 1, productId: 1, requestedShares: 100 });
+    // What `<ion-input type="date">` emits; covered west of Greenwich by the
+    // TZ=America/New_York CI run.
+    component.onApplicationDateChange('2026-05-01');
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    shareServiceSpy.postAccountsType.mockReturnValue(of({}) as any);
+
+    component.onSubmit();
+
+    expect(shareServiceSpy.postAccountsType).toHaveBeenCalledWith(
+      'share',
+      expect.objectContaining({
+        applicationDate: '01 May 2026',
+        submittedDate: '01 May 2026',
+      }) as AccountRequest,
+    );
+  });
 });

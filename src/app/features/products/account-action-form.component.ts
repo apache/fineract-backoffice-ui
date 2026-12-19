@@ -54,6 +54,7 @@ import {
   formatDateToFineract,
   FINERACT_DATE_FORMAT,
   FINERACT_LOCALE,
+  parseDateInput,
 } from '../../core/utils/date-formatter';
 import { MutationOutcomeService } from '../../core/services/mutation-outcome.service';
 
@@ -366,11 +367,11 @@ export class AccountActionFormComponent implements OnInit {
   note = '';
 
   onActionDateChange(val: string): void {
-    this.actionDate = val ? new Date(val) : new Date();
+    this.actionDate = parseDateInput(val) ?? new Date();
   }
 
   onExpectedDisbursementDateChange(val: string): void {
-    this.expectedDisbursementDate.set(val ? new Date(val) : null);
+    this.expectedDisbursementDate.set(parseDateInput(val));
   }
 
   title = '';

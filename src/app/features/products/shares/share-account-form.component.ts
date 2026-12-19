@@ -51,6 +51,7 @@ import {
   formatDateToFineract,
   FINERACT_DATE_FORMAT,
   FINERACT_LOCALE,
+  parseDateInput,
 } from '../../../core/utils/date-formatter';
 import { DatePipe } from '@angular/common';
 
@@ -370,7 +371,7 @@ export class ShareAccountFormComponent implements OnInit {
   savingsSearchVal = '';
 
   onApplicationDateChange(val: string): void {
-    this.applicationDate.set(val ? new Date(val) : new Date());
+    this.applicationDate.set(parseDateInput(val) ?? new Date());
   }
 
   ngOnInit(): void {
