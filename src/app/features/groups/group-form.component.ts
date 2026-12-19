@@ -43,6 +43,7 @@ import {
   IonSpinner,
 } from '@ionic/angular/standalone';
 import { toIsoDate } from '../../core/utils/date-formatter';
+import { FormFieldComponent } from '../../ui/form-field/form-field.component';
 import { TooltipDirective } from '../../shared/directives/tooltip.directive';
 import {
   GroupsService,
@@ -82,6 +83,7 @@ import { createPickersReady } from '../../shared/utils/pickers-ready';
     IonDatetimeButton,
     IonModal,
     IonIcon,
+    FormFieldComponent,
     TooltipDirective,
   ],
   template: `
@@ -101,21 +103,13 @@ import { createPickersReady } from '../../shared/utils/pickers-ready';
           <form #groupForm="ngForm" (ngSubmit)="onSubmit()" class="group-form">
             <div class="form-grid">
               <!-- Name -->
-              <ion-item fill="outline" [appTooltip]="'HELP.GROUP_NAME_DESC' | appTranslate">
-                <ion-label position="stacked">{{ 'GROUPS.NAME' | appTranslate }}</ion-label>
-                <ion-input
-                  [attr.aria-label]="'GROUPS.NAME' | appTranslate"
-                  name="name"
-                  [(ngModel)]="group().name"
-                  required
-                ></ion-input>
-              </ion-item>
+              <app-form-field label="GROUPS.NAME" [required]="true" hint="HELP.GROUP_NAME_DESC">
+                <ion-input name="name" [(ngModel)]="group().name" required></ion-input>
+              </app-form-field>
 
               <!-- Office -->
-              <ion-item fill="outline" [appTooltip]="'HELP.OFFICE_DESC' | appTranslate">
-                <ion-label position="stacked">{{ 'COMMON.OFFICE' | appTranslate }}</ion-label>
+              <app-form-field label="COMMON.OFFICE" [required]="true" hint="HELP.OFFICE_DESC">
                 <ion-select
-                  [attr.aria-label]="'COMMON.OFFICE' | appTranslate"
                   interface="popover"
                   name="officeId"
                   [(ngModel)]="group().officeId"
@@ -126,7 +120,7 @@ import { createPickersReady } from '../../shared/utils/pickers-ready';
                     <ion-select-option [value]="office.id">{{ office.name }}</ion-select-option>
                   }
                 </ion-select>
-              </ion-item>
+              </app-form-field>
 
               <!-- Activation Date -->
               @if (!isEditMode()) {
