@@ -27,6 +27,7 @@ import { PostPaymentAllocation } from './postPaymentAllocation';
 import { WorkingCapitalPostChargeOffReasonToExpenseAccountMappings } from './workingCapitalPostChargeOffReasonToExpenseAccountMappings';
 import { WorkingCapitalLoanProductChargeToGLAccountMapper } from './workingCapitalLoanProductChargeToGLAccountMapper';
 import { WorkingCapitalLoanPaymentChannelToFundSourceMappings } from './workingCapitalLoanPaymentChannelToFundSourceMappings';
+import { PostWorkingCapitalCreditAllocation } from './postWorkingCapitalCreditAllocation';
 import { PostAllowAttributeOverrides } from './postAllowAttributeOverrides';
 import { WorkingCapitalPostWriteOffReasonToExpenseAccountMappings } from './workingCapitalPostWriteOffReasonToExpenseAccountMappings';
 
@@ -58,6 +59,10 @@ export interface PostWorkingCapitalLoanProductsRequest {
     chargeOffFraudExpenseAccountId?: number;
     chargeOffReasonToExpenseAccountMappings?: Array<WorkingCapitalPostChargeOffReasonToExpenseAccountMappings>;
     closeDate?: string;
+    /**
+     * Credit allocation rules: how a chargeback is split into principal, fee and penalty. Optional; without a rule a chargeback goes to principal only.
+     */
+    creditAllocation?: Array<PostWorkingCapitalCreditAllocation>;
     currencyCode?: string;
     dateFormat?: string;
     deferredIncomeLiabilityAccountId?: number;

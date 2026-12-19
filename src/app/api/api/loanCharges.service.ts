@@ -337,7 +337,7 @@ export class LoanChargesService extends BaseService {
 
     /**
      * List Loan Charges
-     * It lists all the Loan Charges specific to a Loan   Example Requests:  loans/external-id/1/charges
+     * It lists all the Loan Charges specific to a Loan   Example Requests:  loans/external-id/1/charges   loans/external-id/1/charges?fields&#x3D;name,amountOrPercentage
      * @endpoint get /v1/loans/external-id/{loanExternalId}/charges
      * @param loanExternalId loanExternalId
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -400,7 +400,7 @@ export class LoanChargesService extends BaseService {
 
     /**
      * Retrieve a Loan Charge
-     * Retrieves Loan Charge according to the Loan External ID and Loan Charge External IDExample Requests:  /loans/external-id/1/charges/external-id/1
+     * Retrieves Loan Charge according to the Loan External ID and Loan Charge External IDExample Requests:  /loans/external-id/1/charges/external-id/1   /loans/external-id/1/charges/external-id/1?fields&#x3D;name,amountOrPercentage
      * @endpoint get /v1/loans/external-id/{loanExternalId}/charges/external-id/{loanChargeExternalId}
      * @param loanExternalId loanExternalId
      * @param loanChargeExternalId loanChargeExternalId
@@ -467,7 +467,7 @@ export class LoanChargesService extends BaseService {
 
     /**
      * Retrieve a Loan Charge
-     * Retrieves Loan Charge according to the Loan external ID and Loan Charge IDExample Requests:  /loans/external-id/1/charges/1
+     * Retrieves Loan Charge according to the Loan external ID and Loan Charge IDExample Requests:  /loans/external-id/1/charges/1   /loans/external-id/1/charges/1?fields&#x3D;name,amountOrPercentage
      * @endpoint get /v1/loans/external-id/{loanExternalId}/charges/{loanChargeId}
      * @param loanExternalId loanExternalId
      * @param loanChargeId loanChargeId
@@ -597,7 +597,7 @@ export class LoanChargesService extends BaseService {
 
     /**
      * List Loan Charges
-     * It lists all the Loan Charges specific to a Loan   Example Requests:  loans/1/charges
+     * It lists all the Loan Charges specific to a Loan   Example Requests:  loans/1/charges   loans/1/charges?fields&#x3D;name,amountOrPercentage
      * @endpoint get /v1/loans/{loanId}/charges
      * @param loanId loanId
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -660,7 +660,7 @@ export class LoanChargesService extends BaseService {
 
     /**
      * Retrieve a Loan Charge
-     * Retrieves Loan Charge according to the Loan ID and Loan Charge External IDExample Requests:  /loans/1/charges/external-id/1
+     * Retrieves Loan Charge according to the Loan ID and Loan Charge External IDExample Requests:  /loans/1/charges/external-id/1   /loans/1/charges/external-id/1?fields&#x3D;name,amountOrPercentage
      * @endpoint get /v1/loans/{loanId}/charges/external-id/{loanChargeExternalId}
      * @param loanId loanId
      * @param loanChargeExternalId loanChargeExternalId
@@ -727,7 +727,7 @@ export class LoanChargesService extends BaseService {
 
     /**
      * Retrieve a Loan Charge
-     * Retrieves Loan Charge according to the Loan ID and Loan Charge IDExample Requests:  /loans/1/charges/1
+     * Retrieves Loan Charge according to the Loan ID and Loan Charge IDExample Requests:  /loans/1/charges/1   /loans/1/charges/1?fields&#x3D;name,amountOrPercentage
      * @endpoint get /v1/loans/{loanId}/charges/{loanChargeId}
      * @param loanId loanId
      * @param loanChargeId loanChargeId

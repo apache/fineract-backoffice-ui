@@ -27,6 +27,7 @@ import { PostPaymentAllocation } from './postPaymentAllocation';
 import { WorkingCapitalPostChargeOffReasonToExpenseAccountMappings } from './workingCapitalPostChargeOffReasonToExpenseAccountMappings';
 import { WorkingCapitalLoanProductChargeToGLAccountMapper } from './workingCapitalLoanProductChargeToGLAccountMapper';
 import { WorkingCapitalLoanPaymentChannelToFundSourceMappings } from './workingCapitalLoanPaymentChannelToFundSourceMappings';
+import { PostWorkingCapitalCreditAllocation } from './postWorkingCapitalCreditAllocation';
 import { PostAllowAttributeOverrides } from './postAllowAttributeOverrides';
 import { WorkingCapitalPostWriteOffReasonToExpenseAccountMappings } from './workingCapitalPostWriteOffReasonToExpenseAccountMappings';
 
@@ -58,6 +59,10 @@ export interface PutWorkingCapitalLoanProductsProductIdRequest {
     chargeOffFraudExpenseAccountId?: number;
     chargeOffReasonToExpenseAccountMappings?: Array<WorkingCapitalPostChargeOffReasonToExpenseAccountMappings>;
     closeDate?: string;
+    /**
+     * Replaces the credit allocation rules; an empty list removes them, null or no value keeps them. Existing loans keep their own rules.
+     */
+    creditAllocation?: Array<PostWorkingCapitalCreditAllocation>;
     currencyCode?: string;
     dateFormat?: string;
     deferredIncomeLiabilityAccountId?: number;
@@ -110,6 +115,9 @@ export interface PutWorkingCapitalLoanProductsProductIdRequest {
     nearBreachId?: number;
     npvDayCount?: number;
     overpaymentLiabilityAccountId?: number;
+    /**
+     * Replaces the payment allocation rules; null or no value keeps them
+     */
     paymentAllocation?: Array<PostPaymentAllocation>;
     /**
      * Payment amount per repayment period, at most the currency\'s decimal precision. Required when strategy is PAYMENT_AMOUNT.

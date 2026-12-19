@@ -2,27 +2,27 @@
   "$comment": "Provenance for public/api/fineract.json. Written by .github/workflows/api-spec-sync.yml; do not edit by hand.",
   "license": "Apache-2.0",
   "schemaVersion": 1,
-  "fetchedAt": "2026-12-07T04:23:52.536Z",
+  "fetchedAt": "2026-12-19T09:07:25.195Z",
   "source": {
     "project": "apache/fineract",
     "method": "image",
     "url": "/app/resources/static/fineract.json",
     "image": {
       "requested": "apache/fineract:latest",
-      "ref": "apache/fineract@sha256:c8331227e1135d00c1b44180881131da0a3ac5aeab2e8688a911aa0155f9eb93",
-      "digest": "sha256:c8331227e1135d00c1b44180881131da0a3ac5aeab2e8688a911aa0155f9eb93"
+      "ref": "apache/fineract@sha256:3278f7bca44153eeea5d50c3c7d7457aa7de0fc83464f0c6cdee3dcf9100f0ec",
+      "digest": "sha256:3278f7bca44153eeea5d50c3c7d7457aa7de0fc83464f0c6cdee3dcf9100f0ec"
     },
     "commit": "unknown"
   },
   "spec": {
     "path": "public/api/fineract.json",
     "infoVersion": "1.17.0-SNAPSHOT",
-    "upstreamSha256": "be1b93fee77cdde2f162b81e76d4d8a031f9b9ba9a720f035347787fd2b83497",
-    "committedSha256": "c396960b5a27547ff1822e6fe8dc16d6cd78f20f0d938b6ec8f650480e2a1644",
-    "committedBytes": 2316077,
-    "pathCount": 605,
-    "operationCount": 971,
-    "schemaCount": 1560
+    "upstreamSha256": "d0c23341d23201e59db1993302637f458b2e34aa7ab6561bdfeb87e3101d73c6",
+    "committedSha256": "181ac1058b02c1b93994cba4e05fd110057feac35b2b0f0fd472e9e09174b033",
+    "committedBytes": 2326452,
+    "pathCount": 607,
+    "operationCount": 973,
+    "schemaCount": 1564
   },
   "generator": {
     "tool": "openapi-generator-cli",
@@ -32,6 +32,6 @@
     "output": "src/app/api"
   },
   "workflow": {
-    "runUrl": "https://github.com/apache/fineract-backoffice-ui/actions/runs/47748809625"
+    "runUrl": ""
   }
 }

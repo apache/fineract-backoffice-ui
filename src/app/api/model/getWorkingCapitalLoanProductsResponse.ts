@@ -29,6 +29,7 @@ import { GetConfigurableAttributes } from './getConfigurableAttributes';
 import { StringEnumOptionData } from './stringEnumOptionData';
 import { CurrencyData } from './currencyData';
 import { GLAccountData } from './gLAccountData';
+import { GetWorkingCapitalCreditAllocation } from './getWorkingCapitalCreditAllocation';
 import { PaymentTypeToGLAccountMapper } from './paymentTypeToGLAccountMapper';
 import { GetWorkingCapitalLoanNearBreach } from './getWorkingCapitalLoanNearBreach';
 import { GetDelinquencyBucket } from './getDelinquencyBucket';
@@ -56,6 +57,7 @@ export interface GetWorkingCapitalLoanProductsResponse {
     breachStartType?: StringEnumOptionData;
     chargeOffReasonToExpenseAccountMappings?: Array<AdvancedMappingToExpenseAccountData>;
     closeDate?: string;
+    creditAllocation?: Array<GetWorkingCapitalCreditAllocation>;
     currency?: CurrencyData;
     delinquencyBucket?: GetDelinquencyBucket;
     delinquencyGraceDays?: number;

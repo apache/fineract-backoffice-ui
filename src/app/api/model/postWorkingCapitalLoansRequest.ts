@@ -26,6 +26,7 @@
 import { PostWorkingCapitalLoansDataTable } from './postWorkingCapitalLoansDataTable';
 import { PostPaymentAllocationRule } from './postPaymentAllocationRule';
 import { PostWorkingCapitalLoansOriginatorData } from './postWorkingCapitalLoansOriginatorData';
+import { PostWorkingCapitalCreditAllocation } from './postWorkingCapitalCreditAllocation';
 
 
 /**
@@ -47,6 +48,10 @@ export interface PostWorkingCapitalLoansRequest {
      */
     breachStartType?: string;
     clientId: number;
+    /**
+     * Overrides the product\'s credit allocation rules for this loan; an empty list leaves the loan without rules (a chargeback goes to principal only)
+     */
+    creditAllocation?: Array<PostWorkingCapitalCreditAllocation>;
     datatables?: Array<PostWorkingCapitalLoansDataTable>;
     dateFormat?: string;
     delinquencyBucketId?: number;

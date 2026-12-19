@@ -30,6 +30,8 @@ export interface ProjectedAmortizationSchedulePaymentData {
     actualBalance?: number;
     actualDiscountFeeBalance?: number;
     actualPaymentAmount?: number;
+    chargebackAmortizationAmount?: number;
+    chargebackAmount?: number;
     expectedAmortizationAmount?: number;
     expectedBalance?: number;
     expectedDiscountFeeBalance?: number;
