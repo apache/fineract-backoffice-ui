@@ -20,14 +20,13 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { IonCard, IonCardHeader, IonCardTitle, IonCardContent } from '@ionic/angular/standalone';
+import { EMPTY, Subject } from 'rxjs';
+import { catchError, startWith, switchMap } from 'rxjs/operators';
 import { DataTableComponent, ColumnDef, CellTemplateDirective } from '../../shared';
+import { PageEvent } from '../../shared/models/table.model';
 import { TranslatePipe } from '../../core/adapters';
 
-import {
-  AccountTransfersService,
-  GetAccountTransfersResponse,
-  GetAccountTransfersPageItems,
-} from '../../api';
+import { AccountTransfersService, GetAccountTransfersPageItems } from '../../api';
 
 @Component({
   selector: 'app-account-transfers-list',
@@ -53,7 +52,11 @@ import {
           [columns]="columns"
           [data]="transfers()"
           [isLoading]="isLoading()"
-          [localLogic]="true"
+          [totalRecords]="totalRecords()"
+          [showSearch]="false"
+          (pageChange)="onPage($event)"
+          [hasError]="hasError()"
+          (retry)="reload$.next()"
         >
           <ng-template appCellTemplate="transferAmount" let-row>
             {{ row.transferAmount | number: '1.2-2' }}
@@ -81,7 +84,12 @@ import {
 })
 export class AccountTransfersListComponent implements OnInit {
   readonly transfers = signal<GetAccountTransfersPageItems[]>([]);
+  readonly totalRecords = signal(0);
   readonly isLoading = signal(false);
+  readonly hasError = signal(false);
+  readonly reload$ = new Subject<void>();
+
+  private page: PageEvent = { pageIndex: 0, pageSize: 10, length: 0 };
 
   columns: ColumnDef[] = [
     { key: 'id', label: 'TRANSFERS.ID' },
@@ -100,16 +108,34 @@ export class AccountTransfersListComponent implements OnInit {
   }
 
   loadTransfers(): void {
-    this.isLoading.set(true);
-    this.accountTransfersService.getAccounttransfers().subscribe({
-      next: (response: GetAccountTransfersResponse) => {
-        this.transfers.set(Array.from(response.pageItems ?? []));
+    this.reload$
+      .pipe(
+        startWith(undefined),
+        switchMap(() => {
+          const { pageIndex, pageSize } = this.page;
+          this.isLoading.set(true);
+          return this.accountTransfersService
+            .getAccounttransfers(undefined, pageIndex * pageSize, pageSize, 'id', 'DESC')
+            .pipe(
+              catchError(() => {
+                this.hasError.set(true);
+                this.isLoading.set(false);
+                return EMPTY;
+              }),
+            );
+        }),
+      )
+      .subscribe((data) => {
+        this.hasError.set(false);
+        this.transfers.set(Array.from(data.pageItems ?? []));
+        this.totalRecords.set(data.totalFilteredRecords ?? 0);
         this.isLoading.set(false);
-      },
-      error: () => {
-        this.isLoading.set(false);
-      },
-    });
+      });
+  }
+
+  onPage(event: PageEvent): void {
+    this.page = event;
+    this.reload$.next();
   }
 
   parseDate(transferDate: unknown): Date | null {
