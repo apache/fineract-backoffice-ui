@@ -18,11 +18,12 @@
  */
 
 import { createSpyObj, SpyObj } from '../../testing/mocks';
+import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AccountTransferFormComponent } from './account-transfer-form.component';
 import { AccountTransfersService, OfficesService, ClientService } from '../../api';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of, throwError, Observable } from 'rxjs';
+import { of, throwError, Observable, Subject } from 'rxjs';
 import { provideTranslateTesting } from '../../testing/i18n-testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
@@ -332,6 +333,104 @@ describe('AccountTransferFormComponent', () => {
       expect(
         fixture.nativeElement.querySelector('[data-testid="transfer-submit-hint"]'),
       ).toBeNull();
+    });
+  });
+
+  it('keeps the account passed in the link', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.request.fromClientId).toBe('10');
+    expect(component.request.fromAccountId).toBe('22');
+  });
+
+  it('lists loan accounts when the link asks for a loan', () => {
+    activatedRouteQueryParams['fromAccountType'] = '1';
+    fixture.detectChanges();
+
+    expect(component.fromAccounts().map((account) => account.id)).toEqual([11]);
+  });
+
+  describe('choosing a different client, office or account type', () => {
+    /** Picks an option the way Ionic reports it, so the model and the handler both run. */
+    const pick = (field: string, value: unknown) => {
+      const select = fixture.nativeElement.querySelector(`ion-select[name="${CSS.escape(field)}"]`);
+      select.value = value;
+      select.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
+      fixture.detectChanges();
+    };
+    const submitButton = () => fixture.nativeElement.querySelector('ion-button[type="submit"]');
+    const settle = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    beforeEach(async () => {
+      await settle();
+      Object.assign(component.request, {
+        fromOfficeId: 1,
+        fromClientId: 10,
+        fromAccountType: '2',
+        fromAccountId: 22,
+        toOfficeId: 1,
+        toClientId: 10,
+        toAccountType: '2',
+        toAccountId: 33,
+        transferAmount: '100',
+      });
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+      await settle();
+    });
+
+    it('starts from a form that can be submitted', () => {
+      expect(submitButton().disabled).toBe(false);
+    });
+
+    it.each(['from', 'to'] as const)(
+      'drops the %s account of the previous client',
+      async (side) => {
+        pick(`${side}ClientId`, 20);
+        await settle();
+
+        expect(clientServiceSpy.getClientsClientIdAccounts).toHaveBeenLastCalledWith(20);
+        expect(component.request[`${side}AccountId`]).toBeUndefined();
+        expect(submitButton().disabled).toBe(true);
+      },
+    );
+
+    it.each(['from', 'to'] as const)('drops the %s account when its type changes', async (side) => {
+      pick(`${side}AccountType`, '1');
+      await settle();
+
+      expect(component.request[`${side}AccountId`]).toBeUndefined();
+      expect(submitButton().disabled).toBe(true);
+    });
+
+    it.each(['from', 'to'] as const)(
+      'drops the %s client and account when the office changes',
+      async (side) => {
+        pick(`${side}OfficeId`, 2);
+        await settle();
+
+        expect(component.request[`${side}ClientId`]).toBeUndefined();
+        expect(component.request[`${side}AccountId`]).toBeUndefined();
+        expect(submitButton().disabled).toBe(true);
+      },
+    );
+
+    it('ignores the accounts of a client that is no longer selected', () => {
+      const answers: Record<number, Subject<unknown>> = { 20: new Subject(), 30: new Subject() };
+      clientServiceSpy.getClientsClientIdAccounts.mockImplementation(
+        (id: number) => answers[id] as unknown as Observable<never>,
+      );
+      pick('fromClientId', 20);
+      pick('fromClientId', 30);
+
+      answers[30].next({ savingsAccounts: [{ id: 300 }] });
+      answers[20].next({ savingsAccounts: [{ id: 200 }] });
+
+      expect(component.fromAccounts().map((account) => account.id)).toEqual([300]);
     });
   });
 });
