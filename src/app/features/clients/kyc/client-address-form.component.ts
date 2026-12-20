@@ -17,6 +17,7 @@
  * under the License.
  */
 
+import { FormFieldComponent } from '../../../ui/form-field/form-field.component';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -49,6 +50,7 @@ import {
   standalone: true,
   imports: [
     FormsModule,
+    FormFieldComponent,
     TranslatePipe,
     IonCard,
     IonCardHeader,
@@ -83,12 +85,8 @@ import {
             <ion-grid class="ion-no-padding">
               <ion-row>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.ADDRESS_TYPE' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.ADDRESS_TYPE" [required]="true">
                     <ion-select
-                      [attr.aria-label]="'CLIENTS.ADDRESS_TYPE' | appTranslate"
                       interface="popover"
                       name="addressTypeId"
                       [(ngModel)]="address().addressTypeId"
@@ -100,16 +98,12 @@ import {
                         <ion-select-option [value]="type.id">{{ type.name }}</ion-select-option>
                       }
                     </ion-select>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.ADDRESS_LINE_1' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.ADDRESS_LINE_1" [required]="true">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.ADDRESS_LINE_1' | appTranslate"
                       type="text"
                       name="addressLine1"
                       [(ngModel)]="address().addressLine1"
@@ -117,7 +111,7 @@ import {
                       id="address-line1-input"
                       data-testid="address-line1-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
