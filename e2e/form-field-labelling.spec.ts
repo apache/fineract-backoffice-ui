@@ -389,7 +389,10 @@ for (const mode of ['create', 'edit'] as const) {
       await name.fill('Cash at Branch');
       await description.fill('Over the counter');
       await position.fill('2');
-      await form.getByRole('checkbox', { name: 'Cash Payment' }).check();
+      const cashPayment = form.getByRole('checkbox', { name: 'Cash Payment', exact: true });
+      await expect(cashPayment).not.toBeChecked();
+      await cashPayment.press('Space');
+      await expect(cashPayment).toBeChecked();
       const submitted = page.waitForRequest(
         (req) =>
           new URL(req.url()).pathname.endsWith(endpoint) &&
