@@ -2678,6 +2678,9 @@
     "SUCCESS": "लेन-देन सहेजा गया।"
   },
   "TRANSFERS": {
+    "DETAILS_TITLE": "स्थानांतरण का विवरण",
+    "DETAILS_LOAD_ERROR": "स्थानांतरण का विवरण लोड नहीं किया जा सका।",
+    "ACCOUNT_TYPE": "खाते का प्रकार",
     "HISTORY_TITLE": "अंतरण इतिहास",
     "ID": "आईडी",
     "FROM_ACCOUNT": "इस खाते से",

@@ -18,6 +18,7 @@
  */
 
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { IonCard, IonCardHeader, IonCardTitle, IonCardContent } from '@ionic/angular/standalone';
 import { DataTableComponent, ColumnDef, CellTemplateDirective } from '../../shared';
@@ -42,6 +43,7 @@ import {
     TranslatePipe,
     DecimalPipe,
     DatePipe,
+    RouterLink,
   ],
   template: `
     <ion-card id="account-transfers-card" data-testid="account-transfers-card">
@@ -55,6 +57,9 @@ import {
           [isLoading]="isLoading()"
           [localLogic]="true"
         >
+          <ng-template appCellTemplate="id" let-row>
+            <a [routerLink]="['/transfers/history', row.id]">{{ row.id }}</a>
+          </ng-template>
           <ng-template appCellTemplate="transferAmount" let-row>
             {{ row.transferAmount | number: '1.2-2' }}
           </ng-template>
