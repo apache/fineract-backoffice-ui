@@ -346,3 +346,67 @@ for (const mode of ['create', 'edit'] as const) {
     }
   });
 }
+
+for (const mode of ['create', 'edit'] as const) {
+  test(
+    'Payment Types ' + mode + ' labels controls and preserves the submitted values',
+    async ({ page }) => {
+      await signIn(page);
+      const editing = mode === 'edit';
+      const route = '/organization/payment-types';
+      const endpoint = editing ? '/api/v1/paymenttypes/7' : '/api/v1/paymenttypes';
+      await page.route('**/api/v1/paymenttypes**', (request) =>
+        request.fulfill({
+          json:
+            request.request().method() === 'GET'
+              ? new URL(request.request().url()).pathname.endsWith('/7')
+                ? {
+                    id: 7,
+                    name: 'Bank Transfer',
+                    description: 'Transfer',
+                    position: 5,
+                    isCashPayment: false,
+                    isSystemDefined: false,
+                  }
+                : []
+              : { resourceId: 7 },
+        }),
+      );
+      await page.goto(editing ? route + '/edit/7' : route + '/create');
+
+      const form = page.locator('app-payment-type-form');
+      const name = form.getByRole('textbox', { name: /^Name[*]?$/ });
+      const description = form.getByRole('textbox', { name: 'Description', exact: true });
+      const position = form.getByRole('spinbutton', { name: 'Position', exact: true });
+      const save = form.getByRole('button', { name: 'Save', exact: true });
+      await expect(name).toHaveValue(editing ? 'Bank Transfer' : '');
+      await expect(description).toHaveValue(editing ? 'Transfer' : '');
+      await expect(position).toHaveValue(editing ? '5' : '');
+      if (!editing) await expect(save).toBeDisabled();
+
+      await clickVisibleLabel(page, 'Name');
+      await expect(name).toBeFocused();
+      await name.fill('Cash at Branch');
+      await description.fill('Over the counter');
+      await position.fill('2');
+      const cashPayment = form.getByRole('checkbox', { name: 'Cash Payment', exact: true });
+      await expect(cashPayment).not.toBeChecked();
+      await cashPayment.press('Space');
+      await expect(cashPayment).toBeChecked();
+      const submitted = page.waitForRequest(
+        (req) =>
+          new URL(req.url()).pathname.endsWith(endpoint) &&
+          req.method() === (editing ? 'PUT' : 'POST'),
+      );
+      await save.click();
+      expect((await submitted).postDataJSON()).toEqual({
+        name: 'Cash at Branch',
+        description: 'Over the counter',
+        position: 2,
+        isCashPayment: true,
+        isSystemDefined: false,
+      });
+      await expect(page).toHaveURL(route);
+    },
+  );
+}
