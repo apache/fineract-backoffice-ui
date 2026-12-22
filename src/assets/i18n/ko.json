@@ -573,5 +573,10 @@
   "USERS": {
     "CREATE_USER": "사용자 생성",
     "EDIT_USER": "사용자 편집"
+  },
+  "TRANSFERS": {
+    "DETAILS_TITLE": "이체 상세 정보",
+    "DETAILS_LOAD_ERROR": "이체 상세 정보를 불러올 수 없습니다.",
+    "ACCOUNT_TYPE": "계좌 유형"
   }
 }

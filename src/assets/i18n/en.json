@@ -3014,6 +3014,9 @@
     "INTEREST_RATE": "Interest Rate"
   },
   "TRANSFERS": {
+    "DETAILS_TITLE": "Transfer Details",
+    "DETAILS_LOAD_ERROR": "Could not load the transfer details.",
+    "ACCOUNT_TYPE": "Account Type",
     "HISTORY_TITLE": "Transfer History",
     "ID": "ID",
     "FROM_ACCOUNT": "From Account",

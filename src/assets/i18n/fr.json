@@ -2876,6 +2876,9 @@
     "INTEREST_RATE": "Taux d'intérêt"
   },
   "TRANSFERS": {
+    "DETAILS_TITLE": "Détails du virement",
+    "DETAILS_LOAD_ERROR": "Impossible de charger les détails du virement.",
+    "ACCOUNT_TYPE": "Type de compte",
     "HISTORY_TITLE": "Historique des virements",
     "ID": "ID",
     "FROM_ACCOUNT": "Compte débiteur",

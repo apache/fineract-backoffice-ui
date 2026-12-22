@@ -7,7 +7,11 @@
     "postAccountnumberformats",
     "putAccountnumberformatsAccountNumberFormatId"
   ],
-  "AccountTransfersService": ["getAccounttransfers", "postAccounttransfers"],
+  "AccountTransfersService": [
+    "getAccounttransfers",
+    "getAccounttransfersTransferId",
+    "postAccounttransfers"
+  ],
   "AccountingClosureService": [
     "deleteGlclosuresGlClosureId",
     "getGlclosures",
