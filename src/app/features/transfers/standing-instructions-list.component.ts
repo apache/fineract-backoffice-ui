@@ -22,7 +22,10 @@ import { RouterModule } from '@angular/router';
 import { TranslatePipe } from '../../core/adapters';
 import { IonButton, IonIcon } from '@ionic/angular/standalone';
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { EMPTY, Subject } from 'rxjs';
+import { catchError, startWith, switchMap } from 'rxjs/operators';
 import { DataTableComponent, ColumnDef, CellTemplateDirective } from '../../shared';
+import { PageEvent } from '../../shared/models/table.model';
 import { StandingInstructionsService, GetPageItemsStandingInstructionSwagger } from '../../api';
 
 @Component({
@@ -44,7 +47,11 @@ import { StandingInstructionsService, GetPageItemsStandingInstructionSwagger } f
       [columns]="columns"
       [data]="instructions()"
       [isLoading]="isLoading()"
-      [localLogic]="true"
+      [totalRecords]="totalRecords()"
+      [showSearch]="false"
+      (pageChange)="onPage($event)"
+      [hasError]="hasError()"
+      (retry)="reload$.next()"
     >
       <ion-button
         headerActions
@@ -98,7 +105,12 @@ export class StandingInstructionsListComponent implements OnInit {
   private readonly instructionsService = inject(StandingInstructionsService);
 
   readonly instructions = signal<GetPageItemsStandingInstructionSwagger[]>([]);
+  readonly totalRecords = signal(0);
   readonly isLoading = signal<boolean>(false);
+  readonly hasError = signal(false);
+  readonly reload$ = new Subject<void>();
+
+  private page: PageEvent = { pageIndex: 0, pageSize: 10, length: 0 };
 
   columns: ColumnDef[] = [
     { key: 'name', label: 'COMMON.NAME' },
@@ -118,16 +130,34 @@ export class StandingInstructionsListComponent implements OnInit {
   }
 
   loadInstructions(): void {
-    this.isLoading.set(true);
-    this.instructionsService.getStandinginstructions().subscribe({
-      next: (data) => {
-        this.instructions.set(Array.from(data.pageItems || []));
+    this.reload$
+      .pipe(
+        startWith(undefined),
+        switchMap(() => {
+          const { pageIndex, pageSize } = this.page;
+          this.isLoading.set(true);
+          return this.instructionsService
+            .getStandinginstructions(undefined, pageIndex * pageSize, pageSize, 'id', 'ASC')
+            .pipe(
+              catchError((err) => {
+                console.error('Failed to load standing instructions', err);
+                this.hasError.set(true);
+                this.isLoading.set(false);
+                return EMPTY;
+              }),
+            );
+        }),
+      )
+      .subscribe((data) => {
+        this.hasError.set(false);
+        this.instructions.set(Array.from(data.pageItems ?? []));
+        this.totalRecords.set(data.totalFilteredRecords ?? 0);
         this.isLoading.set(false);
-      },
-      error: (err) => {
-        console.error('Failed to load standing instructions', err);
-        this.isLoading.set(false);
-      },
-    });
+      });
+  }
+
+  onPage(event: PageEvent): void {
+    this.page = event;
+    this.reload$.next();
   }
 }
