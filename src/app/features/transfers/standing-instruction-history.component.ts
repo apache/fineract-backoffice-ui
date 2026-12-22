@@ -19,7 +19,10 @@
 
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { EMPTY, Subject } from 'rxjs';
+import { catchError, startWith, switchMap } from 'rxjs/operators';
 import { DataTableComponent, ColumnDef, CellTemplateDirective } from '../../shared';
+import { PageEvent } from '../../shared/models/table.model';
 import {
   StandingInstructionsHistoryService,
   GetStandingInstructionHistoryPageItemsResponse,
@@ -35,7 +38,11 @@ import {
       [columns]="columns"
       [data]="history()"
       [isLoading]="isLoading()"
-      [localLogic]="true"
+      [totalRecords]="totalRecords()"
+      [showSearch]="false"
+      (pageChange)="onPage($event)"
+      [hasError]="hasError()"
+      (retry)="reload$.next()"
     >
       <ng-template appCellTemplate="amount" let-row>
         {{ row.amount | number: '1.2-2' }}
@@ -51,7 +58,12 @@ export class StandingInstructionHistoryComponent implements OnInit {
   private readonly historyService = inject(StandingInstructionsHistoryService);
 
   readonly history = signal<GetStandingInstructionHistoryPageItemsResponse[]>([]);
+  readonly totalRecords = signal(0);
   readonly isLoading = signal<boolean>(false);
+  readonly hasError = signal(false);
+  readonly reload$ = new Subject<void>();
+
+  private page: PageEvent = { pageIndex: 0, pageSize: 10, length: 0 };
 
   columns: ColumnDef[] = [
     { key: 'name', label: 'COMMON.NAME' },
@@ -70,16 +82,41 @@ export class StandingInstructionHistoryComponent implements OnInit {
   }
 
   loadHistory(): void {
-    this.isLoading.set(true);
-    this.historyService.getStandinginstructionrunhistory().subscribe({
-      next: (data) => {
-        this.history.set(Array.from(data.pageItems || []));
+    this.reload$
+      .pipe(
+        startWith(undefined),
+        switchMap(() => {
+          const { pageIndex, pageSize } = this.page;
+          this.isLoading.set(true);
+          return this.historyService
+            .getStandinginstructionrunhistory(
+              undefined,
+              pageIndex * pageSize,
+              pageSize,
+              // The platform selects the instruction's id as `id`; this is the id of the run itself.
+              'atsih.id',
+              'DESC',
+            )
+            .pipe(
+              catchError((err) => {
+                console.error('Failed to load standing instructions history', err);
+                this.hasError.set(true);
+                this.isLoading.set(false);
+                return EMPTY;
+              }),
+            );
+        }),
+      )
+      .subscribe((data) => {
+        this.hasError.set(false);
+        this.history.set(Array.from(data.pageItems ?? []));
+        this.totalRecords.set(data.totalFilteredRecords ?? 0);
         this.isLoading.set(false);
-      },
-      error: (err) => {
-        console.error('Failed to load standing instructions history', err);
-        this.isLoading.set(false);
-      },
-    });
+      });
+  }
+
+  onPage(event: PageEvent): void {
+    this.page = event;
+    this.reload$.next();
   }
 }

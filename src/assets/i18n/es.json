@@ -2892,6 +2892,9 @@
     "INTEREST_RATE": "Tipo de interés"
   },
   "TRANSFERS": {
+    "DETAILS_TITLE": "Detalles de la transferencia",
+    "DETAILS_LOAD_ERROR": "No se pudieron cargar los detalles de la transferencia.",
+    "ACCOUNT_TYPE": "Tipo de cuenta",
     "HISTORY_TITLE": "Historial de transferencias",
     "ID": "ID",
     "FROM_ACCOUNT": "Cuenta de origen",

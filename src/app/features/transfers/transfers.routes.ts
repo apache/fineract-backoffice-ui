@@ -66,6 +66,13 @@ export const TRANSFERS_ROUTES: Routes = [
       ),
   },
   {
+    path: 'history/:id',
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: 'READ_ACCOUNTTRANSFER' },
+    loadComponent: () =>
+      import('./account-transfer-detail.component').then((m) => m.AccountTransferDetailComponent),
+  },
+  {
     path: 'history',
     canActivate: [authGuard, permissionGuard],
     data: { permissions: 'READ_ACCOUNTTRANSFER' },

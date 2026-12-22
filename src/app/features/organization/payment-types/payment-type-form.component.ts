@@ -30,10 +30,9 @@ import {
   IonCardTitle,
   IonCheckbox,
   IonInput,
-  IonItem,
-  IonLabel,
   IonSpinner,
 } from '@ionic/angular/standalone';
+import { FormFieldComponent } from '../../../ui/form-field/form-field.component';
 
 /**
  * Create / edit form for a payment type.
@@ -43,12 +42,11 @@ import {
   standalone: true,
   imports: [
     FormsModule,
+    FormFieldComponent,
     TranslatePipe,
     IonButton,
     IonSpinner,
     IonInput,
-    IonItem,
-    IonLabel,
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
@@ -70,36 +68,21 @@ import {
 
         <ion-card-content>
           <form #ptForm="ngForm" (ngSubmit)="onSubmit()" class="pt-form">
-            <ion-item fill="outline">
-              <ion-label position="stacked">{{ 'PAYMENT_TYPES.NAME' | appTranslate }}</ion-label>
-              <ion-input
-                [attr.aria-label]="'PAYMENT_TYPES.NAME' | appTranslate"
-                name="name"
-                [(ngModel)]="paymentType().name"
-                required
-              ></ion-input>
-            </ion-item>
+            <app-form-field label="PAYMENT_TYPES.NAME" [required]="true">
+              <ion-input name="name" [(ngModel)]="paymentType().name" required></ion-input>
+            </app-form-field>
 
-            <ion-item fill="outline">
-              <ion-label position="stacked">{{ 'COMMON.DESCRIPTION' | appTranslate }}</ion-label>
-              <ion-input
-                [attr.aria-label]="'COMMON.DESCRIPTION' | appTranslate"
-                name="description"
-                [(ngModel)]="paymentType().description"
-              ></ion-input>
-            </ion-item>
+            <app-form-field label="COMMON.DESCRIPTION">
+              <ion-input name="description" [(ngModel)]="paymentType().description"></ion-input>
+            </app-form-field>
 
-            <ion-item fill="outline">
-              <ion-label position="stacked">{{
-                'PAYMENT_TYPES.POSITION' | appTranslate
-              }}</ion-label>
+            <app-form-field label="PAYMENT_TYPES.POSITION">
               <ion-input
-                [attr.aria-label]="'PAYMENT_TYPES.POSITION' | appTranslate"
                 type="number"
                 name="position"
                 [(ngModel)]="paymentType().position"
               ></ion-input>
-            </ion-item>
+            </app-form-field>
 
             <ion-checkbox name="isCashPayment" [(ngModel)]="paymentType().isCashPayment">
               {{ 'PAYMENT_TYPES.IS_CASH' | appTranslate }}
