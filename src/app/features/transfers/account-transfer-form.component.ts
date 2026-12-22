@@ -647,14 +647,14 @@ export class AccountTransferFormComponent implements OnInit {
     const queryParams = this.route.snapshot.queryParams;
     if (queryParams['fromOfficeId'])
       this.request.fromOfficeId = queryParams['fromOfficeId']?.toString();
+    if (queryParams['fromAccountType'])
+      this.request.fromAccountType = queryParams['fromAccountType']?.toString();
     if (queryParams['fromClientId']) {
       this.request.fromClientId = queryParams['fromClientId']?.toString();
       this.onClientChange('from');
     }
     if (queryParams['fromAccountId'])
       this.request.fromAccountId = queryParams['fromAccountId']?.toString();
-    if (queryParams['fromAccountType'])
-      this.request.fromAccountType = queryParams['fromAccountType']?.toString();
   }
 
   loadOffices(): void {
@@ -662,16 +662,23 @@ export class AccountTransferFormComponent implements OnInit {
       this.offices.set(data);
       if (!this.request.fromOfficeId && data.length > 0) {
         this.request.fromOfficeId = data[0].id?.toString();
-        this.onOfficeChange('from');
+        this.loadClients('from');
       }
       if (!this.request.toOfficeId && data.length > 0) {
         this.request.toOfficeId = data[0].id?.toString();
-        this.onOfficeChange('to');
+        this.loadClients('to');
       }
     });
   }
 
   onOfficeChange(type: 'from' | 'to'): void {
+    if (type === 'from') this.request.fromClientId = undefined;
+    else this.request.toClientId = undefined;
+    this.clearAccount(type);
+    this.loadClients(type);
+  }
+
+  private loadClients(type: 'from' | 'to'): void {
     const officeIdStr = type === 'from' ? this.request.fromOfficeId : this.request.toOfficeId;
     const officeId = officeIdStr ? Number(officeIdStr) : undefined;
     this.clientService
@@ -708,9 +715,16 @@ export class AccountTransferFormComponent implements OnInit {
       type === 'from' ? Number(this.request.fromClientId) : Number(this.request.toClientId);
     const accountType = type === 'from' ? this.request.fromAccountType : this.request.toAccountType;
 
+    this.clearAccount(type);
     if (!clientId) return;
 
     this.clientService.getClientsClientIdAccounts(clientId).subscribe((data) => {
+      // A late answer for a client or type that is no longer selected must not fill the list.
+      const current = type === 'from' ? this.request.fromClientId : this.request.toClientId;
+      const currentType =
+        type === 'from' ? this.request.fromAccountType : this.request.toAccountType;
+      if (Number(current) !== clientId || currentType !== accountType) return;
+
       if (accountType === '2') {
         const savings = Array.from(data.savingsAccounts || []) as unknown as MiniAccount[];
         if (type === 'from') this.fromAccounts.set(savings);
@@ -721,6 +735,22 @@ export class AccountTransferFormComponent implements OnInit {
         else this.toAccounts.set(loans);
       }
     });
+  }
+
+  /**
+   * Drops the chosen account and its options.
+   *
+   * Fineract moves the money of the account id it is given and does not check that the account
+   * belongs to the client sent with it, so an id left over from another client is not refused.
+   */
+  private clearAccount(type: 'from' | 'to'): void {
+    if (type === 'from') {
+      this.request.fromAccountId = undefined;
+      this.fromAccounts.set([]);
+    } else {
+      this.request.toAccountId = undefined;
+      this.toAccounts.set([]);
+    }
   }
 
   onTransferDateChange(event: CustomEvent): void {
