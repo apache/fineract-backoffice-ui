@@ -414,7 +414,13 @@ for (const mode of ['create', 'edit'] as const) {
   }) => {
     await signIn(page);
     await page.route('**/api/v1/client/addresses/template**', (route) =>
-      route.fulfill({ json: { addressTypeIdOptions: [{ id: 2, name: 'Home' }] } }),
+      route.fulfill({
+        json: {
+          addressTypeIdOptions: [{ id: 2, name: 'Home' }],
+          stateProvinceIdOptions: [{ id: 4, name: 'North Province' }],
+          countryIdOptions: [{ id: 6, name: 'Example Country' }],
+        },
+      }),
     );
     const endpoint = '/api/v1/client/7/addresses';
     await page.route(
@@ -434,6 +440,14 @@ for (const mode of ['create', 'edit'] as const) {
     await clickVisibleLabel(page, 'Address Line 1');
     await expect(address).toBeFocused();
     await address.fill('9 Cedar Lane');
+    const city = page.getByRole('textbox', { name: 'City', exact: true });
+    await clickVisibleLabel(page, 'City');
+    await expect(city).toBeFocused();
+    await city.fill('Cedar City');
+    await clickVisibleLabel(page, 'State');
+    await page.getByRole('radio', { name: 'North Province', exact: true }).click();
+    await clickVisibleLabel(page, 'Country');
+    await page.getByRole('radio', { name: 'Example Country', exact: true }).click();
     if (!editing) {
       await clickVisibleLabel(page, 'Address Type');
       await page.getByRole('radio', { name: 'Home', exact: true }).click();
@@ -448,6 +462,9 @@ for (const mode of ['create', 'edit'] as const) {
     expect(request.postDataJSON()).toMatchObject({
       addressTypeId: 2,
       addressLine1: '9 Cedar Lane',
+      city: 'Cedar City',
+      stateProvinceId: 4,
+      countryId: 6,
       isActive: true,
     });
     if (editing) expect(request.postDataJSON()).toHaveProperty('addressId', 9);
