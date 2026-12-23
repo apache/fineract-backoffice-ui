@@ -17,14 +17,14 @@
  * under the License.
  */
 
+import { DateFieldComponent } from '../../ui/date-field/date-field.component';
 import { FormFieldComponent } from '../../ui/form-field/form-field.component';
-import { Component, OnInit, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
 import { PlatformDateService } from '../../core/services/platform-date.service';
 import { FormsModule } from '@angular/forms';
 import { HelpIconComponent, StepperComponent } from '../../shared';
-import { ButtonComponent } from '../../ui/button/button.component';
 import { I18N, TranslatePipe } from '../../core/adapters';
 import { CreateOfficeDialogComponent } from '../../shared/components/create-office-dialog/create-office-dialog.component';
 import { DialogService } from '../../core/services/dialog.service';
@@ -37,13 +37,8 @@ import {
   IonCardHeader,
   IonCardTitle,
   IonCheckbox,
-  IonDatetime,
-  IonDatetimeButton,
   IonIcon,
   IonInput,
-  IonItem,
-  IonLabel,
-  IonModal,
   IonNote,
   IonSelect,
   IonSelectOption,
@@ -69,16 +64,15 @@ import {
   imports: [
     FormsModule,
     FormFieldComponent,
+    DateFieldComponent,
     TranslatePipe,
     HelpIconComponent,
     StepperComponent,
-    ButtonComponent,
     IonIcon,
     IonButton,
     IonSpinner,
     IonInput,
-    IonItem,
-    IonLabel,
+
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
@@ -86,9 +80,7 @@ import {
     IonSelectOption,
     IonSelect,
     IonCheckbox,
-    IonDatetime,
-    IonDatetimeButton,
-    IonModal,
+
     IonNote,
     TooltipDirective,
   ],
@@ -234,56 +226,30 @@ import {
               #step2Group="ngModelGroup"
             >
               <div class="field">
-                <ion-item fill="outline" [appTooltip]="'HELP.SUBMITTED_ON_DESC' | appTranslate">
-                  <ion-label position="stacked">
-                    {{ 'COMMON.SUBMITTED_ON' | appTranslate }}
-                    <span class="required-marker" aria-hidden="true">*</span>
-                  </ion-label>
-                  @if (pickersReady()) {
-                    <ion-datetime-button datetime="submittedOnDate-picker"></ion-datetime-button>
-                  }
-                  <ion-modal [keepContentsMounted]="true">
-                    <ng-template>
-                      <ion-datetime
-                        id="submittedOnDate-picker"
-                        data-testid="submittedOnDate-picker"
-                        presentation="date"
-                        name="submittedOnDate"
-                        [ngModel]="submittedOnDate()"
-                        (ngModelChange)="submittedOnDate.set($event)"
-                        required
-                        [disabled]="isEditMode()"
-                      ></ion-datetime>
-                    </ng-template>
-                  </ion-modal>
-                </ion-item>
+                <app-date-field
+                  label="COMMON.SUBMITTED_ON"
+                  [appTooltip]="'HELP.SUBMITTED_ON_DESC' | appTranslate"
+                  pickerId="submittedOnDate-picker"
+                  name="submittedOnDate"
+                  [ngModel]="submittedOnDate()"
+                  (ngModelChange)="submittedOnDate.set($event)"
+                  [required]="true"
+                  [disabled]="isEditMode()"
+                ></app-date-field>
               </div>
 
               <!-- Activation Date -->
               <div class="field">
-                <ion-item fill="outline" [appTooltip]="'HELP.ACTIVATION_DATE_DESC' | appTranslate">
-                  <ion-label position="stacked">
-                    {{ 'COMMON.ACTIVATION_DATE' | appTranslate }}
-                    <span class="required-marker" aria-hidden="true">*</span>
-                  </ion-label>
-                  @if (pickersReady()) {
-                    <ion-datetime-button datetime="activationDate-picker"></ion-datetime-button>
-                  }
-                  <ion-modal [keepContentsMounted]="true">
-                    <ng-template>
-                      <ion-datetime
-                        id="activationDate-picker"
-                        data-testid="activationDate-picker"
-                        presentation="date"
-                        name="activationDate"
-                        [ngModel]="activationDate()"
-                        (ngModelChange)="activationDate.set($event)"
-                        required
-                        [disabled]="isEditMode()"
-                      ></ion-datetime>
-                    </ng-template>
-                  </ion-modal>
-                </ion-item>
+                <app-date-field
+                  label="COMMON.ACTIVATION_DATE"
+                  [appTooltip]="'HELP.ACTIVATION_DATE_DESC' | appTranslate"
+                  pickerId="activationDate-picker"
+                  name="activationDate"
+                  [ngModel]="activationDate()"
+                  (ngModelChange)="activationDate.set($event)"
+                  [required]="true"
+                  [disabled]="isEditMode()"
+                ></app-date-field>
               </div>
 
               <!-- Entity fields -->
@@ -395,45 +361,18 @@ import {
                 </div>
 
                 <div class="field">
-                  <ion-item fill="outline" [appTooltip]="'HELP.DATE_OF_BIRTH_DESC' | appTranslate">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.DATE_OF_BIRTH' | appTranslate
-                    }}</ion-label>
-                    @if (pickersReady()) {
-                      <ion-datetime-button datetime="dateOfBirth-picker">
-                        @if (!dateOfBirth()) {
-                          <span slot="date-target">{{
-                            'CLIENTS.DATE_OF_BIRTH_NOT_SET' | appTranslate
-                          }}</span>
-                        }
-                      </ion-datetime-button>
-                    }
-                    <ion-modal [keepContentsMounted]="true">
-                      <ng-template>
-                        <ion-datetime
-                          id="dateOfBirth-picker"
-                          data-testid="dateOfBirth-picker"
-                          presentation="date"
-                          name="dateOfBirth"
-                          [max]="maxDateOfBirth()"
-                          [ngModel]="dateOfBirth()"
-                          (ngModelChange)="dateOfBirth.set($event)"
-                        ></ion-datetime>
-                      </ng-template>
-                    </ion-modal>
-                    @if (!isEditMode() && dateOfBirth()) {
-                      <app-button
-                        type="button"
-                        intent="neutral"
-                        emphasis="quiet"
-                        size="small"
-                        data-testid="clear-date-of-birth"
-                        (click)="dateOfBirth.set(null)"
-                      >
-                        {{ 'CLIENTS.CLEAR_DATE_OF_BIRTH' | appTranslate }}
-                      </app-button>
-                    }
-                  </ion-item>
+                  <app-date-field
+                    label="CLIENTS.DATE_OF_BIRTH"
+                    [appTooltip]="'HELP.DATE_OF_BIRTH_DESC' | appTranslate"
+                    pickerId="dateOfBirth-picker"
+                    name="dateOfBirth"
+                    [ngModel]="dateOfBirth()"
+                    (ngModelChange)="dateOfBirth.set($event)"
+                    [max]="maxDateOfBirth()"
+                    [clearable]="!isEditMode()"
+                    clearLabel="CLIENTS.CLEAR_DATE_OF_BIRTH"
+                    notSetLabel="CLIENTS.DATE_OF_BIRTH_NOT_SET"
+                  ></app-date-field>
                 </div>
               }
             </div>
@@ -644,21 +583,6 @@ export class ClientFormComponent implements OnInit {
   readonly dateOfBirth = signal<string | null>(null);
   readonly maxDateOfBirth = this.platformDate.today;
   readonly offices = signal<GetOfficesResponse[]>([]);
-
-  /**
-   * `ion-datetime-button` resolves its target `ion-datetime` exactly once, in `componentWillLoad`,
-   * through a global `getElementById`, and gives up for good when that lookup misses. The pickers
-   * it points at live inside `ion-modal[keepContentsMounted]`, whose contents Angular mounts later
-   * in the change-detection pass. On a first visit the button's lazy Ionic chunk is still loading,
-   * which delays it past that point; on a revisit the chunk is cached, the button initializes
-   * first, finds nothing, and renders a blank control that never opens (#541). Holding the buttons
-   * back one render puts the pickers in the DOM before the buttons look for them.
-   */
-  readonly pickersReady = signal(false);
-
-  constructor() {
-    afterNextRender(() => this.pickersReady.set(true));
-  }
 
   ngOnInit() {
     this.seedPlatformDates();
