@@ -409,4 +409,48 @@ for (const mode of ['create', 'edit'] as const) {
       await expect(page).toHaveURL(route);
     },
   );
+  test(`Client Address ${mode} associates the street label and preserves the request`, async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.route('**/api/v1/client/addresses/template**', (route) =>
+      route.fulfill({ json: { addressTypeIdOptions: [{ id: 2, name: 'Home' }] } }),
+    );
+    const endpoint = '/api/v1/client/7/addresses';
+    await page.route(
+      (url) => url.pathname.endsWith(endpoint),
+      (route) =>
+        route.fulfill({
+          json:
+            route.request().method() === 'GET'
+              ? [{ addressId: 9, addressTypeId: 2, addressLine1: '7 Cedar Lane', isActive: true }]
+              : { resourceId: 9 },
+        }),
+    );
+    const editing = mode === 'edit';
+    await page.goto(editing ? '/clients/7/addresses/edit/9' : '/clients/7/addresses/create');
+    const address = page.getByRole('textbox', { name: /^Address Line 1\*?$/ });
+    await expect(address).toHaveValue(editing ? '7 Cedar Lane' : '');
+    await clickVisibleLabel(page, 'Address Line 1');
+    await expect(address).toBeFocused();
+    await address.fill('9 Cedar Lane');
+    if (!editing) {
+      await clickVisibleLabel(page, 'Address Type');
+      await page.getByRole('radio', { name: 'Home', exact: true }).click();
+    }
+    const write = page.waitForRequest(
+      (request) =>
+        new URL(request.url()).pathname.endsWith(endpoint) &&
+        request.method() === (editing ? 'PUT' : 'POST'),
+    );
+    await page.getByTestId('address-submit-btn').click();
+    const request = await write;
+    expect(request.postDataJSON()).toMatchObject({
+      addressTypeId: 2,
+      addressLine1: '9 Cedar Lane',
+      isActive: true,
+    });
+    if (editing) expect(request.postDataJSON()).toHaveProperty('addressId', 9);
+    else expect(new URL(request.url()).searchParams.get('type')).toBe('2');
+  });
 }
