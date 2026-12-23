@@ -643,7 +643,7 @@ test.describe('E2E: Client Creation', () => {
     // Step 2 — Personal Details. Scoped to the field label: several of these fields carry a
     // help tooltip whose text repeats the label ("The client's date of birth."), and a tooltip
     // left open by the previous click makes a bare getByText ambiguous.
-    await expect(fieldLabel(page, 'Middle Name')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Middle Name', exact: true })).toBeVisible();
     await expect(fieldLabel(page, 'Date of Birth')).toBeVisible();
     await page.locator('input[name="firstname"]').fill('Jane');
     await page.locator('input[name="lastname"]').fill('Smith');

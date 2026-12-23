@@ -122,13 +122,12 @@ import {
             >
               <!-- Legal Form -->
               <div class="field">
-                <ion-item fill="outline" [appTooltip]="'HELP.LEGAL_FORM_DESC' | appTranslate">
-                  <ion-label position="stacked">
-                    {{ 'CLIENTS.LEGAL_FORM' | appTranslate }}
-                    <span class="required-marker" aria-hidden="true">*</span>
-                  </ion-label>
+                <app-form-field
+                  label="CLIENTS.LEGAL_FORM"
+                  [required]="true"
+                  [appTooltip]="'HELP.LEGAL_FORM_DESC' | appTranslate"
+                >
                   <ion-select
-                    [attr.aria-label]="'CLIENTS.LEGAL_FORM' | appTranslate"
                     interface="popover"
                     name="legalFormId"
                     #legalFormId="ngModel"
@@ -148,7 +147,7 @@ import {
                       'CLIENTS.ENTITY' | appTranslate
                     }}</ion-select-option>
                   </ion-select>
-                </ion-item>
+                </app-form-field>
                 @if (legalFormId.invalid && legalFormId.touched) {
                   <ion-note
                     color="danger"
@@ -165,13 +164,12 @@ import {
               <!-- Office -->
               <div class="field">
                 <div class="office-field-container">
-                  <ion-item fill="outline" [appTooltip]="'HELP.OFFICE_DESC' | appTranslate">
-                    <ion-label position="stacked">
-                      <span>{{ 'COMMON.OFFICE' | appTranslate }}</span
-                      ><span class="required-marker" aria-hidden="true">*</span>
-                    </ion-label>
+                  <app-form-field
+                    label="COMMON.OFFICE"
+                    [required]="true"
+                    [appTooltip]="'HELP.OFFICE_DESC' | appTranslate"
+                  >
                     <ion-select
-                      [attr.aria-label]="'COMMON.OFFICE' | appTranslate"
                       [placeholder]="'CLIENTS.SELECT_OFFICE' | appTranslate"
                       interface="popover"
                       name="officeId"
@@ -189,7 +187,7 @@ import {
                         <ion-select-option [value]="office.id">{{ office.name }}</ion-select-option>
                       }
                     </ion-select>
-                  </ion-item>
+                  </app-form-field>
                   @if (!isEditMode()) {
                     <ion-button
                       fill="clear"
@@ -291,17 +289,13 @@ import {
               <!-- Entity fields -->
               @if (client().legalFormId === 2) {
                 <div class="field full-width">
-                  <ion-item
-                    fill="outline"
+                  <app-form-field
+                    label="CLIENTS.COMPANY_NAME"
+                    [required]="true"
                     [appTooltip]="'HELP.FULL_NAME_DESC' | appTranslate"
                     class="full-width"
                   >
-                    <ion-label position="stacked">
-                      {{ 'CLIENTS.COMPANY_NAME' | appTranslate }}
-                      <span class="required-marker" aria-hidden="true">*</span>
-                    </ion-label>
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.COMPANY_NAME' | appTranslate"
                       name="fullname"
                       #fullname="ngModel"
                       [(ngModel)]="client().fullname"
@@ -312,7 +306,7 @@ import {
                         fullname.invalid && fullname.touched ? 'fullname-error' : null
                       "
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                   @if (fullname.invalid && fullname.touched) {
                     <ion-note
                       color="danger"
@@ -330,13 +324,12 @@ import {
               <!-- Person fields -->
               @if (client().legalFormId === 1) {
                 <div class="field">
-                  <ion-item fill="outline" [appTooltip]="'HELP.FIRST_NAME_DESC' | appTranslate">
-                    <ion-label position="stacked">
-                      {{ 'CLIENTS.FIRST_NAME' | appTranslate }}
-                      <span class="required-marker" aria-hidden="true">*</span>
-                    </ion-label>
+                  <app-form-field
+                    label="CLIENTS.FIRST_NAME"
+                    [required]="true"
+                    [appTooltip]="'HELP.FIRST_NAME_DESC' | appTranslate"
+                  >
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.FIRST_NAME' | appTranslate"
                       name="firstname"
                       #firstname="ngModel"
                       [(ngModel)]="client().firstname"
@@ -347,7 +340,7 @@ import {
                         firstname.invalid && firstname.touched ? 'firstname-error' : null
                       "
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                   @if (firstname.invalid && firstname.touched) {
                     <ion-note
                       color="danger"
@@ -362,26 +355,21 @@ import {
                 </div>
 
                 <div class="field">
-                  <ion-item fill="outline" [appTooltip]="'HELP.MIDDLE_NAME_DESC' | appTranslate">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.MIDDLE_NAME' | appTranslate
-                    }}</ion-label>
-                    <ion-input
-                      [attr.aria-label]="'CLIENTS.MIDDLE_NAME' | appTranslate"
-                      name="middlename"
-                      [(ngModel)]="client().middlename"
-                    ></ion-input>
-                  </ion-item>
+                  <app-form-field
+                    label="CLIENTS.MIDDLE_NAME"
+                    [appTooltip]="'HELP.MIDDLE_NAME_DESC' | appTranslate"
+                  >
+                    <ion-input name="middlename" [(ngModel)]="client().middlename"></ion-input>
+                  </app-form-field>
                 </div>
 
                 <div class="field">
-                  <ion-item fill="outline" [appTooltip]="'HELP.LAST_NAME_DESC' | appTranslate">
-                    <ion-label position="stacked">
-                      {{ 'CLIENTS.LAST_NAME' | appTranslate }}
-                      <span class="required-marker" aria-hidden="true">*</span>
-                    </ion-label>
+                  <app-form-field
+                    label="CLIENTS.LAST_NAME"
+                    [required]="true"
+                    [appTooltip]="'HELP.LAST_NAME_DESC' | appTranslate"
+                  >
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.LAST_NAME' | appTranslate"
                       name="lastname"
                       #lastname="ngModel"
                       [(ngModel)]="client().lastname"
@@ -392,7 +380,7 @@ import {
                         lastname.invalid && lastname.touched ? 'lastname-error' : null
                       "
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                   @if (lastname.invalid && lastname.touched) {
                     <ion-note
                       color="danger"
