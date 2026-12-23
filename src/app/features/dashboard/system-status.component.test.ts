@@ -176,7 +176,7 @@ describe('SystemStatusComponent', () => {
 
     function show(loans: number, savings: number): void {
       component.isLoading.set(false);
-      component.pendingLoans.set(Array.from({ length: loans }, (_, id) => ({ id })));
+      component.pendingLoansCount.set(loans);
       component.pendingSavings.set(Array.from({ length: savings }, (_, id) => ({ id })));
       fixture.detectChanges();
     }
@@ -195,6 +195,22 @@ describe('SystemStatusComponent', () => {
       show(0, 3);
       expect(trend('loans')?.classList).not.toContain('highlight');
       expect(trend('savings')?.classList).toContain('highlight');
+    });
+
+    it('counts every pending loan, not only the ones it lists', () => {
+      for (const call of httpMock.match(() => true)) {
+        const { url, params } = call.request;
+        const total = url.endsWith('/loans') && params.get('status') === '100' ? 137 : 0;
+        const rows = Math.min(total, Number(params.get('limit')));
+        call.flush({
+          totalFilteredRecords: total,
+          pageItems: Array.from({ length: rows }, (_, id) => ({ id })),
+        });
+      }
+      fixture.detectChanges();
+
+      expect(component.pendingLoans()).toHaveLength(50);
+      expect(trend('loans')?.textContent).toContain('137');
     });
   });
 

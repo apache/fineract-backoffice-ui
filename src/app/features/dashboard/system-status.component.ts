@@ -114,8 +114,8 @@ import {
                   </div>
                 } @else {
                   <div class="widget-value">{{ activeLoans() }}</div>
-                  <div class="widget-trend" [class.highlight]="pendingLoans().length > 0">
-                    {{ pendingLoans().length }} {{ 'DASHBOARD.PENDING_APPROVALS' | appTranslate }}
+                  <div class="widget-trend" [class.highlight]="pendingLoansCount() > 0">
+                    {{ pendingLoansCount() }} {{ 'DASHBOARD.PENDING_APPROVALS' | appTranslate }}
                   </div>
                 }
               </ion-card-content>
@@ -563,6 +563,8 @@ export class SystemStatusComponent implements OnInit {
   readonly activeLoans = signal(0);
   readonly savingsCount = signal(0);
 
+  readonly pendingLoansCount = signal(0);
+  /** The first pending loans, for the approvals list. `pendingLoansCount` is how many there are. */
   readonly pendingLoans = signal<Record<string, unknown>[]>([]);
   readonly pendingSavings = signal<Record<string, unknown>[]>([]);
 
@@ -656,6 +658,7 @@ export class SystemStatusComponent implements OnInit {
       const closed = (loanClosed?.['totalFilteredRecords'] as number) || 0;
 
       this.activeLoans.set(active);
+      this.pendingLoansCount.set(pending);
       this.loanChartData.set([
         { label: 'COMMON.ACTIVE', value: active, color: '#2ecc71' },
         { label: 'COMMON.PENDING', value: pending, color: '#f39c12' },
