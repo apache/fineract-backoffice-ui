@@ -31,7 +31,6 @@ import {
   IonRow,
   IonCol,
   IonItem,
-  IonLabel,
   IonInput,
   IonSelect,
   IonSelectOption,
@@ -60,7 +59,6 @@ import {
     IonRow,
     IonCol,
     IonItem,
-    IonLabel,
     IonInput,
     IonSelect,
     IonSelectOption,
@@ -115,88 +113,68 @@ import {
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.ADDRESS_LINE_2' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.ADDRESS_LINE_2">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.ADDRESS_LINE_2' | appTranslate"
                       type="text"
                       name="addressLine2"
                       [(ngModel)]="address().addressLine2"
                       id="address-line2-input"
                       data-testid="address-line2-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.ADDRESS_LINE_3' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.ADDRESS_LINE_3">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.ADDRESS_LINE_3' | appTranslate"
                       type="text"
                       name="addressLine3"
                       [(ngModel)]="address().addressLine3"
                       id="address-line3-input"
                       data-testid="address-line3-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{ 'CLIENTS.CITY' | appTranslate }}</ion-label>
+                  <app-form-field label="CLIENTS.CITY">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.CITY' | appTranslate"
                       type="text"
                       name="city"
                       [(ngModel)]="address().city"
                       id="address-city-input"
                       data-testid="address-city-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.TOWN_VILLAGE' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.TOWN_VILLAGE">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.TOWN_VILLAGE' | appTranslate"
                       type="text"
                       name="townVillage"
                       [(ngModel)]="address().townVillage"
                       id="address-town-input"
                       data-testid="address-town-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.COUNTY_DISTRICT' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.COUNTY_DISTRICT">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.COUNTY_DISTRICT' | appTranslate"
                       type="text"
                       name="countyDistrict"
                       [(ngModel)]="address().countyDistrict"
                       id="address-county-input"
                       data-testid="address-county-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{ 'CLIENTS.STATE' | appTranslate }}</ion-label>
+                  <app-form-field label="CLIENTS.STATE">
                     <ion-select
-                      [attr.aria-label]="'CLIENTS.STATE' | appTranslate"
                       interface="popover"
                       name="stateProvinceId"
                       [(ngModel)]="address().stateProvinceId"
@@ -207,14 +185,12 @@ import {
                         <ion-select-option [value]="state.id">{{ state.name }}</ion-select-option>
                       }
                     </ion-select>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{ 'CLIENTS.COUNTRY' | appTranslate }}</ion-label>
+                  <app-form-field label="CLIENTS.COUNTRY">
                     <ion-select
-                      [attr.aria-label]="'CLIENTS.COUNTRY' | appTranslate"
                       interface="popover"
                       name="countryId"
                       [(ngModel)]="address().countryId"
@@ -227,67 +203,54 @@ import {
                         }}</ion-select-option>
                       }
                     </ion-select>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.POSTAL_CODE' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.POSTAL_CODE">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.POSTAL_CODE' | appTranslate"
                       type="text"
                       name="postalCode"
                       [(ngModel)]="address().postalCode"
                       id="address-postal-input"
                       data-testid="address-postal-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.LATITUDE' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.LATITUDE">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.LATITUDE' | appTranslate"
                       type="number"
                       name="latitude"
                       [(ngModel)]="address().latitude"
                       id="address-latitude-input"
                       data-testid="address-latitude-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.LONGITUDE' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.LONGITUDE">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.LONGITUDE' | appTranslate"
                       type="number"
                       name="longitude"
                       [(ngModel)]="address().longitude"
                       id="address-longitude-input"
                       data-testid="address-longitude-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
 
                 <ion-col size="12">
                   <ion-item>
-                    <ion-label>{{ 'COMMON.ACTIVE' | appTranslate }}</ion-label>
                     <ion-toggle
                       name="isActive"
                       [(ngModel)]="address().isActive"
                       id="address-active-toggle"
                       data-testid="address-active-toggle"
-                      slot="end"
-                    ></ion-toggle>
+                      >{{ 'COMMON.ACTIVE' | appTranslate }}</ion-toggle
+                    >
                   </ion-item>
                 </ion-col>
               </ion-row>
