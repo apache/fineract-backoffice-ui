@@ -177,14 +177,6 @@ function okJsonResponse(body: string) {
   return { status: 200, contentType: JSON_CONTENT, body };
 }
 
-/** A form field's own `<ion-label>`, so a help tooltip repeating the label cannot match too. */
-function fieldLabel(page: Page, text: string) {
-  return page
-    .locator('ion-label')
-    .filter({ hasText: new RegExp(`^${text}`) })
-    .first();
-}
-
 /** Opens the client form's Office select and picks the named office. */
 async function selectClientOffice(page: Page, officeName: string) {
   await page.locator('ion-select[name="officeId"]').click();
@@ -643,8 +635,8 @@ test.describe('E2E: Client Creation', () => {
     // Step 2 — Personal Details. Scoped to the field label: several of these fields carry a
     // help tooltip whose text repeats the label ("The client's date of birth."), and a tooltip
     // left open by the previous click makes a bare getByText ambiguous.
-    await expect(fieldLabel(page, 'Middle Name')).toBeVisible();
-    await expect(fieldLabel(page, 'Date of Birth')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Middle Name', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Date of Birth/ })).toBeVisible();
     await page.locator('input[name="firstname"]').fill('Jane');
     await page.locator('input[name="lastname"]').fill('Smith');
 
@@ -798,10 +790,8 @@ test.describe('E2E: Client Creation', () => {
     await selectClientOffice(page, HEAD_OFFICE);
     await page.getByRole('button', { name: 'Next' }).click();
 
-    const submittedValue = await page.locator('input[name="submittedOnDate"]').inputValue();
-    const activationValue = await page.locator('input[name="activationDate"]').inputValue();
-    expect(submittedValue).toBeTruthy();
-    expect(activationValue).toBeTruthy();
+    await expect(page.getByRole('button', { name: /^Submitted On .*\d{4}/ })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /^Activation Date .*\d{4}/ })).toBeEnabled();
   });
 
   test('should have Active checkbox checked by default', async ({ page }) => {

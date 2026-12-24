@@ -119,16 +119,17 @@ describe('ClientFormComponent', () => {
     });
 
     it('renders an unset DOB placeholder instead of a fabricated date', () => {
-      component.pickersReady.set(true);
       fixture.detectChanges();
       const button = fixture.nativeElement.querySelector(
-        'ion-datetime-button[datetime="dateOfBirth-picker"]',
+        'app-date-field[pickerId="dateOfBirth-picker"]',
       );
       expect(component.dateOfBirth()).toBeNull();
       expect(button.querySelector('[slot="date-target"]')?.textContent ?? '').toContain(
         'CLIENTS.DATE_OF_BIRTH_NOT_SET',
       );
-      expect(fixture.nativeElement.querySelector('[data-testid="clear-date-of-birth"]')).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('[data-testid="clear-dateOfBirth-picker"]'),
+      ).toBeNull();
     });
 
     it('clears a chosen create DOB without submitting and omits it from the request', () => {
@@ -142,9 +143,8 @@ describe('ClientFormComponent', () => {
         legalFormId: 1,
       });
       component.dateOfBirth.set('1990-01-05');
-      component.pickersReady.set(true);
       fixture.detectChanges();
-      const clear = fixture.nativeElement.querySelector('[data-testid="clear-date-of-birth"]');
+      const clear = fixture.nativeElement.querySelector('[data-testid="clear-dateOfBirth-picker"]');
       expect(clear).not.toBeNull();
       clear.click();
       fixture.detectChanges();
@@ -172,7 +172,7 @@ describe('ClientFormComponent', () => {
         '05 January 1990',
       );
       fixture.detectChanges();
-      fixture.nativeElement.querySelector('[data-testid="clear-date-of-birth"]').click();
+      fixture.nativeElement.querySelector('[data-testid="clear-dateOfBirth-picker"]').click();
       component.onSubmit();
       expect(clientServiceSpy.postClients.mock.calls[1][0]).not.toHaveProperty('dateOfBirth');
     });
@@ -188,7 +188,6 @@ describe('ClientFormComponent', () => {
         legalFormId: 1,
       });
       component.dateOfBirth.set('1990-01-05');
-      component.pickersReady.set(true);
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('[slot="date-target"]')).toBeNull();
       component.onSubmit();
@@ -209,7 +208,9 @@ describe('ClientFormComponent', () => {
       component.isEditMode.set(true);
       component.dateOfBirth.set('1990-01-05');
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('[data-testid="clear-date-of-birth"]')).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector('[data-testid="clear-dateOfBirth-picker"]'),
+      ).toBeNull();
     });
 
     it('should open create office dialog and add new office', async () => {
