@@ -20,26 +20,80 @@
 import { createSpyObj, SpyObj } from '../../testing/mocks';
 import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { AccountTransferFormComponent } from './account-transfer-form.component';
-import { AccountTransfersService, OfficesService, ClientService } from '../../api';
+import {
+  ACCOUNT_TRANSFER_API,
+  AccountTransferApi,
+  TransferSelection,
+} from '../../core/adapters/api/account-transfer.api';
+import { OfficesService, ClientService } from '../../api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, throwError, Observable, Subject } from 'rxjs';
 import { provideTranslateTesting } from '../../testing/i18n-testing';
+import { provideIonicTesting } from '../../testing/ionic-testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 describe('AccountTransferFormComponent', () => {
   let component: AccountTransferFormComponent;
   let fixture: ComponentFixture<AccountTransferFormComponent>;
-  let transfersServiceSpy: SpyObj<AccountTransfersService>;
+  let transferApi: SpyObj<AccountTransferApi>;
   let officesServiceSpy: SpyObj<OfficesService>;
   let clientServiceSpy: SpyObj<ClientService>;
   let routerSpy: SpyObj<Router>;
   let activatedRouteQueryParams: Record<string, string>;
+  const openPicker = (side: 'from' | 'to') =>
+    fixture.debugElement
+      .query(By.css(`app-searchable-select[name="${side}ClientId"]`))
+      .componentInstance.open();
 
   beforeEach(async () => {
-    transfersServiceSpy = createSpyObj(['postAccounttransfers']);
+    transferApi = createSpyObj(['template', 'create']);
+    transferApi.create.mockReturnValue(of(undefined));
+    transferApi.template.mockImplementation((selection: TransferSelection) =>
+      of({
+        fromOffices: [{ id: 1, name: 'Head Office' }],
+        toOffices: [{ id: 1, name: 'Head Office' }],
+        fromTypes: [
+          { id: 1, name: 'Loan Account' },
+          { id: 2, name: 'Savings Account' },
+        ],
+        toTypes:
+          selection.fromAccountType === '1'
+            ? [{ id: 2, name: 'Savings Account' }]
+            : [
+                { id: 1, name: 'Loan Account' },
+                { id: 2, name: 'Savings Account' },
+              ],
+        fromAccounts: selection.fromClientId
+          ? [
+              {
+                id: selection.fromAccountType === '1' ? 11 : 22,
+                accountNo: 'S01',
+                productName: 'Savings A',
+                currencyCode: 'USD',
+              },
+            ]
+          : [],
+        toAccounts: selection.toClientId
+          ? [
+              {
+                id: selection.toAccountType === '1' ? 11 : 33,
+                accountNo: 'S02',
+                productName: 'Savings B',
+                currencyCode: 'USD',
+              },
+            ]
+          : [],
+        date: '2026-12-24',
+      }),
+    );
     officesServiceSpy = createSpyObj(['getOffices']);
-    clientServiceSpy = createSpyObj(['getClients', 'getClientsClientIdAccounts']);
+    clientServiceSpy = createSpyObj([
+      'getClients',
+      'getClientsClientId',
+      'getClientsClientIdAccounts',
+    ]);
     routerSpy = createSpyObj(['navigate']);
 
     officesServiceSpy.getOffices.mockReturnValue(
@@ -48,13 +102,9 @@ describe('AccountTransferFormComponent', () => {
     clientServiceSpy.getClients.mockReturnValue(
       of({ pageItems: [{ id: 10, displayName: 'John Doe' }] }) as unknown as Observable<never>,
     );
-    clientServiceSpy.getClientsClientIdAccounts.mockReturnValue(
-      of({
-        savingsAccounts: [{ id: 22, accountNo: 'S01', productName: 'Savings A' }],
-        loanAccounts: [{ id: 11, accountNo: 'L01', productName: 'Loan A' }],
-      }) as unknown as Observable<never>,
+    clientServiceSpy.getClientsClientId.mockReturnValue(
+      of({ id: 10, displayName: 'John Doe' }) as unknown as Observable<never>,
     );
-
     activatedRouteQueryParams = {
       fromOfficeId: '1',
       fromClientId: '10',
@@ -66,7 +116,8 @@ describe('AccountTransferFormComponent', () => {
       imports: [AccountTransferFormComponent],
       providers: [
         ...provideTranslateTesting(),
-        { provide: AccountTransfersService, useValue: transfersServiceSpy },
+        provideIonicTesting(),
+        { provide: ACCOUNT_TRANSFER_API, useValue: transferApi },
         { provide: OfficesService, useValue: officesServiceSpy },
         { provide: ClientService, useValue: clientServiceSpy },
         { provide: Router, useValue: routerSpy },
@@ -92,33 +143,21 @@ describe('AccountTransferFormComponent', () => {
 
     expect(component).toBeTruthy();
     expect(officesServiceSpy.getOffices).toHaveBeenCalled();
-    expect(clientServiceSpy.getClients).toHaveBeenCalled();
-    expect(clientServiceSpy.getClientsClientIdAccounts).toHaveBeenCalledWith(10);
+    expect(transferApi.template).toHaveBeenCalledWith(
+      expect.objectContaining({ fromClientId: '10' }),
+    );
     expect(component.fromAccounts()).toHaveLength(1);
     expect(component.fromAccounts()[0].id).toBe(22);
   });
 
-  it('should support switching office and loading clients', () => {
+  it('searches the clients of the chosen office when the picker opens', () => {
     fixture.detectChanges();
     component.request.toOfficeId = '1';
     component.onOfficeChange('to');
 
-    expect(clientServiceSpy.getClients).toHaveBeenCalledWith(
-      1,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    );
-    expect(component.toClients()).toHaveLength(1);
+    openPicker('to');
+    expect(clientServiceSpy.getClients.mock.lastCall?.[0]).toBe(1);
+    expect(component.toClients.options()).toEqual([{ value: '10', label: 'John Doe' }]);
   });
 
   it('should load loan accounts when account type changes to loan', () => {
@@ -127,15 +166,15 @@ describe('AccountTransferFormComponent', () => {
     component.request.toAccountType = '1';
     component.onAccountTypeChange('to');
 
-    expect(clientServiceSpy.getClientsClientIdAccounts).toHaveBeenCalledWith(10);
+    expect(transferApi.template).toHaveBeenCalledWith(
+      expect.objectContaining({ fromClientId: '10' }),
+    );
     expect(component.toAccounts()).toHaveLength(1);
     expect(component.toAccounts()[0].id).toBe(11); // Loan A
   });
 
   it('should submit transfer request successfully', () => {
-    transfersServiceSpy.postAccounttransfers.mockReturnValue(
-      of({}) as unknown as Observable<never>,
-    );
+    transferApi.create.mockReturnValue(of({}) as unknown as Observable<never>);
     fixture.detectChanges();
 
     component.request.fromOfficeId = '1';
@@ -144,25 +183,29 @@ describe('AccountTransferFormComponent', () => {
     component.request.fromAccountType = '2';
     component.request.toOfficeId = '1';
     component.request.toClientId = '10';
-    component.request.toAccountId = '22';
+    component.request.toAccountId = '33';
     component.request.toAccountType = '2';
+    component.refreshTemplate();
     component.request.transferAmount = '100';
     component.request.transferDescription = 'Payment';
     component.transferDate = new Date(2026, 5, 16);
 
     component.onSubmit();
 
-    expect(transfersServiceSpy.postAccounttransfers).toHaveBeenCalled();
+    expect(transferApi.create).toHaveBeenCalled();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/clients/view', '10']);
   });
 
   it('should handle submission error', () => {
-    transfersServiceSpy.postAccounttransfers.mockReturnValue(
+    transferApi.create.mockReturnValue(
       throwError(() => new Error('Error')) as unknown as Observable<never>,
     );
     vi.spyOn(console, 'error');
     fixture.detectChanges();
 
+    component.request.toClientId = '10';
+    component.refreshTemplate();
+    component.request.toAccountId = '33';
     component.onSubmit();
     expect(console.error).toHaveBeenCalled();
   });
@@ -270,7 +313,7 @@ describe('AccountTransferFormComponent', () => {
       const clientSelect = fixture.nativeElement.querySelector('#transfer-to-client-select')!;
       expect(clientSelect.getAttribute('aria-invalid')).toBe('false');
 
-      clientSelect.dispatchEvent(new CustomEvent('ionBlur'));
+      clientSelect.dispatchEvent(new CustomEvent('ionBlur', { bubbles: true }));
       fixture.detectChanges();
 
       const error = fixture.nativeElement.querySelector('#transfer-to-client-error');
@@ -324,7 +367,7 @@ describe('AccountTransferFormComponent', () => {
       component.request.toOfficeId = '1';
       component.request.toClientId = '10';
       component.request.toAccountType = '2';
-      component.request.toAccountId = '22';
+      component.request.toAccountId = '33';
       component.request.transferAmount = '100';
       fixture.detectChanges();
       await fixture.whenStable();
@@ -342,6 +385,14 @@ describe('AccountTransferFormComponent', () => {
 
     expect(component.request.fromClientId).toBe('10');
     expect(component.request.fromAccountId).toBe('22');
+    expect(transferApi.template.mock.calls[0][0].fromAccountId).toBeUndefined();
+    expect(transferApi.template).toHaveBeenLastCalledWith(
+      expect.objectContaining({ fromAccountId: '22' }),
+    );
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('#transfer-from-client-select').textContent,
+    ).toContain('John Doe');
   });
 
   it('lists loan accounts when the link asks for a loan', () => {
@@ -354,6 +405,13 @@ describe('AccountTransferFormComponent', () => {
   describe('choosing a different client, office or account type', () => {
     /** Picks an option the way Ionic reports it, so the model and the handler both run. */
     const pick = (field: string, value: unknown) => {
+      if (field.endsWith('ClientId')) {
+        fixture.debugElement
+          .query(By.css(`app-searchable-select[name="${field}"]`))
+          .componentInstance.select({ value: String(value), label: `Client ${value}` });
+        fixture.detectChanges();
+        return;
+      }
       const select = fixture.nativeElement.querySelector(`ion-select[name="${CSS.escape(field)}"]`);
       select.value = value;
       select.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
@@ -379,6 +437,7 @@ describe('AccountTransferFormComponent', () => {
         toAccountId: 33,
         transferAmount: '100',
       });
+      component.refreshTemplate();
       fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
       await settle();
     });
@@ -393,7 +452,9 @@ describe('AccountTransferFormComponent', () => {
         pick(`${side}ClientId`, 20);
         await settle();
 
-        expect(clientServiceSpy.getClientsClientIdAccounts).toHaveBeenLastCalledWith(20);
+        expect(transferApi.template).toHaveBeenLastCalledWith(
+          expect.objectContaining({ [`${side}ClientId`]: '20' }),
+        );
         expect(component.request[`${side}AccountId`]).toBeUndefined();
         expect(submitButton().disabled).toBe(true);
       },
@@ -421,16 +482,89 @@ describe('AccountTransferFormComponent', () => {
 
     it('ignores the accounts of a client that is no longer selected', () => {
       const answers: Record<number, Subject<unknown>> = { 20: new Subject(), 30: new Subject() };
-      clientServiceSpy.getClientsClientIdAccounts.mockImplementation(
-        (id: number) => answers[id] as unknown as Observable<never>,
+      transferApi.template.mockImplementation(
+        (selection: TransferSelection) =>
+          answers[Number(selection.fromClientId)] as unknown as Observable<never>,
       );
       pick('fromClientId', 20);
       pick('fromClientId', 30);
 
-      answers[30].next({ savingsAccounts: [{ id: 300 }] });
-      answers[20].next({ savingsAccounts: [{ id: 200 }] });
+      const answer = (id: number) => ({
+        fromOffices: [],
+        toOffices: [],
+        fromTypes: [{ id: 2, name: 'Savings' }],
+        toTypes: [{ id: 2, name: 'Savings' }],
+        fromAccounts: [{ id, accountNo: String(id), productName: 'Savings', currencyCode: 'USD' }],
+        toAccounts: [],
+        date: null,
+      });
+      answers[30].next(answer(300));
+      answers[20].next(answer(200));
 
       expect(component.fromAccounts().map((account) => account.id)).toEqual([300]);
     });
+  });
+  it('uses template restrictions and clears an invalid destination type and account', () => {
+    fixture.detectChanges();
+    component.request.toAccountType = '1';
+    component.request.toAccountId = '11';
+    component.request.fromAccountType = '1';
+    component.onAccountTypeChange('from');
+    expect(component.toTypes().map((type) => type.id)).toEqual([2]);
+    expect(component.request.toAccountType).toBeUndefined();
+    expect(component.request.toAccountId).toBeUndefined();
+    expect(clientServiceSpy.getClientsClientIdAccounts).not.toHaveBeenCalled();
+  });
+
+  it('drops an account from a link when it is not in the eligible template options', () => {
+    activatedRouteQueryParams['fromAccountId'] = '999';
+    fixture.detectChanges();
+    expect(component.request.fromAccountId).toBeUndefined();
+  });
+
+  it('clears destination accounts when the source account changes', () => {
+    fixture.detectChanges();
+    component.request.toAccountId = '33';
+    component.onAccountChange('from');
+    expect(component.request.toAccountId).toBeUndefined();
+    expect(transferApi.template).toHaveBeenLastCalledWith(
+      expect.objectContaining({ fromAccountId: '22' }),
+    );
+  });
+
+  it('blocks submission during loading and on failure, and allows a retry', () => {
+    fixture.detectChanges();
+    const pending = new Subject<never>();
+    transferApi.template.mockReturnValue(pending);
+    component.refreshTemplate();
+    component.onSubmit();
+    expect(transferApi.create).not.toHaveBeenCalled();
+    pending.error(new Error('Unavailable'));
+    expect(component.templateError()).toBe(true);
+    expect(component.fromAccounts()).toEqual([]);
+    component.onSubmit();
+    expect(transferApi.create).not.toHaveBeenCalled();
+    transferApi.template.mockReturnValue(
+      of({
+        fromOffices: [],
+        toOffices: [],
+        fromTypes: [],
+        toTypes: [],
+        fromAccounts: [],
+        toAccounts: [],
+        date: null,
+      }),
+    );
+    component.refreshTemplate();
+    expect(component.templateError()).toBe(false);
+  });
+  it('uses the template business date without a timezone shift and preserves an edited date', () => {
+    fixture.detectChanges();
+    expect(component.toIsoDate(component.transferDate)).toBe('2026-12-24');
+    component.onTransferDateChange(
+      new CustomEvent('ionChange', { detail: { value: '2026-12-26T00:00:00' } }),
+    );
+    component.refreshTemplate();
+    expect(component.toIsoDate(component.transferDate)).toBe('2026-12-26');
   });
 });

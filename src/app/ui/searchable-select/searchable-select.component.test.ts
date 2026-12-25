@@ -53,6 +53,10 @@ const CURRENCIES: SearchableSelectOption[] = [
         [disabled]="disabled()"
         [required]="required()"
         (ionBlur)="blurCount.set(blurCount() + 1)"
+        [serverSearch]="serverSearch()"
+        [total]="total()"
+        valueLabel="Name from the server"
+        (searchChange)="searches.push($event)"
       />
     </form>
   `,
@@ -63,6 +67,9 @@ class HostComponent {
   readonly disabled = signal(false);
   readonly required = signal(false);
   readonly blurCount = signal(0);
+  readonly serverSearch = signal(false);
+  readonly total = signal<number | undefined>(undefined);
+  readonly searches: string[] = [];
   value: string | undefined = undefined;
 }
 
@@ -171,5 +178,36 @@ describe('SearchableSelectComponent', () => {
     select.open();
     select.onSearch('does-not-exist');
     expect(select.filteredOptions()).toHaveLength(0);
+  });
+
+  it('shows the given name for a value that is not among the options', () => {
+    host.currencyModel().control.setValue('EUR');
+    fixture.detectChanges();
+    expect(trigger().textContent).toContain('Name from the server');
+  });
+
+  describe('with serverSearch', () => {
+    beforeEach(() => {
+      host.serverSearch.set(true);
+      host.total.set(57);
+      fixture.detectChanges();
+    });
+
+    it('asks for options when opened and on each search, and does not filter them itself', () => {
+      const select = searchableSelect();
+      select.open();
+      select.onSearch('rupee');
+
+      expect(host.searches).toEqual(['', 'rupee']);
+      expect(select.filteredOptions()).toHaveLength(3);
+      expect(select.total()).toBe(57);
+    });
+
+    it('keeps the picked label once a later search no longer returns it', () => {
+      searchableSelect().select(CURRENCIES[1]);
+      host.options.set([CURRENCIES[0]]);
+      fixture.detectChanges();
+      expect(trigger().textContent).toContain('Indian Rupee (INR)');
+    });
   });
 });

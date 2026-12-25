@@ -9,6 +9,7 @@
   ],
   "AccountTransfersService": [
     "getAccounttransfers",
+    "getAccounttransfersTemplate",
     "getAccounttransfersTransferId",
     "postAccounttransfers"
   ],

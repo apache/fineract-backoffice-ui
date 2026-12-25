@@ -40,8 +40,51 @@ export interface AccountTransfer {
   readonly to: TransferParty;
 }
 
+export interface TransferChoice {
+  readonly id: number;
+  readonly name: string;
+}
+
+export interface TransferAccount {
+  readonly id: number;
+  readonly accountNo: string;
+  readonly productName: string;
+  readonly currencyCode: string | null;
+}
+
+export interface TransferSelection {
+  fromOfficeId?: string;
+  fromClientId?: string;
+  fromAccountType?: string;
+  fromAccountId?: string;
+  toOfficeId?: string;
+  toClientId?: string;
+  toAccountType?: string;
+  toAccountId?: string;
+}
+
+export interface TransferDraft extends TransferSelection {
+  transferAmount?: string;
+  transferDescription?: string;
+  transferDate?: string;
+  dateFormat?: string;
+  locale?: string;
+}
+
+export interface TransferTemplate {
+  readonly fromOffices: readonly TransferChoice[];
+  readonly toOffices: readonly TransferChoice[];
+  readonly fromTypes: readonly TransferChoice[];
+  readonly toTypes: readonly TransferChoice[];
+  readonly fromAccounts: readonly TransferAccount[];
+  readonly toAccounts: readonly TransferAccount[];
+  readonly date: string | null;
+}
+
 export interface AccountTransferApi {
   get(id: number): Observable<AccountTransfer>;
+  template(selection: TransferSelection): Observable<TransferTemplate>;
+  create(draft: TransferDraft): Observable<void>;
 }
 
 export const ACCOUNT_TRANSFER_API = new InjectionToken<AccountTransferApi>('AccountTransferApi', {

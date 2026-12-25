@@ -20,7 +20,16 @@
 import { Injectable, inject } from '@angular/core';
 import { map, type Observable } from 'rxjs';
 import { AccountTransfersService, type GetAccountTransfersPageItems } from '../../../api';
-import type { AccountTransfer, AccountTransferApi, TransferParty } from './account-transfer.api';
+import type {
+  AccountTransfer,
+  AccountTransferApi,
+  TransferParty,
+  TransferSelection,
+  TransferDraft,
+  TransferTemplate,
+  TransferChoice,
+  TransferAccount,
+} from './account-transfer.api';
 import { toIsoFineractDate } from './fineract-date';
 
 // Fineract sends array dates, string account numbers and enum values omitted by the spec.
@@ -69,11 +78,83 @@ function mapParty(
   };
 }
 
+interface TemplatePayload {
+  readonly fromOfficeOptions?: Iterable<{ id?: number; name?: string }>;
+  readonly toOfficeOptions?: Iterable<{ id?: number; name?: string }>;
+  readonly fromAccountTypeOptions?: Iterable<{ id?: number; value?: string }>;
+  readonly toAccountTypeOptions?: Iterable<{ id?: number; value?: string }>;
+  readonly fromAccountOptions?: Iterable<AccountOptionPayload>;
+  readonly toAccountOptions?: Iterable<AccountOptionPayload>;
+  readonly transferDate?: string | number[];
+}
+
+interface AccountOptionPayload {
+  readonly id?: number;
+  readonly accountNo?: string | number;
+  readonly productName?: string;
+  readonly currency?: { readonly code?: string };
+}
+
+export function mapTransferTemplate(payload: TemplatePayload): TransferTemplate {
+  const offices = (items: TemplatePayload['fromOfficeOptions']): TransferChoice[] =>
+    Array.from(items ?? []).flatMap((item) =>
+      item.id == null ? [] : [{ id: item.id, name: item.name ?? '' }],
+    );
+  const types = (items: TemplatePayload['fromAccountTypeOptions']): TransferChoice[] =>
+    Array.from(items ?? []).flatMap((item) =>
+      item.id == null ? [] : [{ id: item.id, name: item.value ?? '' }],
+    );
+  const accounts = (items: TemplatePayload['fromAccountOptions']): TransferAccount[] =>
+    Array.from(items ?? []).flatMap((item) =>
+      item.id == null
+        ? []
+        : [
+            {
+              id: item.id,
+              accountNo: item.accountNo == null ? '' : String(item.accountNo),
+              productName: item.productName ?? '',
+              currencyCode: item.currency?.code ?? null,
+            },
+          ],
+    );
+  return {
+    fromOffices: offices(payload.fromOfficeOptions),
+    toOffices: offices(payload.toOfficeOptions),
+    fromTypes: types(payload.fromAccountTypeOptions),
+    toTypes: types(payload.toAccountTypeOptions),
+    fromAccounts: accounts(payload.fromAccountOptions),
+    toAccounts: accounts(payload.toAccountOptions),
+    date: toIsoFineractDate(payload.transferDate),
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class FineractAccountTransferApi implements AccountTransferApi {
   private readonly transfers = inject(AccountTransfersService);
 
   get(id: number): Observable<AccountTransfer> {
     return this.transfers.getAccounttransfersTransferId(id).pipe(map(mapAccountTransfer));
+  }
+  template(selection: TransferSelection): Observable<TransferTemplate> {
+    const id = (value: string | undefined): number | undefined =>
+      value ? Number(value) : undefined;
+    return this.transfers
+      .getAccounttransfersTemplate(
+        id(selection.fromOfficeId),
+        id(selection.fromAccountType ? selection.fromClientId : undefined),
+        id(
+          selection.fromClientId && selection.fromAccountType ? selection.fromAccountId : undefined,
+        ),
+        id(selection.fromAccountType),
+        id(selection.toOfficeId),
+        id(selection.toAccountType ? selection.toClientId : undefined),
+        id(selection.toClientId && selection.toAccountType ? selection.toAccountId : undefined),
+        id(selection.toAccountType),
+      )
+      .pipe(map((payload) => mapTransferTemplate(payload as TemplatePayload)));
+  }
+
+  create(draft: TransferDraft): Observable<void> {
+    return this.transfers.postAccounttransfers(draft).pipe(map(() => undefined));
   }
 }

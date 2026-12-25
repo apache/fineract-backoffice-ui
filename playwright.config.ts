@@ -64,6 +64,7 @@ const DUAL_VIEWPORT_SPECS = ['guidance-tour.spec.ts', '**/*date-picker-revisit.s
 const DUAL_VIEWPORT_BACKEND_SPECS = ['form-layout-reflow.spec.ts', 'report-mailing-job.spec.ts'];
 
 const BACKEND_SPECS = [
+  'account-transfer-template.spec.ts',
   ...DUAL_VIEWPORT_BACKEND_SPECS,
   'bulk-import-entity-types.spec.ts',
   'delinquency-configuration.spec.ts',
