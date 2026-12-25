@@ -17,7 +17,16 @@
  * under the License.
  */
 
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
+import {
+  ACCOUNT_TRANSFER_API,
+  TransferDraft,
+  TransferAccount,
+  TransferChoice,
+  TransferTemplate,
+} from '../../core/adapters/api/account-transfer.api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../core/adapters';
@@ -41,27 +50,17 @@ import {
   IonModal,
   IonNote,
 } from '@ionic/angular/standalone';
-import {
-  AccountTransfersService,
-  OfficesService,
-  ClientService,
-  AccountTransferRequest,
-  GetOfficesResponse,
-} from '../../api';
+import { OfficesService, ClientService, GetOfficesResponse } from '../../api';
 import {
   formatDateToFineract,
   FINERACT_DATE_FORMAT,
   FINERACT_LOCALE,
+  toIsoDate,
 } from '../../core/utils/date-formatter';
 import { createClientSearch } from '../../shared/utils/client-search';
 import { createPickersReady } from '../../shared/utils/pickers-ready';
+import { ButtonComponent } from '../../ui/button/button.component';
 import { SearchableSelectComponent } from '../../ui/searchable-select/searchable-select.component';
-
-export interface MiniAccount {
-  id: number;
-  accountNo: string;
-  productName: string;
-}
 
 @Component({
   selector: 'app-account-transfer-form',
@@ -70,6 +69,7 @@ export interface MiniAccount {
     FormsModule,
     TranslatePipe,
     SearchableSelectComponent,
+    ButtonComponent,
     IonCard,
     IonCardHeader,
     IonCardTitle,
@@ -128,7 +128,7 @@ export interface MiniAccount {
                         "
                       >
                         @for (office of offices(); track office.id) {
-                          <ion-select-option [value]="office.id">{{
+                          <ion-select-option [value]="office.id?.toString()">{{
                             office.name
                           }}</ion-select-option>
                         }
@@ -210,12 +210,11 @@ export interface MiniAccount {
                             : null
                         "
                       >
-                        <ion-select-option [value]="'2'">{{
-                          'nav.savingsAccounts' | appTranslate
-                        }}</ion-select-option>
-                        <ion-select-option [value]="'1'">{{
-                          'nav.loanAccounts' | appTranslate
-                        }}</ion-select-option>
+                        @for (type of fromTypes(); track type.id) {
+                          <ion-select-option [value]="type.id.toString()">{{
+                            type.name
+                          }}</ion-select-option>
+                        }
                       </ion-select>
                     </ion-item>
                     @if (fromAccountTypeModel.invalid && fromAccountTypeModel.touched) {
@@ -240,6 +239,8 @@ export interface MiniAccount {
                         name="fromAccountId"
                         #fromAccountIdModel="ngModel"
                         [(ngModel)]="request.fromAccountId"
+                        (ionChange)="onAccountChange('from')"
+                        [disabled]="templateLoading() || templateError()"
                         (ionBlur)="fromAccountIdModel.control.markAsTouched()"
                         required
                         id="transfer-from-account-select"
@@ -254,8 +255,9 @@ export interface MiniAccount {
                         "
                       >
                         @for (account of fromAccounts(); track account.id) {
-                          <ion-select-option [value]="account.id"
-                            >{{ account.accountNo }} ({{ account.productName }})</ion-select-option
+                          <ion-select-option [value]="account.id.toString()"
+                            >{{ account.accountNo }} ({{ account.productName }})
+                            {{ account.currencyCode }}</ion-select-option
                           >
                         }
                       </ion-select>
@@ -300,8 +302,8 @@ export interface MiniAccount {
                             : null
                         "
                       >
-                        @for (office of offices(); track office.id) {
-                          <ion-select-option [value]="office.id">{{
+                        @for (office of toOffices(); track office.id) {
+                          <ion-select-option [value]="office.id.toString()">{{
                             office.name
                           }}</ion-select-option>
                         }
@@ -382,12 +384,11 @@ export interface MiniAccount {
                             : null
                         "
                       >
-                        <ion-select-option [value]="'2'">{{
-                          'nav.savingsAccounts' | appTranslate
-                        }}</ion-select-option>
-                        <ion-select-option [value]="'1'">{{
-                          'nav.loanAccounts' | appTranslate
-                        }}</ion-select-option>
+                        @for (type of toTypes(); track type.id) {
+                          <ion-select-option [value]="type.id.toString()">{{
+                            type.name
+                          }}</ion-select-option>
+                        }
                       </ion-select>
                     </ion-item>
                     @if (toAccountTypeModel.invalid && toAccountTypeModel.touched) {
@@ -412,6 +413,8 @@ export interface MiniAccount {
                         name="toAccountId"
                         #toAccountIdModel="ngModel"
                         [(ngModel)]="request.toAccountId"
+                        (ionChange)="onAccountChange('to')"
+                        [disabled]="templateLoading() || templateError()"
                         (ionBlur)="toAccountIdModel.control.markAsTouched()"
                         required
                         id="transfer-to-account-select"
@@ -424,8 +427,9 @@ export interface MiniAccount {
                         "
                       >
                         @for (account of toAccounts(); track account.id) {
-                          <ion-select-option [value]="account.id"
-                            >{{ account.accountNo }} ({{ account.productName }})</ion-select-option
+                          <ion-select-option [value]="account.id.toString()"
+                            >{{ account.accountNo }} ({{ account.productName }})
+                            {{ account.currencyCode }}</ion-select-option
                           >
                         }
                       </ion-select>
@@ -496,6 +500,7 @@ export interface MiniAccount {
                         id="transfer-date-picker"
                         data-testid="transfer-date-picker"
                         presentation="date"
+                        [value]="toIsoDate(transferDate)"
                         (ionChange)="onTransferDateChange($event)"
                       ></ion-datetime>
                     </ng-template>
@@ -516,6 +521,14 @@ export interface MiniAccount {
               </ion-item>
             </div>
 
+            @if (templateError()) {
+              <ion-note color="danger" role="alert">{{
+                'COMMON.ERRORS.LOAD_FAILED' | appTranslate
+              }}</ion-note>
+              <app-button type="button" (click)="refreshTemplate()">{{
+                'COMMON.RETRY' | appTranslate
+              }}</app-button>
+            }
             <div class="form-actions">
               <ion-button
                 fill="clear"
@@ -530,7 +543,7 @@ export interface MiniAccount {
               <ion-button
                 color="primary"
                 type="submit"
-                [disabled]="!transferForm.form.valid"
+                [disabled]="!transferForm.form.valid || !canSubmit()"
                 id="transfer-submit-btn"
                 data-testid="transfer-submit-btn"
               >
@@ -614,8 +627,18 @@ export interface MiniAccount {
 export class AccountTransferFormComponent implements OnInit {
   /** See `createPickersReady` — the date buttons must not outrun their pickers. */
   readonly pickersReady = createPickersReady();
+  readonly toIsoDate = toIsoDate;
 
-  private readonly transfersService = inject(AccountTransfersService);
+  private readonly transfers = inject(ACCOUNT_TRANSFER_API);
+  private readonly destroyRef = inject(DestroyRef);
+  private templateRequest?: Subscription;
+  private linkedAccountId?: string;
+  private dateInitialized = false;
+  readonly templateLoading = signal(false);
+  readonly templateError = signal(false);
+  readonly fromTypes = signal<readonly TransferChoice[]>([]);
+  readonly toTypes = signal<readonly TransferChoice[]>([]);
+  readonly toOffices = signal<readonly TransferChoice[]>([]);
   private readonly officesService = inject(OfficesService);
   private readonly clientService = inject(ClientService);
   private readonly router = inject(Router);
@@ -626,11 +649,11 @@ export class AccountTransferFormComponent implements OnInit {
   readonly toClients = createClientSearch();
   /** Name of the client passed in the link. */
   readonly fromClientName = signal('');
-  readonly fromAccounts = signal<MiniAccount[]>([]);
-  readonly toAccounts = signal<MiniAccount[]>([]);
+  readonly fromAccounts = signal<readonly TransferAccount[]>([]);
+  readonly toAccounts = signal<readonly TransferAccount[]>([]);
 
   transferDate = new Date();
-  request: AccountTransferRequest = {
+  request: TransferDraft = {
     fromOfficeId: undefined,
     fromClientId: undefined,
     fromAccountType: '2',
@@ -644,96 +667,138 @@ export class AccountTransferFormComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    this.loadOffices();
-    const queryParams = this.route.snapshot.queryParams;
-    if (queryParams['fromOfficeId'])
-      this.request.fromOfficeId = queryParams['fromOfficeId']?.toString();
-    if (queryParams['fromAccountType'])
-      this.request.fromAccountType = queryParams['fromAccountType']?.toString();
-    if (queryParams['fromClientId']) {
-      this.request.fromClientId = queryParams['fromClientId']?.toString();
-      this.onClientChange('from');
+    const params = this.route.snapshot.queryParams;
+    for (const key of ['fromOfficeId', 'fromClientId', 'fromAccountType'] as const) {
+      if (params[key]) this.request[key] = String(params[key]);
+    }
+    this.linkedAccountId = params['fromAccountId']?.toString();
+    if (this.request.fromClientId) {
       this.clientService
         .getClientsClientId(Number(this.request.fromClientId))
+        .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((client) => this.fromClientName.set(client.displayName ?? ''));
     }
-    if (queryParams['fromAccountId'])
-      this.request.fromAccountId = queryParams['fromAccountId']?.toString();
+    this.loadOffices();
   }
 
   loadOffices(): void {
-    this.officesService.getOffices().subscribe((data) => {
-      this.offices.set(data);
-      if (!this.request.fromOfficeId && data.length > 0) {
-        this.request.fromOfficeId = data[0].id?.toString();
-      }
-      if (!this.request.toOfficeId && data.length > 0) {
-        this.request.toOfficeId = data[0].id?.toString();
-      }
-    });
+    this.officesService
+      .getOffices()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data) => {
+        this.offices.set(data);
+        this.request.fromOfficeId ??= data[0]?.id?.toString();
+        this.request.toOfficeId ??= data[0]?.id?.toString();
+        this.refreshTemplate();
+      });
   }
 
-  onOfficeChange(type: 'from' | 'to'): void {
-    if (type === 'from') this.request.fromClientId = undefined;
-    else this.request.toClientId = undefined;
-    this.clearAccount(type);
+  onOfficeChange(side: 'from' | 'to'): void {
+    this.request[`${side}ClientId`] = undefined;
+    if (side === 'from') this.fromClientName.set('');
+    this.onClientChange(side);
   }
 
-  onClientChange(type: 'from' | 'to'): void {
-    this.onAccountTypeChange(type);
+  onClientChange(side: 'from' | 'to'): void {
+    this.onAccountTypeChange(side);
   }
 
-  onAccountTypeChange(type: 'from' | 'to'): void {
-    const clientId =
-      type === 'from' ? Number(this.request.fromClientId) : Number(this.request.toClientId);
-    const accountType = type === 'from' ? this.request.fromAccountType : this.request.toAccountType;
-
-    this.clearAccount(type);
-    if (!clientId) return;
-
-    this.clientService.getClientsClientIdAccounts(clientId).subscribe((data) => {
-      // A late answer for a client or type that is no longer selected must not fill the list.
-      const current = type === 'from' ? this.request.fromClientId : this.request.toClientId;
-      const currentType =
-        type === 'from' ? this.request.fromAccountType : this.request.toAccountType;
-      if (Number(current) !== clientId || currentType !== accountType) return;
-
-      if (accountType === '2') {
-        const savings = Array.from(data.savingsAccounts || []) as unknown as MiniAccount[];
-        if (type === 'from') this.fromAccounts.set(savings);
-        else this.toAccounts.set(savings);
-      } else {
-        const loans = Array.from(data.loanAccounts || []) as unknown as MiniAccount[];
-        if (type === 'from') this.fromAccounts.set(loans);
-        else this.toAccounts.set(loans);
-      }
-    });
+  onAccountTypeChange(side: 'from' | 'to'): void {
+    this.clearAccount(side);
+    if (side === 'from') this.clearAccount('to');
+    this.refreshTemplate();
   }
 
-  /**
-   * Drops the chosen account and its options.
-   *
-   * Fineract moves the money of the account id it is given and does not check that the account
-   * belongs to the client sent with it, so an id left over from another client is not refused.
-   */
-  private clearAccount(type: 'from' | 'to'): void {
-    if (type === 'from') {
-      this.request.fromAccountId = undefined;
-      this.fromAccounts.set([]);
-    } else {
-      this.request.toAccountId = undefined;
-      this.toAccounts.set([]);
+  onAccountChange(side: 'from' | 'to'): void {
+    if (side === 'from') this.clearAccount('to');
+    this.refreshTemplate();
+  }
+
+  refreshTemplate(): void {
+    this.templateRequest?.unsubscribe();
+    this.templateLoading.set(true);
+    this.templateError.set(false);
+    this.fromAccounts.set([]);
+    this.toAccounts.set([]);
+    this.templateRequest = this.transfers
+      .template({ ...this.request })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (template) => {
+          if (!this.dateInitialized && template.date) {
+            this.transferDate = new Date(`${template.date}T00:00:00`);
+            this.dateInitialized = true;
+          }
+          this.offices.set([...template.fromOffices]);
+          this.toOffices.set(template.toOffices);
+          this.fromTypes.set(template.fromTypes);
+          this.toTypes.set(template.toTypes);
+          const fromTypeChanged = this.applyAccounts('from', template);
+          const toTypeChanged = this.applyAccounts('to', template);
+          let refreshNeeded = fromTypeChanged || toTypeChanged;
+          if (this.linkedAccountId) {
+            const linkedAccount = this.linkedAccountId;
+            this.linkedAccountId = undefined;
+            if (template.fromAccounts.some((account) => String(account.id) === linkedAccount)) {
+              this.request.fromAccountId = linkedAccount;
+              refreshNeeded = true;
+            }
+          }
+          this.templateLoading.set(false);
+          if (refreshNeeded) this.refreshTemplate();
+        },
+        error: () => {
+          this.clearAccount('from');
+          this.clearAccount('to');
+          this.templateLoading.set(false);
+          this.templateError.set(true);
+        },
+      });
+  }
+
+  private applyAccounts(side: 'from' | 'to', template: TransferTemplate): boolean {
+    const types = side === 'from' ? template.fromTypes : template.toTypes;
+    const accounts = side === 'from' ? template.fromAccounts : template.toAccounts;
+    if (!types.some((type) => String(type.id) === String(this.request[`${side}AccountType`]))) {
+      const changed = !!this.request[`${side}AccountType`];
+      this.request[`${side}AccountType`] = undefined;
+      this.clearAccount(side);
+      return changed;
     }
+    (side === 'from' ? this.fromAccounts : this.toAccounts).set(accounts);
+    if (
+      !accounts.some((account) => String(account.id) === String(this.request[`${side}AccountId`]))
+    ) {
+      this.request[`${side}AccountId`] = undefined;
+    }
+    return false;
+  }
+
+  private clearAccount(side: 'from' | 'to'): void {
+    this.request[`${side}AccountId`] = undefined;
+    (side === 'from' ? this.fromAccounts : this.toAccounts).set([]);
   }
 
   onTransferDateChange(event: CustomEvent): void {
     if (event.detail.value) {
-      this.transferDate = new Date(event.detail.value as string);
+      this.transferDate = new Date(`${toIsoDate(event.detail.value as string)}T00:00:00`);
     }
   }
 
+  canSubmit(): boolean {
+    return (
+      !this.templateLoading() &&
+      !this.templateError() &&
+      this.fromAccounts().some(
+        (account) => String(account.id) === String(this.request.fromAccountId),
+      ) &&
+      this.toAccounts().some((account) => String(account.id) === String(this.request.toAccountId))
+    );
+  }
+
   onSubmit(): void {
-    const payload: AccountTransferRequest = {
+    if (!this.canSubmit()) return;
+    const payload: TransferDraft = {
       fromOfficeId: this.request.fromOfficeId ? String(this.request.fromOfficeId) : undefined,
       fromClientId: this.request.fromClientId ? String(this.request.fromClientId) : undefined,
       fromAccountType: this.request.fromAccountType
@@ -751,7 +816,7 @@ export class AccountTransferFormComponent implements OnInit {
       locale: FINERACT_LOCALE,
     };
 
-    this.transfersService.postAccounttransfers(payload).subscribe({
+    this.transfers.create(payload).subscribe({
       next: () => {
         this.router.navigate(['/clients/view', this.request.fromClientId]);
       },

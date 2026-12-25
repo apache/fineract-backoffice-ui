@@ -20,7 +20,11 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { AccountTransfersService } from '../../../api';
-import { FineractAccountTransferApi, mapAccountTransfer } from './fineract-account-transfer.api';
+import {
+  FineractAccountTransferApi,
+  mapAccountTransfer,
+  mapTransferTemplate,
+} from './fineract-account-transfer.api';
 
 const payload = {
   id: 42,
@@ -101,5 +105,72 @@ describe('account transfer adapter', () => {
     const error = vi.fn();
     api.get(99).subscribe({ error });
     expect(error).toHaveBeenCalledWith(expect.objectContaining({ message: 'not found' }));
+  });
+  it('maps actual template account options, currency, types and business date', () => {
+    expect(
+      mapTransferTemplate({
+        fromAccountOptions: [
+          { id: 1, accountNo: '00001', productName: 'USD Savings', currency: { code: 'USD' } },
+          { accountNo: 'missing-id' },
+        ],
+        toAccountOptions: new Set([{ id: 2, accountNo: 123 }]),
+        fromOfficeOptions: [{ id: 1, name: 'Head Office' }],
+        fromAccountTypeOptions: [{ id: 2, value: 'Savings Account' }],
+        transferDate: [2026, 12, 24],
+      }),
+    ).toEqual({
+      fromAccounts: [
+        { id: 1, accountNo: '00001', productName: 'USD Savings', currencyCode: 'USD' },
+      ],
+      toAccounts: [{ id: 2, accountNo: '123', productName: '', currencyCode: null }],
+      fromOffices: [{ id: 1, name: 'Head Office' }],
+      toOffices: [],
+      fromTypes: [{ id: 2, name: 'Savings Account' }],
+      toTypes: [],
+      date: '2026-12-24',
+    });
+  });
+
+  it('passes the complete context to the template and maps submission at the boundary', () => {
+    const service = {
+      getAccounttransfersTemplate: vi.fn().mockReturnValue(of({})),
+      postAccounttransfers: vi.fn().mockReturnValue(of({ resourceId: 42 })),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: AccountTransfersService, useValue: service }],
+    });
+    const api = TestBed.inject(FineractAccountTransferApi);
+    api
+      .template({
+        fromOfficeId: '1',
+        fromClientId: '2',
+        fromAccountId: '3',
+        fromAccountType: '2',
+        toOfficeId: '4',
+        toClientId: '5',
+        toAccountId: '6',
+        toAccountType: '1',
+      })
+      .subscribe();
+    expect(service.getAccounttransfersTemplate).toHaveBeenCalledWith(1, 2, 3, 2, 4, 5, 6, 1);
+    api.template({ fromClientId: '2', toClientId: '5', toAccountId: '6' }).subscribe();
+    expect(service.getAccounttransfersTemplate).toHaveBeenLastCalledWith(
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    );
+    const result = vi.fn();
+    api.create({ transferAmount: '100', fromAccountId: '3', toAccountId: '6' }).subscribe(result);
+    expect(service.postAccounttransfers).toHaveBeenCalledWith({
+      transferAmount: '100',
+      fromAccountId: '3',
+      toAccountId: '6',
+    });
+    expect(result).toHaveBeenCalledWith(undefined);
   });
 });

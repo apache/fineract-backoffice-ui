@@ -30,7 +30,27 @@ const CLIENTS = Array.from({ length: 25 }, (_, index) => ({
   displayName: `Client ${String(index + 1).padStart(2, '0')}`,
 }));
 
-async function signIn(page: Page): Promise<void> {
+async function signIn(page: Page): Promise<string[]> {
+  const unexpectedRequests: string[] = [];
+  await page.route('**/api/v1/**', (route) => {
+    unexpectedRequests.push(route.request().url());
+    return route.fulfill({ status: 501, json: { message: 'Unmocked API request' } });
+  });
+  await page.route('**/api/v1/configurations/name/enable-business-date**', (route) =>
+    route.fulfill({ json: { name: 'enable-business-date', enabled: true } }),
+  );
+  await page.route(/\/api\/v1\/(?:loans|savingsaccounts|accounttransfers)(?:\?|$)/, (route) =>
+    route.fulfill({ json: { pageItems: [], totalFilteredRecords: 0 } }),
+  );
+  await page.route('**/api/v1/userdetails**', (route) =>
+    route.fulfill({ json: { username: 'mifos', officeId: 1, officeName: 'Head Office' } }),
+  );
+  await page.route('**/api/v1/loans/due**', (route) =>
+    route.fulfill({ json: { pageItems: [], totalFilteredRecords: 0 } }),
+  );
+  await page.route('**/api/v1/runreports/**', (route) =>
+    route.fulfill({ json: { columnHeaders: [], data: [] } }),
+  );
   await page.route('**/config.json*', async (route) => {
     await route.fulfill({
       status: 200,
@@ -97,12 +117,29 @@ async function signIn(page: Page): Promise<void> {
     });
   });
 
+  await page.route('**/api/v1/accounttransfers/template**', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const clientId = Number(params.get('fromClientId'));
+    return route.fulfill({
+      json: {
+        fromOfficeOptions: [{ id: 1, name: 'Head Office' }],
+        toOfficeOptions: [{ id: 1, name: 'Head Office' }],
+        fromAccountTypeOptions: [{ id: 2, value: 'Savings Account' }],
+        toAccountTypeOptions: [{ id: 2, value: 'Savings Account' }],
+        fromAccountOptions: clientId
+          ? [{ id: clientId * 100, accountNo: `S${clientId}`, productName: 'Basic' }]
+          : [],
+      },
+    });
+  });
+
   await page.goto('/login');
   await page.locator('#tenantId').fill('default');
   await page.locator('#username').fill('mifos');
   await page.locator('#password').fill('password');
   await page.getByRole('button', { name: 'Sign In' }).click();
   await expect(page).toHaveURL('/dashboard');
+  return unexpectedRequests;
 }
 
 for (const { path, picker } of [
@@ -110,8 +147,9 @@ for (const { path, picker } of [
   { path: '/transfers/standing-instructions/create', picker: 'instruction' },
 ]) {
   test(`${path} can pick a client beyond the first page`, async ({ page }) => {
-    await signIn(page);
+    const unexpectedRequests = await signIn(page);
     await page.goto(path);
+    await expect(page).toHaveURL(path);
     const trigger = page.getByTestId(`${picker}-from-client-select`);
     await trigger.click();
 
@@ -121,9 +159,18 @@ for (const { path, picker } of [
     await expect(modal.getByTestId('searchable-select-option-25')).toHaveCount(0);
 
     await modal.locator('[data-testid="searchable-select-search"] input').fill('Client 25');
-    const accounts = page.waitForRequest('**/api/v1/clients/25/accounts**');
-    await modal.getByTestId('searchable-select-option-25').click();
-    await accounts;
+    await expect(modal.locator('[data-testid^="searchable-select-option-"]')).toHaveCount(1);
+    await Promise.all([
+      page.waitForRequest((request) =>
+        picker === 'transfer'
+          ? request.url().includes('/accounttransfers/template') &&
+            new URL(request.url()).searchParams.get('fromClientId') === '25'
+          : request.url().includes('/clients/25/accounts'),
+      ),
+      modal.getByTestId('searchable-select-option-25').click(),
+    ]);
     await expect(trigger).toContainText('Client 25 (000025)');
+    await expect(page).toHaveURL(path);
+    expect(unexpectedRequests).toEqual([]);
   });
 }
