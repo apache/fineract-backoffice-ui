@@ -199,7 +199,14 @@ test.describe('an active fixed deposit account', () => {
     await page.locator('ion-popover ion-radio').first().click();
     await page.keyboard.press('Escape');
 
+    const closureResponse = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        new URL(response.url()).searchParams.get('command') === 'prematureClose',
+    );
     await dialog.locator('[data-testid="deposit-closure-confirm"]').click();
+    const closed = await closureResponse;
+    expect(closed.ok(), await closed.text()).toBe(true);
 
     await expect(page.getByTestId('deposit-status')).toContainText('Premature Closed', {
       timeout: 20_000,
