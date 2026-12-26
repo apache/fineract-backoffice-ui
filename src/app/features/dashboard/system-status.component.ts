@@ -658,7 +658,6 @@ export class SystemStatusComponent implements OnInit {
       const closed = (loanClosed?.['totalFilteredRecords'] as number) || 0;
 
       this.activeLoans.set(active);
-      this.pendingLoansCount.set(pending);
       this.loanChartData.set([
         { label: 'COMMON.ACTIVE', value: active, color: '#2ecc71' },
         { label: 'COMMON.PENDING', value: pending, color: '#f39c12' },
@@ -703,6 +702,7 @@ export class SystemStatusComponent implements OnInit {
       .subscribe((data) => {
         if (data?.pageItems) {
           this.pendingLoans.set(Array.from(data.pageItems as unknown as Record<string, unknown>[]));
+          this.pendingLoansCount.set(data.totalFilteredRecords ?? 0);
         }
       });
   }

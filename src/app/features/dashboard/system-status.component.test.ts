@@ -212,6 +212,20 @@ describe('SystemStatusComponent', () => {
       expect(component.pendingLoans()).toHaveLength(50);
       expect(trend('loans')?.textContent).toContain('137');
     });
+
+    it('still counts the pending loans when another metric request fails', () => {
+      for (const call of httpMock.match(() => true)) {
+        if (call.cancelled) continue;
+        if (call.request.url.endsWith('/clients')) {
+          call.flush(null, { status: 500, statusText: 'Server Error' });
+        } else {
+          call.flush({ totalFilteredRecords: 137, pageItems: [{ id: 1 }] });
+        }
+      }
+      fixture.detectChanges();
+
+      expect(trend('loans')?.textContent).toContain('137');
+    });
   });
 
   it('translates dashboard chart labels', () => {
