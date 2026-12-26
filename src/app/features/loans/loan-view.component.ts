@@ -17,6 +17,8 @@
  * under the License.
  */
 
+import { ButtonComponent } from '../../ui/button/button.component';
+import { HasPermissionDirective } from '../../shared/directives/has-permission.directive';
 import {
   Component,
   OnInit,
@@ -251,6 +253,8 @@ export function toEditableDate(value: unknown): string {
   selector: 'app-loan-view',
   standalone: true,
   imports: [
+    HasPermissionDirective,
+    ButtonComponent,
     RouterModule,
     TranslatePipe,
     CdkTableModule,
@@ -708,6 +712,20 @@ export function toEditableDate(value: unknown): string {
                           <ion-icon slot="start" name="cash-outline"></ion-icon>
                           <ion-label>{{ 'LOANS.ACTIONS.REFUND_BY_CASH' | appTranslate }}</ion-label>
                         </ion-item>
+                        @if (loan()?.clientId) {
+                          <app-button
+                            type="button"
+                            emphasis="quiet"
+                            data-testid="loan-refund-by-transfer-action"
+                            *appHasPermission="
+                              ['READ_ACCOUNTTRANSFER', 'REFUNDBYTRANSFER_ACCOUNTTRANSFER'];
+                              matchAll: true
+                            "
+                            [link]="['/loans', loanId(), 'refund-by-transfer']"
+                          >
+                            {{ 'TRANSFERS.REFUND.TITLE' | appTranslate }}
+                          </app-button>
+                        }
                       }
 
                       <ion-item
