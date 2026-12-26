@@ -79,6 +79,18 @@ export const LOANS_ROUTES: Routes = [
     loadComponent: () => import('./loan-form.component').then((m) => m.LoanFormComponent),
   },
   {
+    path: ':loanId/refund-by-transfer',
+    canActivate: [authGuard, permissionGuard],
+    data: {
+      permissions: ['READ_LOAN', 'READ_ACCOUNTTRANSFER', 'REFUNDBYTRANSFER_ACCOUNTTRANSFER'],
+      permissionsMatchAll: true,
+    },
+    loadComponent: () =>
+      import('../transfers/loan-refund-transfer.component').then(
+        (m) => m.LoanRefundTransferComponent,
+      ),
+  },
+  {
     path: 'view/:id',
     canActivate: [authGuard, permissionGuard],
     data: { permissions: 'READ_LOAN' },

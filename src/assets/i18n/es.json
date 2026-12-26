@@ -2902,7 +2902,19 @@
     "CURRENCY": "Moneda",
     "AMOUNT": "Importe",
     "DATE": "Fecha",
-    "DESCRIPTION": "Descripción"
+    "DESCRIPTION": "Descripción",
+    "REFUND": {
+      "TITLE": "Reembolso por transferencia",
+      "INTRO": "Devuelva el pago anticipado del préstamo a la cuenta de ahorro del mismo prestatario.",
+      "AVAILABLE": "Pago anticipado disponible",
+      "LOAD_ERROR": "No se pudieron cargar los datos del reembolso.",
+      "UNAVAILABLE": "Este préstamo no tiene un anticipo reembolsable o una cuenta de ahorro válida.",
+      "INVALID_AMOUNT": "Introduzca un importe positivo dentro del saldo disponible y la precisión de la moneda.",
+      "SAVE_ERROR": "No se confirmó el reembolso. Revise las transacciones del préstamo y del ahorro antes de actualizar y volver a intentarlo.",
+      "REVIEW": "Revisar reembolso",
+      "CONFIRM": "Confirmar reembolso",
+      "SUCCESS": "Reembolso transferido al ahorro."
+    }
   },
   "ASSET_OWNERS": {
     "TITLE": "Propietarios externos de activos",

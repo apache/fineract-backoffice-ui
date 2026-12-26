@@ -3024,7 +3024,19 @@
     "CURRENCY": "Currency",
     "AMOUNT": "Amount",
     "DATE": "Date",
-    "DESCRIPTION": "Description"
+    "DESCRIPTION": "Description",
+    "REFUND": {
+      "TITLE": "Refund by transfer",
+      "INTRO": "Return a loan’s advance payment to the same borrower’s savings account.",
+      "AVAILABLE": "Available advance payment",
+      "LOAD_ERROR": "The refund details could not be loaded.",
+      "UNAVAILABLE": "This loan has no refundable advance payment or no eligible savings account.",
+      "INVALID_AMOUNT": "Enter a positive amount within the available balance and currency precision.",
+      "SAVE_ERROR": "The refund was not confirmed. Check the loan and savings transactions before refreshing and trying again.",
+      "REVIEW": "Review refund",
+      "CONFIRM": "Confirm refund",
+      "SUCCESS": "Refund transferred to savings."
+    }
   },
   "ASSET_OWNERS": {
     "TITLE": "External Asset Owners",
