@@ -38,6 +38,7 @@ import { DateFieldComponent } from './date-field.component';
         pickerId="host-picker"
         [clearable]="clearable()"
         [max]="max()"
+        [showError]="showError()"
         name="openingDate"
         [ngModel]="value()"
         (ngModelChange)="value.set($event)"
@@ -49,6 +50,7 @@ class HostComponent {
   readonly value = signal<string | null>(null);
   readonly clearable = signal(true);
   readonly max = signal('');
+  readonly showError = signal(false);
 }
 
 describe('DateFieldComponent', () => {
@@ -88,6 +90,30 @@ describe('DateFieldComponent', () => {
     const button = query('ion-datetime-button');
     expect(button.getAttribute('aria-labelledby')).toBe(label.id);
     expect(label.id).not.toBe('');
+  });
+
+  it('marks the native button invalid only while an error is showing', async () => {
+    const invalid = () =>
+      query('ion-datetime-button')
+        .shadowRoot?.querySelector('button')
+        ?.getAttribute('aria-invalid');
+    await vi.waitFor(() => expect(invalid()).toBeNull());
+
+    host.showError.set(true);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(invalid()).toBe('true'));
+
+    host.showError.set(false);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(invalid()).toBeNull());
+  });
+
+  it('describes the picker button with the error', () => {
+    host.showError.set(true);
+    fixture.detectChanges();
+
+    const id = query('ion-datetime-button').getAttribute('aria-describedby');
+    expect(document.getElementById(id)?.textContent?.trim()).toBe('COMMON.REQUIRED');
   });
 
   it('marks a required field', () => {

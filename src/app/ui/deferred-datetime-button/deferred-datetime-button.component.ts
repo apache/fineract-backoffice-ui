@@ -17,18 +17,10 @@
  * under the License.
  */
 
-import {
-  Component,
-  Directive,
-  ElementRef,
-  InjectionToken,
-  inject,
-  input,
-  afterNextRender,
-  DestroyRef,
-} from '@angular/core';
+import { Component, Directive, ElementRef, InjectionToken, inject, input } from '@angular/core';
 import { IonDatetimeButton } from '@ionic/angular/standalone';
 import { createPickersReady } from '../../shared/utils/pickers-ready';
+import { NativeControlAriaDirective } from '../native-control-aria/native-control-aria.directive';
 
 const DATETIME_TARGET_ID = new InjectionToken<string>('DATETIME_TARGET_ID');
 
@@ -44,32 +36,6 @@ export class StampDatetimeDirective {
   constructor() {
     const host = inject(ElementRef<HTMLElement>).nativeElement;
     host.setAttribute('datetime', inject(DATETIME_TARGET_ID));
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      const id = host.getAttribute('aria-labelledby');
-      const label = id && host.ownerDocument.getElementById(id);
-      const root = host.shadowRoot;
-      if (!label || !root) return;
-
-      // Ionic renders the focusable button asynchronously inside its shadow root.
-      // ID references cannot cross that boundary. Include the button itself so the
-      // translated field label and the current date are both announced.
-      const connect = () => {
-        const button = root.querySelector('button[part~="native"]');
-        if (!button) return false;
-        if ('ariaLabelledByElements' in button) {
-          button.ariaLabelledByElements = [label, button];
-          host.removeAttribute('aria-labelledby');
-        }
-        return true;
-      };
-      if (connect()) return;
-      const observer = new MutationObserver(() => {
-        if (connect()) observer.disconnect();
-      });
-      observer.observe(root, { childList: true, subtree: true });
-      destroyRef.onDestroy(() => observer.disconnect());
-    });
   }
 }
 
@@ -90,7 +56,7 @@ export class StampDatetimeDirective {
 @Component({
   selector: 'app-deferred-datetime-button',
   standalone: true,
-  imports: [IonDatetimeButton, StampDatetimeDirective],
+  imports: [IonDatetimeButton, NativeControlAriaDirective, StampDatetimeDirective],
   providers: [
     {
       provide: DATETIME_TARGET_ID,
@@ -101,8 +67,11 @@ export class StampDatetimeDirective {
     @if (pickersReady()) {
       <ion-datetime-button
         appStampDatetime
+        appNativeControlAria
         [disabled]="disabled()"
         [attr.aria-labelledby]="ariaLabelledby() || null"
+        [attr.aria-describedby]="ariaDescribedby() || null"
+        [invalid]="invalid()"
       >
         @if (placeholder()) {
           <span slot="date-target">{{ placeholder() }}</span>
@@ -131,6 +100,10 @@ export class DeferredDatetimeButtonComponent {
    * show. `app-date-field` passes the id of the label it renders.
    */
   readonly ariaLabelledby = input('');
+  /** Id of the element holding this field's error. It may be empty, but has to stay rendered. */
+  readonly ariaDescribedby = input('');
+  /** Whether the date is currently being reported as wrong. */
+  readonly invalid = input<boolean | null>(false);
 
   /**
    * Text to show on the button instead of a date, already translated.
