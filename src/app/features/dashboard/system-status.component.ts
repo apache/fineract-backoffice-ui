@@ -114,8 +114,8 @@ import {
                   </div>
                 } @else {
                   <div class="widget-value">{{ activeLoans() }}</div>
-                  <div class="widget-trend" [class.highlight]="pendingLoans().length > 0">
-                    {{ pendingLoans().length }} {{ 'DASHBOARD.PENDING_APPROVALS' | appTranslate }}
+                  <div class="widget-trend" [class.highlight]="pendingLoansCount() > 0">
+                    {{ pendingLoansCount() }} {{ 'DASHBOARD.PENDING_APPROVALS' | appTranslate }}
                   </div>
                 }
               </ion-card-content>
@@ -563,6 +563,8 @@ export class SystemStatusComponent implements OnInit {
   readonly activeLoans = signal(0);
   readonly savingsCount = signal(0);
 
+  readonly pendingLoansCount = signal(0);
+  /** The first pending loans, for the approvals list. `pendingLoansCount` is how many there are. */
   readonly pendingLoans = signal<Record<string, unknown>[]>([]);
   readonly pendingSavings = signal<Record<string, unknown>[]>([]);
 
@@ -700,6 +702,7 @@ export class SystemStatusComponent implements OnInit {
       .subscribe((data) => {
         if (data?.pageItems) {
           this.pendingLoans.set(Array.from(data.pageItems as unknown as Record<string, unknown>[]));
+          this.pendingLoansCount.set(data.totalFilteredRecords ?? 0);
         }
       });
   }
