@@ -43,7 +43,6 @@ import {
   ClientService,
   StandingInstructionCreationRequest,
   GetOfficesResponse,
-  GetClientsPageItemsResponse,
   GetStandingInstructionsStandingInstructionIdResponse,
 } from '../../api';
 import {
@@ -52,7 +51,9 @@ import {
   FINERACT_LOCALE,
   formatArrayDate,
 } from '../../core/utils/date-formatter';
+import { createClientSearch } from '../../shared/utils/client-search';
 import { createPickersReady } from '../../shared/utils/pickers-ready';
+import { SearchableSelectComponent } from '../../ui/searchable-select/searchable-select.component';
 
 export interface MiniAccount {
   id: number;
@@ -86,6 +87,7 @@ interface StandingInstructionFormState {
   imports: [
     FormsModule,
     TranslatePipe,
+    SearchableSelectComponent,
     IonButton,
     IonInput,
     IonItem,
@@ -148,20 +150,20 @@ interface StandingInstructionFormState {
 
                 <ion-item fill="outline">
                   <ion-label position="stacked">{{ 'COMMON.CLIENT' | appTranslate }}</ion-label>
-                  <ion-select
-                    [attr.aria-label]="'COMMON.CLIENT' | appTranslate"
-                    interface="popover"
+                  <app-searchable-select
+                    [ariaLabel]="'COMMON.CLIENT' | appTranslate"
                     name="fromClientId"
                     [(ngModel)]="request.fromClientId"
-                    (ionChange)="onClientChange('from')"
+                    (ngModelChange)="onClientChange('from')"
                     required
-                  >
-                    @for (client of fromClients(); track client.id) {
-                      <ion-select-option [value]="client.id">{{
-                        client.displayName
-                      }}</ion-select-option>
-                    }
-                  </ion-select>
+                    testId="instruction-from-client-select"
+                    [serverSearch]="true"
+                    [options]="fromClients.options()"
+                    [total]="fromClients.total()"
+                    [loading]="fromClients.loading()"
+                    (searchChange)="fromClients.search(request.fromOfficeId, $event)"
+                    [valueLabel]="fromClientName()"
+                  />
                 </ion-item>
 
                 <ion-item fill="outline">
@@ -226,20 +228,20 @@ interface StandingInstructionFormState {
 
                 <ion-item fill="outline">
                   <ion-label position="stacked">{{ 'COMMON.CLIENT' | appTranslate }}</ion-label>
-                  <ion-select
-                    [attr.aria-label]="'COMMON.CLIENT' | appTranslate"
-                    interface="popover"
+                  <app-searchable-select
+                    [ariaLabel]="'COMMON.CLIENT' | appTranslate"
                     name="toClientId"
                     [(ngModel)]="request.toClientId"
-                    (ionChange)="onClientChange('to')"
+                    (ngModelChange)="onClientChange('to')"
                     required
-                  >
-                    @for (client of toClients(); track client.id) {
-                      <ion-select-option [value]="client.id">{{
-                        client.displayName
-                      }}</ion-select-option>
-                    }
-                  </ion-select>
+                    testId="instruction-to-client-select"
+                    [serverSearch]="true"
+                    [options]="toClients.options()"
+                    [total]="toClients.total()"
+                    [loading]="toClients.loading()"
+                    (searchChange)="toClients.search(request.toOfficeId, $event)"
+                    [valueLabel]="toClientName()"
+                  />
                 </ion-item>
 
                 <ion-item fill="outline">
@@ -516,8 +518,10 @@ export class StandingInstructionFormComponent implements OnInit {
   isEditMode = false;
   instructionId?: number;
   readonly offices = signal<GetOfficesResponse[]>([]);
-  readonly fromClients = signal<GetClientsPageItemsResponse[]>([]);
-  readonly toClients = signal<GetClientsPageItemsResponse[]>([]);
+  readonly fromClients = createClientSearch();
+  readonly toClients = createClientSearch();
+  readonly fromClientName = signal('');
+  readonly toClientName = signal('');
   readonly fromAccounts = signal<MiniAccount[]>([]);
   readonly toAccounts = signal<MiniAccount[]>([]);
 
@@ -559,8 +563,6 @@ export class StandingInstructionFormComponent implements OnInit {
       if (!this.isEditMode && data.length > 0) {
         this.request.fromOfficeId = data[0].id?.toString();
         this.request.toOfficeId = data[0].id?.toString();
-        this.loadClients('from');
-        this.loadClients('to');
       }
     });
   }
@@ -571,8 +573,8 @@ export class StandingInstructionFormComponent implements OnInit {
       .subscribe((data: GetStandingInstructionsStandingInstructionIdResponse) => {
         this.populateRequest(data);
         this.populateDates(data);
-        this.loadClients('from');
-        this.loadClients('to');
+        this.fromClientName.set(data.fromClient?.displayName ?? '');
+        this.toClientName.set(data.toClient?.displayName ?? '');
       });
   }
 
@@ -613,36 +615,6 @@ export class StandingInstructionFormComponent implements OnInit {
     if (type === 'from') this.request.fromClientId = undefined;
     else this.request.toClientId = undefined;
     this.clearAccount(type);
-    this.loadClients(type);
-  }
-
-  private loadClients(type: 'from' | 'to'): void {
-    const officeIdStr = type === 'from' ? this.request.fromOfficeId : this.request.toOfficeId;
-    const officeId = officeIdStr ? Number(officeIdStr) : undefined;
-    if (!officeId) return;
-    this.clientService
-      .getClients(
-        officeId,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-      )
-      .subscribe((data) => {
-        if (type === 'from') {
-          this.fromClients.set(Array.from(data.pageItems || []));
-        } else {
-          this.toClients.set(Array.from(data.pageItems || []));
-        }
-      });
   }
 
   onClientChange(type: 'from' | 'to'): void {

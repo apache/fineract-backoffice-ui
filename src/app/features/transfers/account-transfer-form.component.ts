@@ -47,14 +47,15 @@ import {
   ClientService,
   AccountTransferRequest,
   GetOfficesResponse,
-  GetClientsPageItemsResponse,
 } from '../../api';
 import {
   formatDateToFineract,
   FINERACT_DATE_FORMAT,
   FINERACT_LOCALE,
 } from '../../core/utils/date-formatter';
+import { createClientSearch } from '../../shared/utils/client-search';
 import { createPickersReady } from '../../shared/utils/pickers-ready';
+import { SearchableSelectComponent } from '../../ui/searchable-select/searchable-select.component';
 
 export interface MiniAccount {
   id: number;
@@ -68,6 +69,7 @@ export interface MiniAccount {
   imports: [
     FormsModule,
     TranslatePipe,
+    SearchableSelectComponent,
     IonCard,
     IonCardHeader,
     IonCardTitle,
@@ -148,30 +150,29 @@ export interface MiniAccount {
                         >{{ 'COMMON.CLIENT' | appTranslate
                         }}<span class="required-marker" aria-hidden="true">*</span></ion-label
                       >
-                      <ion-select
-                        [attr.aria-label]="'COMMON.CLIENT' | appTranslate"
-                        interface="popover"
+                      <app-searchable-select
+                        [ariaLabel]="'COMMON.CLIENT' | appTranslate"
                         name="fromClientId"
                         #fromClientIdModel="ngModel"
                         [(ngModel)]="request.fromClientId"
-                        (ionChange)="onClientChange('from')"
+                        (ngModelChange)="onClientChange('from')"
                         (ionBlur)="fromClientIdModel.control.markAsTouched()"
                         required
-                        id="transfer-from-client-select"
-                        data-testid="transfer-from-client-select"
-                        [attr.aria-invalid]="fromClientIdModel.invalid && fromClientIdModel.touched"
-                        [attr.aria-describedby]="
+                        testId="transfer-from-client-select"
+                        [serverSearch]="true"
+                        [options]="fromClients.options()"
+                        [total]="fromClients.total()"
+                        [loading]="fromClients.loading()"
+                        (searchChange)="fromClients.search(request.fromOfficeId, $event)"
+                        [valueLabel]="fromClientName()"
+                        triggerId="transfer-from-client-select"
+                        [ariaInvalid]="!!(fromClientIdModel.invalid && fromClientIdModel.touched)"
+                        [ariaDescribedby]="
                           fromClientIdModel.invalid && fromClientIdModel.touched
                             ? 'transfer-from-client-error'
                             : null
                         "
-                      >
-                        @for (client of fromClients(); track client.id) {
-                          <ion-select-option [value]="client.id">{{
-                            client.displayName
-                          }}</ion-select-option>
-                        }
-                      </ion-select>
+                      />
                     </ion-item>
                     @if (fromClientIdModel.invalid && fromClientIdModel.touched) {
                       <ion-note
@@ -322,30 +323,28 @@ export interface MiniAccount {
                         >{{ 'COMMON.CLIENT' | appTranslate
                         }}<span class="required-marker" aria-hidden="true">*</span></ion-label
                       >
-                      <ion-select
-                        [attr.aria-label]="'COMMON.CLIENT' | appTranslate"
-                        interface="popover"
+                      <app-searchable-select
+                        [ariaLabel]="'COMMON.CLIENT' | appTranslate"
                         name="toClientId"
                         #toClientIdModel="ngModel"
                         [(ngModel)]="request.toClientId"
-                        (ionChange)="onClientChange('to')"
+                        (ngModelChange)="onClientChange('to')"
                         (ionBlur)="toClientIdModel.control.markAsTouched()"
                         required
-                        id="transfer-to-client-select"
-                        data-testid="transfer-to-client-select"
-                        [attr.aria-invalid]="toClientIdModel.invalid && toClientIdModel.touched"
-                        [attr.aria-describedby]="
+                        testId="transfer-to-client-select"
+                        [serverSearch]="true"
+                        [options]="toClients.options()"
+                        [total]="toClients.total()"
+                        [loading]="toClients.loading()"
+                        (searchChange)="toClients.search(request.toOfficeId, $event)"
+                        triggerId="transfer-to-client-select"
+                        [ariaInvalid]="!!(toClientIdModel.invalid && toClientIdModel.touched)"
+                        [ariaDescribedby]="
                           toClientIdModel.invalid && toClientIdModel.touched
                             ? 'transfer-to-client-error'
                             : null
                         "
-                      >
-                        @for (client of toClients(); track client.id) {
-                          <ion-select-option [value]="client.id">{{
-                            client.displayName
-                          }}</ion-select-option>
-                        }
-                      </ion-select>
+                      />
                     </ion-item>
                     @if (toClientIdModel.invalid && toClientIdModel.touched) {
                       <ion-note
@@ -623,8 +622,10 @@ export class AccountTransferFormComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   readonly offices = signal<GetOfficesResponse[]>([]);
-  readonly fromClients = signal<GetClientsPageItemsResponse[]>([]);
-  readonly toClients = signal<GetClientsPageItemsResponse[]>([]);
+  readonly fromClients = createClientSearch();
+  readonly toClients = createClientSearch();
+  /** Name of the client passed in the link. */
+  readonly fromClientName = signal('');
   readonly fromAccounts = signal<MiniAccount[]>([]);
   readonly toAccounts = signal<MiniAccount[]>([]);
 
@@ -652,6 +653,9 @@ export class AccountTransferFormComponent implements OnInit {
     if (queryParams['fromClientId']) {
       this.request.fromClientId = queryParams['fromClientId']?.toString();
       this.onClientChange('from');
+      this.clientService
+        .getClientsClientId(Number(this.request.fromClientId))
+        .subscribe((client) => this.fromClientName.set(client.displayName ?? ''));
     }
     if (queryParams['fromAccountId'])
       this.request.fromAccountId = queryParams['fromAccountId']?.toString();
@@ -662,11 +666,9 @@ export class AccountTransferFormComponent implements OnInit {
       this.offices.set(data);
       if (!this.request.fromOfficeId && data.length > 0) {
         this.request.fromOfficeId = data[0].id?.toString();
-        this.loadClients('from');
       }
       if (!this.request.toOfficeId && data.length > 0) {
         this.request.toOfficeId = data[0].id?.toString();
-        this.loadClients('to');
       }
     });
   }
@@ -675,35 +677,6 @@ export class AccountTransferFormComponent implements OnInit {
     if (type === 'from') this.request.fromClientId = undefined;
     else this.request.toClientId = undefined;
     this.clearAccount(type);
-    this.loadClients(type);
-  }
-
-  private loadClients(type: 'from' | 'to'): void {
-    const officeIdStr = type === 'from' ? this.request.fromOfficeId : this.request.toOfficeId;
-    const officeId = officeIdStr ? Number(officeIdStr) : undefined;
-    this.clientService
-      .getClients(
-        officeId,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-      )
-      .subscribe((data) => {
-        if (type === 'from') {
-          this.fromClients.set(Array.from(data.pageItems || []));
-        } else {
-          this.toClients.set(Array.from(data.pageItems || []));
-        }
-      });
   }
 
   onClientChange(type: 'from' | 'to'): void {

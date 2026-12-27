@@ -17,7 +17,16 @@
  * under the License.
  */
 
-import { Component, ElementRef, computed, forwardRef, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  forwardRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import {
   IonButtons,
@@ -87,6 +96,8 @@ export interface SearchableSelectOption {
       [attr.id]="triggerId() || null"
       [attr.data-testid]="testId() || null"
       [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-invalid]="ariaInvalid()"
+      [attr.aria-describedby]="ariaDescribedby() || null"
       aria-haspopup="dialog"
       [attr.aria-expanded]="isOpen()"
       [disabled]="isDisabled()"
@@ -137,7 +148,7 @@ export interface SearchableSelectOption {
               </ion-item>
             } @empty {
               <ion-item lines="none" data-testid="searchable-select-empty">
-                {{ 'COMMON.NO_RESULTS_FOUND' | appTranslate }}
+                {{ (loading() ? 'COMMON.LOADING' : 'COMMON.NO_RESULTS_FOUND') | appTranslate }}
               </ion-item>
             }
           </ion-list>
@@ -206,6 +217,21 @@ export class SearchableSelectComponent implements ControlValueAccessor {
    * existing `ion-select` call site does.
    */
   readonly disabled = input(false);
+  readonly ariaInvalid = input<boolean>();
+  readonly ariaDescribedby = input<string | null>();
+
+  /**
+   * For lists too long to load at once: the caller answers `searchChange` with new `options`, and
+   * they are shown as they are, without filtering them again here.
+   */
+  readonly serverSearch = input(false);
+  /** With `serverSearch`: how many records match, when `options` holds only the first of them. */
+  readonly total = input<number>();
+  readonly loading = input(false);
+  /** Name of the current value, for a value that was not picked here and is not in `options`. */
+  readonly valueLabel = input<string>('');
+  /** The search term, and an empty one each time the picker is opened. */
+  readonly searchChange = output<string>();
 
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -214,22 +240,26 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   readonly searchTerm = signal('');
   readonly selectedValue = signal<SearchableSelectValue | undefined>(undefined);
+  /** Keeps the picked label when a later server search no longer returns that option. */
+  private readonly picked = signal<SearchableSelectOption | undefined>(undefined);
 
   readonly filteredOptions = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     const all = this.options();
-    if (!term) return all;
+    if (!term || this.serverSearch()) return all;
     return all.filter((option) => option.label.toLowerCase().includes(term));
   });
 
   readonly selectedLabel = computed(() => {
     const value = this.selectedValue();
     if (value === undefined || value === null) return '';
-    return this.options().find((option) => option.value === value)?.label ?? '';
+    const picked = this.picked();
+    if (picked?.value === value) return picked.label;
+    return this.options().find((option) => option.value === value)?.label ?? this.valueLabel();
   });
 
   readonly resultCountLabel = computed(() => {
-    const count = this.filteredOptions().length;
+    const count = this.total() ?? this.filteredOptions().length;
     return this.i18n.translate('COMMON.RESULTS_FOUND', { count });
   });
 
@@ -258,6 +288,7 @@ export class SearchableSelectComponent implements ControlValueAccessor {
     if (this.isDisabled()) return;
     this.searchTerm.set('');
     this.isOpen.set(true);
+    this.searchChange.emit('');
   }
 
   cancel(): void {
@@ -265,6 +296,7 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   }
 
   select(option: SearchableSelectOption): void {
+    this.picked.set(option);
     this.selectedValue.set(option.value);
     this.onChange(option.value);
     this.isOpen.set(false);
@@ -272,6 +304,7 @@ export class SearchableSelectComponent implements ControlValueAccessor {
 
   onSearch(term: string | null | undefined): void {
     this.searchTerm.set(term ?? '');
+    this.searchChange.emit(term ?? '');
   }
 
   /**

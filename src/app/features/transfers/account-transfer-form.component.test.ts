@@ -20,11 +20,13 @@
 import { createSpyObj, SpyObj } from '../../testing/mocks';
 import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { AccountTransferFormComponent } from './account-transfer-form.component';
 import { AccountTransfersService, OfficesService, ClientService } from '../../api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, throwError, Observable, Subject } from 'rxjs';
 import { provideTranslateTesting } from '../../testing/i18n-testing';
+import { provideIonicTesting } from '../../testing/ionic-testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 describe('AccountTransferFormComponent', () => {
@@ -35,11 +37,19 @@ describe('AccountTransferFormComponent', () => {
   let clientServiceSpy: SpyObj<ClientService>;
   let routerSpy: SpyObj<Router>;
   let activatedRouteQueryParams: Record<string, string>;
+  const openPicker = (side: 'from' | 'to') =>
+    fixture.debugElement
+      .query(By.css(`app-searchable-select[name="${side}ClientId"]`))
+      .componentInstance.open();
 
   beforeEach(async () => {
     transfersServiceSpy = createSpyObj(['postAccounttransfers']);
     officesServiceSpy = createSpyObj(['getOffices']);
-    clientServiceSpy = createSpyObj(['getClients', 'getClientsClientIdAccounts']);
+    clientServiceSpy = createSpyObj([
+      'getClients',
+      'getClientsClientId',
+      'getClientsClientIdAccounts',
+    ]);
     routerSpy = createSpyObj(['navigate']);
 
     officesServiceSpy.getOffices.mockReturnValue(
@@ -47,6 +57,9 @@ describe('AccountTransferFormComponent', () => {
     );
     clientServiceSpy.getClients.mockReturnValue(
       of({ pageItems: [{ id: 10, displayName: 'John Doe' }] }) as unknown as Observable<never>,
+    );
+    clientServiceSpy.getClientsClientId.mockReturnValue(
+      of({ id: 10, displayName: 'John Doe' }) as unknown as Observable<never>,
     );
     clientServiceSpy.getClientsClientIdAccounts.mockReturnValue(
       of({
@@ -66,6 +79,7 @@ describe('AccountTransferFormComponent', () => {
       imports: [AccountTransferFormComponent],
       providers: [
         ...provideTranslateTesting(),
+        provideIonicTesting(),
         { provide: AccountTransfersService, useValue: transfersServiceSpy },
         { provide: OfficesService, useValue: officesServiceSpy },
         { provide: ClientService, useValue: clientServiceSpy },
@@ -92,33 +106,19 @@ describe('AccountTransferFormComponent', () => {
 
     expect(component).toBeTruthy();
     expect(officesServiceSpy.getOffices).toHaveBeenCalled();
-    expect(clientServiceSpy.getClients).toHaveBeenCalled();
     expect(clientServiceSpy.getClientsClientIdAccounts).toHaveBeenCalledWith(10);
     expect(component.fromAccounts()).toHaveLength(1);
     expect(component.fromAccounts()[0].id).toBe(22);
   });
 
-  it('should support switching office and loading clients', () => {
+  it('searches the clients of the chosen office when the picker opens', () => {
     fixture.detectChanges();
     component.request.toOfficeId = '1';
     component.onOfficeChange('to');
 
-    expect(clientServiceSpy.getClients).toHaveBeenCalledWith(
-      1,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    );
-    expect(component.toClients()).toHaveLength(1);
+    openPicker('to');
+    expect(clientServiceSpy.getClients.mock.lastCall?.[0]).toBe(1);
+    expect(component.toClients.options()).toEqual([{ value: '10', label: 'John Doe' }]);
   });
 
   it('should load loan accounts when account type changes to loan', () => {
@@ -270,7 +270,7 @@ describe('AccountTransferFormComponent', () => {
       const clientSelect = fixture.nativeElement.querySelector('#transfer-to-client-select')!;
       expect(clientSelect.getAttribute('aria-invalid')).toBe('false');
 
-      clientSelect.dispatchEvent(new CustomEvent('ionBlur'));
+      clientSelect.dispatchEvent(new CustomEvent('ionBlur', { bubbles: true }));
       fixture.detectChanges();
 
       const error = fixture.nativeElement.querySelector('#transfer-to-client-error');
@@ -342,6 +342,10 @@ describe('AccountTransferFormComponent', () => {
 
     expect(component.request.fromClientId).toBe('10');
     expect(component.request.fromAccountId).toBe('22');
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('#transfer-from-client-select').textContent,
+    ).toContain('John Doe');
   });
 
   it('lists loan accounts when the link asks for a loan', () => {
@@ -354,6 +358,13 @@ describe('AccountTransferFormComponent', () => {
   describe('choosing a different client, office or account type', () => {
     /** Picks an option the way Ionic reports it, so the model and the handler both run. */
     const pick = (field: string, value: unknown) => {
+      if (field.endsWith('ClientId')) {
+        fixture.debugElement
+          .query(By.css(`app-searchable-select[name="${field}"]`))
+          .componentInstance.select({ value: String(value), label: `Client ${value}` });
+        fixture.detectChanges();
+        return;
+      }
       const select = fixture.nativeElement.querySelector(`ion-select[name="${CSS.escape(field)}"]`);
       select.value = value;
       select.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));

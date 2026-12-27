@@ -20,11 +20,13 @@
 import { createSpyObj, SpyObj } from '../../testing/mocks';
 import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { StandingInstructionFormComponent } from './standing-instruction-form.component';
 import { StandingInstructionsService, OfficesService, ClientService } from '../../api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Observable, Subject } from 'rxjs';
 import { provideTranslateTesting } from '../../testing/i18n-testing';
+import { provideIonicTesting } from '../../testing/ionic-testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { expectLookedUp } from '../../testing/translated-text';
 
@@ -63,6 +65,7 @@ describe('StandingInstructionFormComponent', () => {
       imports: [StandingInstructionFormComponent],
       providers: [
         ...provideTranslateTesting(),
+        provideIonicTesting(),
         { provide: StandingInstructionsService, useValue: instructionsServiceSpy },
         { provide: OfficesService, useValue: officesServiceSpy },
         { provide: ClientService, useValue: clientServiceSpy },
@@ -93,7 +96,6 @@ describe('StandingInstructionFormComponent', () => {
     it('should create and load initial metadata', () => {
       expect(component).toBeTruthy();
       expect(officesServiceSpy.getOffices).toHaveBeenCalled();
-      expect(clientServiceSpy.getClients).toHaveBeenCalled();
       expect(component.isEditMode).toBe(false);
     });
 
@@ -155,11 +157,11 @@ describe('StandingInstructionFormComponent', () => {
           name: 'Existing SI',
           amount: 250,
           fromOffice: { id: 1 },
-          fromClient: { id: 10 },
+          fromClient: { id: 10, displayName: 'Asha Rao' },
           fromAccountType: { id: 2 },
           fromAccount: { id: 22 },
           toOffice: { id: 1 },
-          toClient: { id: 10 },
+          toClient: { id: 10, displayName: 'Ravi Kumar' },
           toAccountType: { id: 2 },
           toAccount: { id: 22 },
           transferType: { id: 1 },
@@ -181,6 +183,7 @@ describe('StandingInstructionFormComponent', () => {
         imports: [StandingInstructionFormComponent],
         providers: [
           ...provideTranslateTesting(),
+          provideIonicTesting(),
           { provide: StandingInstructionsService, useValue: instructionsServiceSpy },
           { provide: OfficesService, useValue: officesServiceSpy },
           { provide: ClientService, useValue: clientServiceSpy },
@@ -211,6 +214,14 @@ describe('StandingInstructionFormComponent', () => {
       expect(component.request.fromAccountId).toBe('22');
       expect(component.request.toAccountId).toBe('22');
       expect(component.validFrom).toBe('2026-06-16');
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const shown = (side: string) =>
+        fixture.nativeElement.querySelector(
+          `[data-testid="instruction-${CSS.escape(side)}-client-select"]`,
+        ).textContent;
+      expect(shown('from')).toContain('Asha Rao');
+      expect(shown('to')).toContain('Ravi Kumar');
 
       component.onSubmit();
       expect(
@@ -222,6 +233,13 @@ describe('StandingInstructionFormComponent', () => {
   describe('choosing a different client, office or account type', () => {
     /** Picks an option the way Ionic reports it, so the model and the handler both run. */
     const pick = (field: string, value: unknown) => {
+      if (field.endsWith('ClientId')) {
+        fixture.debugElement
+          .query(By.css(`app-searchable-select[name="${field}"]`))
+          .componentInstance.select({ value: String(value), label: `Client ${value}` });
+        fixture.detectChanges();
+        return;
+      }
       const select = fixture.nativeElement.querySelector(`ion-select[name="${CSS.escape(field)}"]`);
       select.value = value;
       select.dispatchEvent(new CustomEvent('ionChange', { detail: { value } }));
