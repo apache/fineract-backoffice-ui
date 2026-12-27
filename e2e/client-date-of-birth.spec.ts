@@ -103,8 +103,8 @@ async function openPersonalDetails(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Next', exact: true }).click();
 }
 
-const dobButton = (page: Page) =>
-  page.locator('ion-datetime-button[datetime="dateOfBirth-picker"]');
+const dobButton = (page: Page) => page.getByRole('button', { name: /^Date of Birth / });
+const emptyDobName = 'Date of Birth Not set';
 const dobPicker = (page: Page) => page.getByTestId('dateOfBirth-picker');
 
 async function chooseToday(page: Page): Promise<void> {
@@ -138,17 +138,13 @@ for (const viewport of [
     }, testInfo) => {
       await signIn(page);
       await openPersonalDetails(page);
-      await expect(
-        dobButton(page).getByRole('button', { name: 'Not set', exact: true }),
-      ).toBeVisible();
+      await expect(dobButton(page)).toHaveAccessibleName(emptyDobName);
       // Merely opening and dismissing a picker must not fabricate a DOB.
       await dobButton(page).click();
       await expect(dobPicker(page)).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(dobPicker(page)).not.toBeVisible();
-      await expect(
-        dobButton(page).getByRole('button', { name: 'Not set', exact: true }),
-      ).toBeVisible();
+      await expect(dobButton(page)).toHaveAccessibleName(emptyDobName);
       await chooseToday(page);
       // Clear after a rejected save, when the request object already contains a DOB.
       let attempts = 0;
@@ -166,9 +162,7 @@ for (const viewport of [
       const clear = page.getByRole('button', { name: 'Clear date of birth', exact: true });
       await expect(clear).toBeVisible();
       await clear.click();
-      await expect(
-        dobButton(page).getByRole('button', { name: 'Not set', exact: true }),
-      ).toBeVisible();
+      await expect(dobButton(page)).toHaveAccessibleName(emptyDobName);
       await expect(page).toHaveURL('/clients/create');
       const size = await page.evaluate(() => ({
         width: innerWidth,
@@ -186,9 +180,7 @@ for (const viewport of [
       await page.locator('ion-select[name="officeId"]').click();
       await page.locator('ion-alert, ion-popover').getByRole('radio').first().click();
       await page.getByRole('button', { name: 'Next', exact: true }).click();
-      await expect(
-        dobButton(page).getByRole('button', { name: 'Not set', exact: true }),
-      ).toBeVisible();
+      await expect(dobButton(page)).toHaveAccessibleName(emptyDobName);
       await dobButton(page).click();
       await expect(dobPicker(page)).toBeVisible();
     });
@@ -199,9 +191,7 @@ for (const viewport of [
       await signIn(page);
       await openPersonalDetails(page);
       await chooseToday(page);
-      await expect(
-        dobButton(page).getByRole('button', { name: 'Not set', exact: true }),
-      ).toHaveCount(0);
+      await expect(dobButton(page)).not.toHaveAccessibleName(emptyDobName);
       await expect(
         page.getByRole('button', { name: 'Clear date of birth', exact: true }),
       ).toBeVisible();
@@ -223,9 +213,7 @@ for (const viewport of [
         await signIn(page, [2026, 5, 15]);
         await openPersonalDetails(page);
         expect(await page.evaluate(() => new Date().getDate())).toBe(16);
-        await expect(
-          dobButton(page).getByRole('button', { name: 'Not set', exact: true }),
-        ).toBeVisible();
+        await expect(dobButton(page)).toHaveAccessibleName(emptyDobName);
         await dobButton(page).click();
         const futureDay = dobPicker(page).getByRole('button', { name: /Saturday, May 16$/ });
         await expect(futureDay).toBeDisabled();

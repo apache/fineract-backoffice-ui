@@ -183,6 +183,19 @@ test.describe('Client form date pickers', () => {
 
     // First client, created in full so the second visit starts from a torn-down form.
     await openCreateForm('Person');
+    const submittedOn = page.getByRole('button', { name: /^Submitted On .*\d{4}/ });
+    await expect(submittedOn).toBeEnabled();
+    await submittedOn.click();
+    await expect(page.getByTestId('submittedOnDate-picker')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('submittedOnDate-picker')).not.toBeVisible();
+    const birthDate = page.getByRole('button', { name: /^Date of Birth/ });
+    await birthDate.click();
+    const birthPicker = page.getByTestId('dateOfBirth-picker');
+    await expect(birthPicker).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(birthPicker).not.toBeVisible();
+
     await page.locator('input[name="firstname"]').fill(`DatePicker${Date.now()}`);
     await page.locator('input[name="lastname"]').fill('E2E');
     await page.getByRole('button', { name: 'Next' }).click();

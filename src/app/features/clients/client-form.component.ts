@@ -17,14 +17,14 @@
  * under the License.
  */
 
+import { DateFieldComponent } from '../../ui/date-field/date-field.component';
 import { FormFieldComponent } from '../../ui/form-field/form-field.component';
-import { Component, OnInit, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
 import { PlatformDateService } from '../../core/services/platform-date.service';
 import { FormsModule } from '@angular/forms';
 import { HelpIconComponent, StepperComponent } from '../../shared';
-import { ButtonComponent } from '../../ui/button/button.component';
 import { I18N, TranslatePipe } from '../../core/adapters';
 import { CreateOfficeDialogComponent } from '../../shared/components/create-office-dialog/create-office-dialog.component';
 import { DialogService } from '../../core/services/dialog.service';
@@ -37,13 +37,8 @@ import {
   IonCardHeader,
   IonCardTitle,
   IonCheckbox,
-  IonDatetime,
-  IonDatetimeButton,
   IonIcon,
   IonInput,
-  IonItem,
-  IonLabel,
-  IonModal,
   IonNote,
   IonSelect,
   IonSelectOption,
@@ -69,16 +64,15 @@ import {
   imports: [
     FormsModule,
     FormFieldComponent,
+    DateFieldComponent,
     TranslatePipe,
     HelpIconComponent,
     StepperComponent,
-    ButtonComponent,
     IonIcon,
     IonButton,
     IonSpinner,
     IonInput,
-    IonItem,
-    IonLabel,
+
     IonCardContent,
     IonCardHeader,
     IonCardTitle,
@@ -86,9 +80,7 @@ import {
     IonSelectOption,
     IonSelect,
     IonCheckbox,
-    IonDatetime,
-    IonDatetimeButton,
-    IonModal,
+
     IonNote,
     TooltipDirective,
   ],
@@ -122,13 +114,12 @@ import {
             >
               <!-- Legal Form -->
               <div class="field">
-                <ion-item fill="outline" [appTooltip]="'HELP.LEGAL_FORM_DESC' | appTranslate">
-                  <ion-label position="stacked">
-                    {{ 'CLIENTS.LEGAL_FORM' | appTranslate }}
-                    <span class="required-marker" aria-hidden="true">*</span>
-                  </ion-label>
+                <app-form-field
+                  label="CLIENTS.LEGAL_FORM"
+                  [required]="true"
+                  [appTooltip]="'HELP.LEGAL_FORM_DESC' | appTranslate"
+                >
                   <ion-select
-                    [attr.aria-label]="'CLIENTS.LEGAL_FORM' | appTranslate"
                     interface="popover"
                     name="legalFormId"
                     #legalFormId="ngModel"
@@ -148,7 +139,7 @@ import {
                       'CLIENTS.ENTITY' | appTranslate
                     }}</ion-select-option>
                   </ion-select>
-                </ion-item>
+                </app-form-field>
                 @if (legalFormId.invalid && legalFormId.touched) {
                   <ion-note
                     color="danger"
@@ -165,13 +156,12 @@ import {
               <!-- Office -->
               <div class="field">
                 <div class="office-field-container">
-                  <ion-item fill="outline" [appTooltip]="'HELP.OFFICE_DESC' | appTranslate">
-                    <ion-label position="stacked">
-                      <span>{{ 'COMMON.OFFICE' | appTranslate }}</span
-                      ><span class="required-marker" aria-hidden="true">*</span>
-                    </ion-label>
+                  <app-form-field
+                    label="COMMON.OFFICE"
+                    [required]="true"
+                    [appTooltip]="'HELP.OFFICE_DESC' | appTranslate"
+                  >
                     <ion-select
-                      [attr.aria-label]="'COMMON.OFFICE' | appTranslate"
                       [placeholder]="'CLIENTS.SELECT_OFFICE' | appTranslate"
                       interface="popover"
                       name="officeId"
@@ -189,7 +179,7 @@ import {
                         <ion-select-option [value]="office.id">{{ office.name }}</ion-select-option>
                       }
                     </ion-select>
-                  </ion-item>
+                  </app-form-field>
                   @if (!isEditMode()) {
                     <ion-button
                       fill="clear"
@@ -236,72 +226,42 @@ import {
               #step2Group="ngModelGroup"
             >
               <div class="field">
-                <ion-item fill="outline" [appTooltip]="'HELP.SUBMITTED_ON_DESC' | appTranslate">
-                  <ion-label position="stacked">
-                    {{ 'COMMON.SUBMITTED_ON' | appTranslate }}
-                    <span class="required-marker" aria-hidden="true">*</span>
-                  </ion-label>
-                  @if (pickersReady()) {
-                    <ion-datetime-button datetime="submittedOnDate-picker"></ion-datetime-button>
-                  }
-                  <ion-modal [keepContentsMounted]="true">
-                    <ng-template>
-                      <ion-datetime
-                        id="submittedOnDate-picker"
-                        data-testid="submittedOnDate-picker"
-                        presentation="date"
-                        name="submittedOnDate"
-                        [ngModel]="submittedOnDate()"
-                        (ngModelChange)="submittedOnDate.set($event)"
-                        required
-                        [disabled]="isEditMode()"
-                      ></ion-datetime>
-                    </ng-template>
-                  </ion-modal>
-                </ion-item>
+                <app-date-field
+                  label="COMMON.SUBMITTED_ON"
+                  [appTooltip]="'HELP.SUBMITTED_ON_DESC' | appTranslate"
+                  pickerId="submittedOnDate-picker"
+                  name="submittedOnDate"
+                  [ngModel]="submittedOnDate()"
+                  (ngModelChange)="submittedOnDate.set($event)"
+                  [required]="true"
+                  [disabled]="isEditMode()"
+                ></app-date-field>
               </div>
 
               <!-- Activation Date -->
               <div class="field">
-                <ion-item fill="outline" [appTooltip]="'HELP.ACTIVATION_DATE_DESC' | appTranslate">
-                  <ion-label position="stacked">
-                    {{ 'COMMON.ACTIVATION_DATE' | appTranslate }}
-                    <span class="required-marker" aria-hidden="true">*</span>
-                  </ion-label>
-                  @if (pickersReady()) {
-                    <ion-datetime-button datetime="activationDate-picker"></ion-datetime-button>
-                  }
-                  <ion-modal [keepContentsMounted]="true">
-                    <ng-template>
-                      <ion-datetime
-                        id="activationDate-picker"
-                        data-testid="activationDate-picker"
-                        presentation="date"
-                        name="activationDate"
-                        [ngModel]="activationDate()"
-                        (ngModelChange)="activationDate.set($event)"
-                        required
-                        [disabled]="isEditMode()"
-                      ></ion-datetime>
-                    </ng-template>
-                  </ion-modal>
-                </ion-item>
+                <app-date-field
+                  label="COMMON.ACTIVATION_DATE"
+                  [appTooltip]="'HELP.ACTIVATION_DATE_DESC' | appTranslate"
+                  pickerId="activationDate-picker"
+                  name="activationDate"
+                  [ngModel]="activationDate()"
+                  (ngModelChange)="activationDate.set($event)"
+                  [required]="true"
+                  [disabled]="isEditMode()"
+                ></app-date-field>
               </div>
 
               <!-- Entity fields -->
               @if (client().legalFormId === 2) {
                 <div class="field full-width">
-                  <ion-item
-                    fill="outline"
+                  <app-form-field
+                    label="CLIENTS.COMPANY_NAME"
+                    [required]="true"
                     [appTooltip]="'HELP.FULL_NAME_DESC' | appTranslate"
                     class="full-width"
                   >
-                    <ion-label position="stacked">
-                      {{ 'CLIENTS.COMPANY_NAME' | appTranslate }}
-                      <span class="required-marker" aria-hidden="true">*</span>
-                    </ion-label>
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.COMPANY_NAME' | appTranslate"
                       name="fullname"
                       #fullname="ngModel"
                       [(ngModel)]="client().fullname"
@@ -312,7 +272,7 @@ import {
                         fullname.invalid && fullname.touched ? 'fullname-error' : null
                       "
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                   @if (fullname.invalid && fullname.touched) {
                     <ion-note
                       color="danger"
@@ -330,13 +290,12 @@ import {
               <!-- Person fields -->
               @if (client().legalFormId === 1) {
                 <div class="field">
-                  <ion-item fill="outline" [appTooltip]="'HELP.FIRST_NAME_DESC' | appTranslate">
-                    <ion-label position="stacked">
-                      {{ 'CLIENTS.FIRST_NAME' | appTranslate }}
-                      <span class="required-marker" aria-hidden="true">*</span>
-                    </ion-label>
+                  <app-form-field
+                    label="CLIENTS.FIRST_NAME"
+                    [required]="true"
+                    [appTooltip]="'HELP.FIRST_NAME_DESC' | appTranslate"
+                  >
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.FIRST_NAME' | appTranslate"
                       name="firstname"
                       #firstname="ngModel"
                       [(ngModel)]="client().firstname"
@@ -347,7 +306,7 @@ import {
                         firstname.invalid && firstname.touched ? 'firstname-error' : null
                       "
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                   @if (firstname.invalid && firstname.touched) {
                     <ion-note
                       color="danger"
@@ -362,26 +321,21 @@ import {
                 </div>
 
                 <div class="field">
-                  <ion-item fill="outline" [appTooltip]="'HELP.MIDDLE_NAME_DESC' | appTranslate">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.MIDDLE_NAME' | appTranslate
-                    }}</ion-label>
-                    <ion-input
-                      [attr.aria-label]="'CLIENTS.MIDDLE_NAME' | appTranslate"
-                      name="middlename"
-                      [(ngModel)]="client().middlename"
-                    ></ion-input>
-                  </ion-item>
+                  <app-form-field
+                    label="CLIENTS.MIDDLE_NAME"
+                    [appTooltip]="'HELP.MIDDLE_NAME_DESC' | appTranslate"
+                  >
+                    <ion-input name="middlename" [(ngModel)]="client().middlename"></ion-input>
+                  </app-form-field>
                 </div>
 
                 <div class="field">
-                  <ion-item fill="outline" [appTooltip]="'HELP.LAST_NAME_DESC' | appTranslate">
-                    <ion-label position="stacked">
-                      {{ 'CLIENTS.LAST_NAME' | appTranslate }}
-                      <span class="required-marker" aria-hidden="true">*</span>
-                    </ion-label>
+                  <app-form-field
+                    label="CLIENTS.LAST_NAME"
+                    [required]="true"
+                    [appTooltip]="'HELP.LAST_NAME_DESC' | appTranslate"
+                  >
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.LAST_NAME' | appTranslate"
                       name="lastname"
                       #lastname="ngModel"
                       [(ngModel)]="client().lastname"
@@ -392,7 +346,7 @@ import {
                         lastname.invalid && lastname.touched ? 'lastname-error' : null
                       "
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                   @if (lastname.invalid && lastname.touched) {
                     <ion-note
                       color="danger"
@@ -407,45 +361,18 @@ import {
                 </div>
 
                 <div class="field">
-                  <ion-item fill="outline" [appTooltip]="'HELP.DATE_OF_BIRTH_DESC' | appTranslate">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.DATE_OF_BIRTH' | appTranslate
-                    }}</ion-label>
-                    @if (pickersReady()) {
-                      <ion-datetime-button datetime="dateOfBirth-picker">
-                        @if (!dateOfBirth()) {
-                          <span slot="date-target">{{
-                            'CLIENTS.DATE_OF_BIRTH_NOT_SET' | appTranslate
-                          }}</span>
-                        }
-                      </ion-datetime-button>
-                    }
-                    <ion-modal [keepContentsMounted]="true">
-                      <ng-template>
-                        <ion-datetime
-                          id="dateOfBirth-picker"
-                          data-testid="dateOfBirth-picker"
-                          presentation="date"
-                          name="dateOfBirth"
-                          [max]="maxDateOfBirth()"
-                          [ngModel]="dateOfBirth()"
-                          (ngModelChange)="dateOfBirth.set($event)"
-                        ></ion-datetime>
-                      </ng-template>
-                    </ion-modal>
-                    @if (!isEditMode() && dateOfBirth()) {
-                      <app-button
-                        type="button"
-                        intent="neutral"
-                        emphasis="quiet"
-                        size="small"
-                        data-testid="clear-date-of-birth"
-                        (click)="dateOfBirth.set(null)"
-                      >
-                        {{ 'CLIENTS.CLEAR_DATE_OF_BIRTH' | appTranslate }}
-                      </app-button>
-                    }
-                  </ion-item>
+                  <app-date-field
+                    label="CLIENTS.DATE_OF_BIRTH"
+                    [appTooltip]="'HELP.DATE_OF_BIRTH_DESC' | appTranslate"
+                    pickerId="dateOfBirth-picker"
+                    name="dateOfBirth"
+                    [ngModel]="dateOfBirth()"
+                    (ngModelChange)="dateOfBirth.set($event)"
+                    [max]="maxDateOfBirth()"
+                    [clearable]="!isEditMode()"
+                    clearLabel="CLIENTS.CLEAR_DATE_OF_BIRTH"
+                    notSetLabel="CLIENTS.DATE_OF_BIRTH_NOT_SET"
+                  ></app-date-field>
                 </div>
               }
             </div>
@@ -656,21 +583,6 @@ export class ClientFormComponent implements OnInit {
   readonly dateOfBirth = signal<string | null>(null);
   readonly maxDateOfBirth = this.platformDate.today;
   readonly offices = signal<GetOfficesResponse[]>([]);
-
-  /**
-   * `ion-datetime-button` resolves its target `ion-datetime` exactly once, in `componentWillLoad`,
-   * through a global `getElementById`, and gives up for good when that lookup misses. The pickers
-   * it points at live inside `ion-modal[keepContentsMounted]`, whose contents Angular mounts later
-   * in the change-detection pass. On a first visit the button's lazy Ionic chunk is still loading,
-   * which delays it past that point; on a revisit the chunk is cached, the button initializes
-   * first, finds nothing, and renders a blank control that never opens (#541). Holding the buttons
-   * back one render puts the pickers in the DOM before the buttons look for them.
-   */
-  readonly pickersReady = signal(false);
-
-  constructor() {
-    afterNextRender(() => this.pickersReady.set(true));
-  }
 
   ngOnInit() {
     this.seedPlatformDates();

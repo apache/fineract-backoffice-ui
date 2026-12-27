@@ -271,7 +271,10 @@ test.describe('Client CRUD Workflow', () => {
     await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
 
     /* fill required name fields */
-    await page.locator('input[name="firstname"]').fill('Test');
+    const firstName = page.locator('input[name="firstname"]');
+    await expect(firstName).toHaveAccessibleName(/^First Name\*?$/);
+    await expect(firstName).toHaveAttribute('aria-labelledby', /.+/);
+    await firstName.fill('Test');
     await page.locator('input[name="lastname"]').fill('User');
 
     await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -322,6 +325,8 @@ test.describe('Client CRUD Workflow', () => {
     /* entity shows fullname field instead of first/last */
     const fullname = page.locator('input[name="fullname"]');
     await expect(fullname).toBeVisible();
+    await expect(fullname).toHaveAccessibleName(/^Company\/Entity Name\*?$/);
+    await expect(fullname).toHaveAttribute('aria-labelledby', /.+/);
     await fullname.fill('Acme Corporation');
 
     await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -837,7 +842,7 @@ test.describe('Organization Create Flows', () => {
   // The slotted text delegates pointer events to the input. Click where the
   // text is painted so the browser, not the test, chooses the event target.
   async function clickFundLabel(page: Page, text: string) {
-    const label = page.getByText(text, { exact: true });
+    const label = page.locator('ion-label, [slot=label]').filter({ hasText: text });
     await label.scrollIntoViewIfNeeded();
     const rect = await label.boundingBox();
     if (!rect) throw new Error('Label is not visible: ' + text);
