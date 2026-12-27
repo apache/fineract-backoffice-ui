@@ -19,8 +19,12 @@
 
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { AccountTransfersService } from '../../../api';
-import { FineractAccountTransferApi, mapAccountTransfer } from './fineract-account-transfer.api';
+import { AccountTransfersService, LoansService } from '../../../api';
+import {
+  FineractAccountTransferApi,
+  mapAccountTransfer,
+  mapLoanRefund,
+} from './fineract-account-transfer.api';
 
 const payload = {
   id: 42,
@@ -90,7 +94,10 @@ describe('account transfer adapter', () => {
   it('calls the generated detail operation and maps its response', () => {
     const service = { getAccounttransfersTransferId: vi.fn().mockReturnValue(of({ id: 42 })) };
     TestBed.configureTestingModule({
-      providers: [{ provide: AccountTransfersService, useValue: service }],
+      providers: [
+        { provide: AccountTransfersService, useValue: service },
+        { provide: LoansService, useValue: {} },
+      ],
     });
     const api = TestBed.inject(FineractAccountTransferApi);
     const received = vi.fn();
@@ -101,5 +108,118 @@ describe('account transfer adapter', () => {
     const error = vi.fn();
     api.get(99).subscribe({ error });
     expect(error).toHaveBeenCalledWith(expect.objectContaining({ message: 'not found' }));
+  });
+});
+
+const refundPayload = {
+  fromAccount: { id: 7, accountNo: '000007' },
+  fromClient: { id: 3, displayName: 'Alice' },
+  fromOffice: { id: 1 },
+  toClient: { id: 3 },
+  currency: { code: 'USD', decimalPlaces: 2 },
+  transferDate: [2026, 12, 26],
+  transferAmount: '200.000000',
+  toAccountOptions: [
+    { id: 8, accountNo: '000008', clientId: 3, currency: { code: 'USD' } },
+    { id: 9, accountNo: '000009', clientId: 3, currency: { code: 'INR' } },
+    { id: 10, accountNo: '000010', clientId: 4, currency: { code: 'USD' } },
+  ],
+};
+
+describe('loan refund adapter', () => {
+  const transfers = {
+    getAccounttransfersTemplateRefundByTransfer: vi.fn(),
+    postAccounttransfersRefundByTransfer: vi.fn(),
+  };
+  const loans = { getLoansLoanId: vi.fn() };
+  beforeEach(() => {
+    vi.clearAllMocks();
+    loans.getLoansLoanId.mockReturnValue(of({ status: { active: true }, clientId: 3 }));
+    transfers.getAccounttransfersTemplateRefundByTransfer.mockReturnValue(of(refundPayload));
+    transfers.postAccounttransfersRefundByTransfer.mockReturnValue(of({ resourceId: 42 }));
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LoansService, useValue: loans },
+        { provide: AccountTransfersService, useValue: transfers },
+      ],
+    });
+  });
+  it('maps money and calendar dates and retains only this borrower’s matching savings', () => {
+    expect(mapLoanRefund(refundPayload, 7, 3)).toEqual({
+      loanId: 7,
+      accountNo: '000007',
+      clientId: 3,
+      clientName: 'Alice',
+      officeId: 1,
+      currencyCode: 'USD',
+      decimalPlaces: 2,
+      available: 200,
+      date: '2026-12-26',
+      accounts: [{ id: 8, accountNo: '000008' }],
+    });
+  });
+  it('rejects wrong identities and non-finite amounts', () => {
+    expect(() => mapLoanRefund(refundPayload, 99, 3)).toThrow('Incomplete');
+    expect(() => mapLoanRefund(refundPayload, 7, 4)).toThrow('Incomplete');
+    expect(() => mapLoanRefund({ ...refundPayload, transferAmount: 'NaN' }, 7, 3)).toThrow(
+      'Incomplete',
+    );
+  });
+  it('uses authoritative owner and loan-to-savings types in the template request', () => {
+    const received = vi.fn();
+    TestBed.inject(FineractAccountTransferApi).refundTemplate(7).subscribe(received);
+    expect(transfers.getAccounttransfersTemplateRefundByTransfer).toHaveBeenCalledWith(
+      undefined,
+      3,
+      7,
+      1,
+      undefined,
+      3,
+      undefined,
+      2,
+    );
+    expect(received).toHaveBeenCalledWith(expect.objectContaining({ available: 200 }));
+  });
+  it('rejects closed and group-owned loans before requesting a refund template', () => {
+    for (const loan of [{ status: { active: false }, clientId: 3 }, { status: { active: true } }]) {
+      loans.getLoansLoanId.mockReturnValue(of(loan));
+      const received = vi.fn();
+      TestBed.inject(FineractAccountTransferApi).refundTemplate(7).subscribe(received);
+      expect(received).toHaveBeenCalledWith(null);
+    }
+    expect(transfers.getAccounttransfersTemplateRefundByTransfer).not.toHaveBeenCalled();
+  });
+  it('posts the refund command with the same calendar date and propagates refusal without retry', () => {
+    const draft = {
+      template: mapLoanRefund(refundPayload, 7, 3),
+      savingsId: 8,
+      amount: 100,
+      date: '2026-12-25',
+      description: 'refund',
+    };
+    const api = TestBed.inject(FineractAccountTransferApi);
+    api.refund(draft).subscribe();
+    expect(transfers.postAccounttransfersRefundByTransfer).toHaveBeenCalledWith({
+      fromAccountId: '7',
+      fromAccountType: '1',
+      fromClientId: '3',
+      fromOfficeId: '1',
+      toAccountId: '8',
+      toAccountType: '2',
+      toClientId: '3',
+      toOfficeId: '1',
+      transferAmount: '100',
+      transferDate: '2026-12-25',
+      transferDescription: 'refund',
+      dateFormat: 'yyyy-MM-dd',
+      locale: 'en',
+    });
+    transfers.postAccounttransfersRefundByTransfer
+      .mockClear()
+      .mockReturnValue(throwError(() => new Error('balance changed')));
+    const error = vi.fn();
+    api.refund(draft).subscribe({ error });
+    expect(error).toHaveBeenCalledWith(expect.objectContaining({ message: 'balance changed' }));
+    expect(transfers.postAccounttransfersRefundByTransfer).toHaveBeenCalledTimes(1);
   });
 });

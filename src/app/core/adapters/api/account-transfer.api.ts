@@ -40,8 +40,31 @@ export interface AccountTransfer {
   readonly to: TransferParty;
 }
 
+export interface LoanRefundTemplate {
+  readonly loanId: number;
+  readonly accountNo: string;
+  readonly clientId: number;
+  readonly clientName: string;
+  readonly officeId: number;
+  readonly currencyCode: string;
+  readonly decimalPlaces: number;
+  readonly available: number;
+  readonly date: string;
+  readonly accounts: readonly { readonly id: number; readonly accountNo: string }[];
+}
+
+export interface LoanRefundDraft {
+  readonly template: LoanRefundTemplate;
+  readonly savingsId: number;
+  readonly amount: number;
+  readonly date: string;
+  readonly description: string;
+}
+
 export interface AccountTransferApi {
   get(id: number): Observable<AccountTransfer>;
+  refundTemplate(loanId: number): Observable<LoanRefundTemplate | null>;
+  refund(draft: LoanRefundDraft): Observable<void>;
 }
 
 export const ACCOUNT_TRANSFER_API = new InjectionToken<AccountTransferApi>('AccountTransferApi', {

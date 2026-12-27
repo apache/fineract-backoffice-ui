@@ -2322,7 +2322,7 @@ export async function fixedDepositAccount(
 }
 
 /**
- * An active savings account for a client, funded with `balance`.
+ * An active USD savings account for a client, funded with `balance`.
  *
  * The funding matters wherever a deposit is linked to it: activation of a linked deposit debits
  * this account, and an unfunded one makes that activation fail with "Insufficient account
@@ -2333,8 +2333,11 @@ export async function seedFundedSavingsAccount(
   clientId: number,
   balance = 20000,
 ): Promise<number> {
-  const products = await get<{ id: number }[]>(api, '/savingsproducts');
-  let productId = products[0]?.id;
+  const products = await get<{ id: number; currency?: { code?: string } }[]>(
+    api,
+    '/savingsproducts',
+  );
+  let productId = products.find((product) => product.currency?.code === 'USD')?.id;
   if (productId === undefined) {
     const suffix = seedSuffix();
     const created = await post<{ resourceId: number }>(api, '/savingsproducts', {

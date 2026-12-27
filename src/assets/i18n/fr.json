@@ -2886,7 +2886,19 @@
     "CURRENCY": "Devise",
     "AMOUNT": "Montant",
     "DATE": "Date",
-    "DESCRIPTION": "Description"
+    "DESCRIPTION": "Description",
+    "REFUND": {
+      "TITLE": "Rembourser par virement",
+      "INTRO": "Restituez le paiement anticipé du prêt sur le compte d’épargne du même emprunteur.",
+      "AVAILABLE": "Paiement anticipé disponible",
+      "LOAD_ERROR": "Impossible de charger les informations du remboursement.",
+      "UNAVAILABLE": "Ce prêt ne dispose d’aucune avance remboursable ou d’aucun compte d’épargne admissible.",
+      "INVALID_AMOUNT": "Saisissez un montant positif respectant le solde disponible et la précision de la devise.",
+      "SAVE_ERROR": "Le remboursement n’a pas été confirmé. Vérifiez les opérations du prêt et de l’épargne avant d’actualiser et de réessayer.",
+      "REVIEW": "Vérifier le remboursement",
+      "CONFIRM": "Confirmer le remboursement",
+      "SUCCESS": "Remboursement transféré vers l’épargne."
+    }
   },
   "ASSET_OWNERS": {
     "TITLE": "Propriétaires d'actifs externes",

@@ -9,8 +9,10 @@
   ],
   "AccountTransfersService": [
     "getAccounttransfers",
+    "getAccounttransfersTemplateRefundByTransfer",
     "getAccounttransfersTransferId",
-    "postAccounttransfers"
+    "postAccounttransfers",
+    "postAccounttransfersRefundByTransfer"
   ],
   "AccountingClosureService": [
     "deleteGlclosuresGlClosureId",

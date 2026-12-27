@@ -577,6 +577,18 @@
   "TRANSFERS": {
     "DETAILS_TITLE": "이체 상세 정보",
     "DETAILS_LOAD_ERROR": "이체 상세 정보를 불러올 수 없습니다.",
-    "ACCOUNT_TYPE": "계좌 유형"
+    "ACCOUNT_TYPE": "계좌 유형",
+    "REFUND": {
+      "TITLE": "이체로 환불",
+      "INTRO": "대출 선납금을 동일 차주의 저축 계좌로 반환합니다.",
+      "AVAILABLE": "환불 가능한 선납금",
+      "LOAD_ERROR": "환불 정보를 불러올 수 없습니다.",
+      "UNAVAILABLE": "이 대출에는 환불 가능한 선납금 또는 적격 저축 계좌가 없습니다.",
+      "INVALID_AMOUNT": "사용 가능한 잔액과 통화 소수 자릿수에 맞는 양수를 입력하세요.",
+      "SAVE_ERROR": "환불이 확인되지 않았습니다. 새로고침하고 다시 시도하기 전에 대출 및 저축 거래를 확인하세요.",
+      "REVIEW": "환불 검토",
+      "CONFIRM": "환불 확인",
+      "SUCCESS": "환불금이 저축 계좌로 이체되었습니다."
+    }
   }
 }
