@@ -21,13 +21,12 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../core/adapters';
+import { FormFieldComponent } from '../../../ui/form-field/form-field.component';
 import {
   IonCard,
   IonCardHeader,
   IonCardTitle,
   IonCardContent,
-  IonItem,
-  IonLabel,
   IonInput,
   IonSelect,
   IonSelectOption,
@@ -47,12 +46,11 @@ import {
   imports: [
     FormsModule,
     TranslatePipe,
+    FormFieldComponent,
     IonCard,
     IonCardHeader,
     IonCardTitle,
     IonCardContent,
-    IonItem,
-    IonLabel,
     IonInput,
     IonSelect,
     IonSelectOption,
@@ -74,10 +72,8 @@ import {
 
         <ion-card-content>
           <form #identifierForm="ngForm" (ngSubmit)="onSubmit()" class="identifier-form">
-            <ion-item fill="outline">
-              <ion-label position="stacked">{{ 'CLIENTS.DOCUMENT_TYPE' | appTranslate }}</ion-label>
+            <app-form-field label="CLIENTS.DOCUMENT_TYPE" [required]="true">
               <ion-select
-                [attr.aria-label]="'CLIENTS.DOCUMENT_TYPE' | appTranslate"
                 interface="popover"
                 name="documentTypeId"
                 [(ngModel)]="identifier().documentTypeId"
@@ -89,12 +85,10 @@ import {
                   <ion-select-option [value]="type.id">{{ type.name }}</ion-select-option>
                 }
               </ion-select>
-            </ion-item>
+            </app-form-field>
 
-            <ion-item fill="outline">
-              <ion-label position="stacked">{{ 'CLIENTS.DOCUMENT_KEY' | appTranslate }}</ion-label>
+            <app-form-field label="CLIENTS.DOCUMENT_KEY" [required]="true">
               <ion-input
-                [attr.aria-label]="'CLIENTS.DOCUMENT_KEY' | appTranslate"
                 type="text"
                 name="documentKey"
                 [(ngModel)]="identifier().documentKey"
@@ -102,12 +96,10 @@ import {
                 id="identifier-document-key-input"
                 data-testid="identifier-document-key-input"
               ></ion-input>
-            </ion-item>
+            </app-form-field>
 
-            <ion-item fill="outline">
-              <ion-label position="stacked">{{ 'COMMON.STATUS' | appTranslate }}</ion-label>
+            <app-form-field label="COMMON.STATUS">
               <ion-select
-                [attr.aria-label]="'COMMON.STATUS' | appTranslate"
                 interface="popover"
                 name="status"
                 [(ngModel)]="identifier().status"
@@ -117,19 +109,17 @@ import {
                 <ion-select-option value="Active">Active</ion-select-option>
                 <ion-select-option value="Inactive">Inactive</ion-select-option>
               </ion-select>
-            </ion-item>
+            </app-form-field>
 
-            <ion-item fill="outline">
-              <ion-label position="stacked">{{ 'COMMON.DESCRIPTION' | appTranslate }}</ion-label>
+            <app-form-field label="COMMON.DESCRIPTION">
               <ion-textarea
-                [attr.aria-label]="'COMMON.DESCRIPTION' | appTranslate"
                 name="description"
                 [(ngModel)]="identifier().description"
                 rows="3"
                 id="identifier-description-textarea"
                 data-testid="identifier-description-textarea"
               ></ion-textarea>
-            </ion-item>
+            </app-form-field>
 
             <div class="form-actions">
               <ion-button

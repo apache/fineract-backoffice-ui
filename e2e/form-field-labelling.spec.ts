@@ -471,3 +471,53 @@ for (const mode of ['create', 'edit'] as const) {
     else expect(new URL(request.url()).searchParams.get('type')).toBe('2');
   });
 }
+
+test('Client Identifier labels match the controls and preserve the submitted values', async ({
+  page,
+}) => {
+  await signIn(page);
+  const endpoint = '/api/v1/clients/7/identifiers';
+  await page.route(
+    (url) => url.pathname.endsWith(endpoint + '/template'),
+    (route) => route.fulfill({ json: { allowedDocumentTypes: [{ id: 21, name: 'Passport' }] } }),
+  );
+  await page.route(
+    (url) => url.pathname.endsWith(endpoint),
+    (route) => route.fulfill({ json: { resourceId: 9 } }),
+  );
+  await page.goto('/clients/7/identifiers/create');
+
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  const documentKey = page.getByRole('textbox', { name: /^Document Key\*?$/ });
+  await expect(save).toBeDisabled();
+
+  await clickVisibleLabel(page, 'Document Key');
+  await expect(documentKey).toBeFocused();
+  await documentKey.fill('PASSPORT-123');
+
+  const description = page.getByRole('textbox', { name: 'Description', exact: true });
+  await clickVisibleLabel(page, 'Description');
+  await expect(description).toBeFocused();
+  await description.fill('Replacement document');
+
+  await clickVisibleLabel(page, 'Document Type');
+  await page.getByRole('radio', { name: 'Passport', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Passport', exact: true })).toBeHidden();
+
+  await expect(page.getByRole('button', { name: /^Status, Active$/ })).toBeVisible();
+  await clickVisibleLabel(page, 'Status');
+  await page.getByRole('radio', { name: 'Inactive', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Inactive', exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: /^Status, Inactive$/ })).toBeVisible();
+
+  const request = page.waitForRequest(
+    (req) => req.method() === 'POST' && new URL(req.url()).pathname.endsWith(endpoint),
+  );
+  await save.click();
+  expect((await request).postDataJSON()).toEqual({
+    documentTypeId: 21,
+    documentKey: 'PASSPORT-123',
+    description: 'Replacement document',
+    status: 'Inactive',
+  });
+});
