@@ -46,6 +46,7 @@ const KEYED: readonly SelectFieldOption[] = [
         name="currency"
         testId="currency"
         [required]="true"
+        [showError]="showError()"
         [labelsAreKeys]="labelsAreKeys()"
         [options]="options()"
         [ngModel]="value()"
@@ -58,6 +59,7 @@ class HostComponent {
   readonly value = signal<string | number | null>(null);
   readonly options = signal<readonly SelectFieldOption[]>(OPTIONS);
   readonly labelsAreKeys = signal(false);
+  readonly showError = signal(false);
 }
 
 describe('SelectFieldComponent', () => {
@@ -91,6 +93,28 @@ describe('SelectFieldComponent', () => {
     const labelId = element().querySelector('.field-label')?.getAttribute('id');
     expect(labelId).toBeTruthy();
     expect(select().getAttribute('aria-labelledby')).toBe(labelId);
+  });
+
+  it('marks the native button invalid only while an error is showing', async () => {
+    const invalid = () =>
+      select().shadowRoot?.querySelector('button')?.getAttribute('aria-invalid');
+    await vi.waitFor(() => expect(invalid()).toBeNull());
+
+    host.showError.set(true);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(invalid()).toBe('true'));
+
+    host.showError.set(false);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(invalid()).toBeNull());
+  });
+
+  it('describes the control with the error', () => {
+    host.showError.set(true);
+    fixture.detectChanges();
+
+    const message = document.getElementById(select().getAttribute('aria-describedby') ?? '');
+    expect(message?.textContent?.trim()).toBe('COMMON.REQUIRED');
   });
 
   it('gives each instance a label id of its own', () => {

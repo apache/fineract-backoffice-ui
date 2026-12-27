@@ -86,6 +86,8 @@ let nextId = 0;
             [datetimeId]="pickerId()"
             [disabled]="disabled()"
             [ariaLabelledby]="labelId"
+            [ariaDescribedby]="messageId"
+            [invalid]="showError()"
             [placeholder]="value() ? '' : (notSetLabel() | appTranslate)"
           ></app-deferred-datetime-button>
 
@@ -118,15 +120,17 @@ let nextId = 0;
           >
         }
       </ion-item>
-      @if (showError()) {
-        <ion-note
-          color="danger"
-          class="field-error"
-          role="alert"
-          [attr.data-testid]="errorTestId()"
-          >{{ errorKey() | appTranslate }}</ion-note
-        >
-      }
+      <div [id]="messageId">
+        @if (showError()) {
+          <ion-note
+            color="danger"
+            class="field-error"
+            role="alert"
+            [attr.data-testid]="errorTestId()"
+            >{{ errorKey() | appTranslate }}</ion-note
+          >
+        }
+      </div>
     </div>
   `,
   styles: [
@@ -187,8 +191,11 @@ export class DateFieldComponent implements ControlValueAccessor {
    */
   protected readonly bounds = computed(() => `${this.min()}|${this.max()}`);
 
+  private readonly instance = nextId++;
   /** Stable per instance, so the label can be referenced by id. */
-  protected readonly labelId = `app-date-field-label-${nextId++}`;
+  protected readonly labelId = `app-date-field-label-${this.instance}`;
+  /** Holds the error. Always rendered, so the control's reference to it never dangles. */
+  protected readonly messageId = `app-date-field-message-${this.instance}`;
 
   protected readonly value = signal<string | null>(null);
   protected readonly disabled = signal(false);

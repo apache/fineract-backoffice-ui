@@ -22,6 +22,7 @@ import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { IonInput, IonItem, IonNote } from '@ionic/angular/standalone';
 
 import { TranslatePipe } from '../../core/adapters';
+import { NativeControlAriaDirective } from '../native-control-aria/native-control-aria.directive';
 
 let nextId = 0;
 
@@ -38,7 +39,7 @@ let nextId = 0;
  * Being a `ControlValueAccessor` rather than a wrapper also fixes the association properly. The
  * label is a real element with an id and the control points at it with `aria-labelledby`, so
  * there is no node to relocate into a slot after render and nothing to go wrong if Ionic changes
- * how it reads labels (#287).
+ * how it reads labels (#287). The hint and error are linked the same way.
  *
  * ## The value is a number or null, never NaN
  *
@@ -49,7 +50,7 @@ let nextId = 0;
 @Component({
   selector: 'app-number-field',
   standalone: true,
-  imports: [TranslatePipe, IonInput, IonItem, IonNote],
+  imports: [TranslatePipe, IonInput, IonItem, IonNote, NativeControlAriaDirective],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -68,7 +69,10 @@ let nextId = 0;
         </span>
         <ion-input
           type="number"
+          appNativeControlAria
           [attr.aria-labelledby]="labelId"
+          [attr.aria-describedby]="messageId"
+          [invalid]="showError()"
           [attr.data-testid]="testId() || null"
           [value]="value()"
           [disabled]="disabled()"
@@ -80,14 +84,20 @@ let nextId = 0;
           (ionBlur)="onBlur()"
         ></ion-input>
       </ion-item>
-      @if (hint() && !showError()) {
-        <ion-note class="field-hint">{{ hint() | appTranslate }}</ion-note>
-      }
-      @if (showError()) {
-        <ion-note color="danger" class="field-error" role="alert" [attr.data-testid]="errorTestId()"
-          >{{ errorKey() | appTranslate }}
-        </ion-note>
-      }
+      <div [id]="messageId">
+        @if (hint() && !showError()) {
+          <ion-note class="field-hint">{{ hint() | appTranslate }}</ion-note>
+        }
+        @if (showError()) {
+          <ion-note
+            color="danger"
+            class="field-error"
+            role="alert"
+            [attr.data-testid]="errorTestId()"
+            >{{ errorKey() | appTranslate }}
+          </ion-note>
+        }
+      </div>
     </div>
   `,
   styles: [
@@ -129,8 +139,11 @@ export class NumberFieldComponent implements ControlValueAccessor {
   readonly errorKey = input('COMMON.REQUIRED');
   readonly errorTestId = input<string | null>(null);
 
+  private readonly instance = nextId++;
   /** Stable per instance, so the label can be referenced by id. */
-  protected readonly labelId = `app-number-field-label-${nextId++}`;
+  protected readonly labelId = `app-number-field-label-${this.instance}`;
+  /** Holds the hint or error. Always rendered, so the control's reference to it never dangles. */
+  protected readonly messageId = `app-number-field-message-${this.instance}`;
 
   protected readonly value = signal<number | null>(null);
   protected readonly disabled = signal(false);

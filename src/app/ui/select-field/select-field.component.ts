@@ -22,6 +22,7 @@ import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { IonItem, IonNote, IonSelect, IonSelectOption } from '@ionic/angular/standalone';
 
 import { TranslatePipe } from '../../core/adapters';
+import { NativeControlAriaDirective } from '../native-control-aria/native-control-aria.directive';
 
 let nextId = 0;
 
@@ -44,12 +45,21 @@ export interface SelectFieldOption {
  * Exists for the same reason as `app-number-field`: `app-form-field` projects its control, so a
  * feature using it has to import `IonSelect` itself, and ADR 0005 keeps that import inside
  * `src/app/ui`. Being a `ControlValueAccessor` also means the label is a real element the
- * control names through `aria-labelledby`, rather than a node relocated into a slot (#287).
+ * control names, rather than a node relocated into a slot (#287). `ion-select` does not forward
+ * `aria-labelledby` to the button in its shadow root, so {@link NativeControlAriaDirective} makes
+ * that connection, and the one to the error.
  */
 @Component({
   selector: 'app-select-field',
   standalone: true,
-  imports: [TranslatePipe, IonItem, IonNote, IonSelect, IonSelectOption],
+  imports: [
+    TranslatePipe,
+    IonItem,
+    IonNote,
+    IonSelect,
+    IonSelectOption,
+    NativeControlAriaDirective,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -67,8 +77,11 @@ export interface SelectFieldOption {
           }
         </span>
         <ion-select
+          appNativeControlAria
           interface="popover"
           [attr.aria-labelledby]="labelId"
+          [attr.aria-describedby]="messageId"
+          [invalid]="showError()"
           [attr.data-testid]="testId() || null"
           [value]="value()"
           [disabled]="disabled()"
@@ -83,11 +96,17 @@ export interface SelectFieldOption {
           }
         </ion-select>
       </ion-item>
-      @if (showError()) {
-        <ion-note color="danger" class="field-error" role="alert" [attr.data-testid]="errorTestId()"
-          >{{ errorKey() | appTranslate }}
-        </ion-note>
-      }
+      <div [id]="messageId">
+        @if (showError()) {
+          <ion-note
+            color="danger"
+            class="field-error"
+            role="alert"
+            [attr.data-testid]="errorTestId()"
+            >{{ errorKey() | appTranslate }}
+          </ion-note>
+        }
+      </div>
     </div>
   `,
   styles: [
@@ -126,8 +145,11 @@ export class SelectFieldComponent implements ControlValueAccessor {
   readonly errorKey = input('COMMON.REQUIRED');
   readonly errorTestId = input<string | null>(null);
 
+  private readonly instance = nextId++;
   /** Stable per instance, so the label can be referenced by id. */
-  protected readonly labelId = `app-select-field-label-${nextId++}`;
+  protected readonly labelId = `app-select-field-label-${this.instance}`;
+  /** Holds the error. Always rendered, so the control's reference to it never dangles. */
+  protected readonly messageId = `app-select-field-message-${this.instance}`;
 
   protected readonly value = signal<SelectFieldValue>(null);
   protected readonly disabled = signal(false);

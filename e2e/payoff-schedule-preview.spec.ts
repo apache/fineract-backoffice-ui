@@ -185,4 +185,21 @@ test.describe('Payoff schedule preview', () => {
     // would say the same thing and then take it away.
     await expect(page.locator('ion-toast')).toHaveCount(0);
   });
+
+  /**
+   * By role and name, because that is what a screen reader is given. The button lives in
+   * `ion-select`'s shadow root, where an `aria-labelledby` left on the host names nothing: all
+   * four of these used to compute to an empty name, or to the selected value alone.
+   */
+  test('every dropdown is announced with its label', async ({ page }) => {
+    await openForm(page);
+    for (const [testId, name] of [
+      ['payoff-currency', /^Currency/],
+      ['payoff-frequency-unit', /^Frequency unit Months$/],
+      ['payoff-days-in-month', /^Days in month/],
+      ['payoff-days-in-year', /^Days in year/],
+    ] as const) {
+      await expect(page.getByTestId(testId).getByRole('button')).toHaveAccessibleName(name);
+    }
+  });
 });

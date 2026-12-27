@@ -37,6 +37,8 @@ import { NumberFieldComponent } from './number-field.component';
         name="amount"
         testId="amount"
         [required]="true"
+        hint="PAYOFF_PREVIEW.RATE_HINT"
+        [showError]="showError()"
         [ngModel]="value()"
         (ngModelChange)="value.set($event)"
       ></app-number-field>
@@ -45,6 +47,7 @@ import { NumberFieldComponent } from './number-field.component';
 })
 class HostComponent {
   readonly value = signal<number | null>(null);
+  readonly showError = signal(false);
 }
 
 describe('NumberFieldComponent', () => {
@@ -87,6 +90,30 @@ describe('NumberFieldComponent', () => {
     expect(element().querySelector('ion-input input')?.getAttribute('aria-labelledby')).toBe(
       labelId,
     );
+  });
+
+  it('describes the native control with whichever message is showing', () => {
+    const native = element().querySelector('ion-input input');
+    const description = () =>
+      document.getElementById(native?.getAttribute('aria-describedby') ?? '')?.textContent;
+    expect(description()?.trim()).toBe('PAYOFF_PREVIEW.RATE_HINT');
+
+    host.showError.set(true);
+    fixture.detectChanges();
+    expect(description()?.trim()).toBe('COMMON.REQUIRED');
+  });
+
+  it('marks the native control invalid only while an error is showing', async () => {
+    const invalid = () => element().querySelector('ion-input input')?.getAttribute('aria-invalid');
+    expect(invalid()).toBeNull();
+
+    host.showError.set(true);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(invalid()).toBe('true'));
+
+    host.showError.set(false);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(invalid()).toBeNull());
   });
 
   it('gives each instance a label id of its own', async () => {
