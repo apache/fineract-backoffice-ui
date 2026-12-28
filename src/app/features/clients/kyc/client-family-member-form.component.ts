@@ -30,14 +30,11 @@ import {
   IonRow,
   IonCol,
   IonItem,
-  IonLabel,
   IonInput,
   IonSelect,
   IonSelectOption,
   IonToggle,
   IonButton,
-  IonDatetime,
-  IonModal,
   IonNote,
 } from '@ionic/angular/standalone';
 import {
@@ -51,10 +48,10 @@ import {
   FINERACT_DATE_FORMAT,
   FINERACT_LOCALE,
 } from '../../../core/utils/date-formatter';
-import { ButtonComponent } from '../../../ui/button/button.component';
+import { DateFieldComponent } from '../../../ui/date-field/date-field.component';
+import { FormFieldComponent } from '../../../ui/form-field/form-field.component';
 import { MutationOutcomeService } from '../../../core/services/mutation-outcome.service';
 import { PlatformDateService } from '../../../core/services/platform-date.service';
-import { DeferredDatetimeButtonComponent } from '../../../ui/deferred-datetime-button/deferred-datetime-button.component';
 import { toIsoFineractDate } from '../../../core/adapters/api/fineract-date';
 
 /**
@@ -80,7 +77,8 @@ function fromIsoDate(isoDate: string): Date {
   standalone: true,
   imports: [
     FormsModule,
-    ButtonComponent,
+    DateFieldComponent,
+    FormFieldComponent,
     TranslatePipe,
     IonCard,
     IonCardHeader,
@@ -90,15 +88,11 @@ function fromIsoDate(isoDate: string): Date {
     IonRow,
     IonCol,
     IonItem,
-    IonLabel,
     IonInput,
     IonSelect,
     IonSelectOption,
     IonToggle,
     IonButton,
-    IonDatetime,
-    DeferredDatetimeButtonComponent,
-    IonModal,
     IonNote,
   ],
   template: `
@@ -119,13 +113,14 @@ function fromIsoDate(isoDate: string): Date {
             <ion-grid class="ion-no-padding">
               <ion-row>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked"
-                      >{{ 'CLIENTS.FIRST_NAME' | appTranslate
-                      }}<span class="required-marker" aria-hidden="true">*</span></ion-label
-                    >
+                  <app-form-field
+                    label="CLIENTS.FIRST_NAME"
+                    [required]="true"
+                    [showError]="firstName.invalid && firstName.touched"
+                    errorId="family-first-name-error"
+                    errorTestId="family-first-name-error"
+                  >
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.FIRST_NAME' | appTranslate"
                       type="text"
                       name="firstName"
                       #firstName="ngModel"
@@ -139,42 +134,28 @@ function fromIsoDate(isoDate: string): Date {
                       id="family-first-name-input"
                       data-testid="family-first-name-input"
                     ></ion-input>
-                  </ion-item>
-                  @if (firstName.invalid && firstName.touched) {
-                    <ion-note
-                      color="danger"
-                      class="field-error"
-                      id="family-first-name-error"
-                      role="alert"
-                      data-testid="family-first-name-error"
-                    >
-                      {{ 'COMMON.REQUIRED' | appTranslate }}
-                    </ion-note>
-                  }
+                  </app-form-field>
                 </ion-col>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.MIDDLE_NAME' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.MIDDLE_NAME">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.MIDDLE_NAME' | appTranslate"
                       type="text"
                       name="middleName"
                       [(ngModel)]="member().middleName"
                       id="family-middle-name-input"
                       data-testid="family-middle-name-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked"
-                      >{{ 'CLIENTS.LAST_NAME' | appTranslate
-                      }}<span class="required-marker" aria-hidden="true">*</span></ion-label
-                    >
+                  <app-form-field
+                    label="CLIENTS.LAST_NAME"
+                    [required]="true"
+                    [showError]="lastName.invalid && lastName.touched"
+                    errorId="family-last-name-error"
+                    errorTestId="family-last-name-error"
+                  >
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.LAST_NAME' | appTranslate"
                       type="text"
                       name="lastName"
                       #lastName="ngModel"
@@ -188,27 +169,17 @@ function fromIsoDate(isoDate: string): Date {
                       id="family-last-name-input"
                       data-testid="family-last-name-input"
                     ></ion-input>
-                  </ion-item>
-                  @if (lastName.invalid && lastName.touched) {
-                    <ion-note
-                      color="danger"
-                      class="field-error"
-                      id="family-last-name-error"
-                      role="alert"
-                      data-testid="family-last-name-error"
-                    >
-                      {{ 'COMMON.REQUIRED' | appTranslate }}
-                    </ion-note>
-                  }
+                  </app-form-field>
                 </ion-col>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked"
-                      >{{ 'CLIENTS.RELATIONSHIP' | appTranslate
-                      }}<span class="required-marker" aria-hidden="true">*</span></ion-label
-                    >
+                  <app-form-field
+                    label="CLIENTS.RELATIONSHIP"
+                    [required]="true"
+                    [showError]="relationshipId.invalid && relationshipId.touched"
+                    errorId="family-relationship-error"
+                    errorTestId="family-relationship-error"
+                  >
                     <ion-select
-                      [attr.aria-label]="'CLIENTS.RELATIONSHIP' | appTranslate"
                       interface="popover"
                       name="relationshipId"
                       #relationshipId="ngModel"
@@ -228,24 +199,11 @@ function fromIsoDate(isoDate: string): Date {
                         <ion-select-option [value]="opt.id">{{ opt.name }}</ion-select-option>
                       }
                     </ion-select>
-                  </ion-item>
-                  @if (relationshipId.invalid && relationshipId.touched) {
-                    <ion-note
-                      color="danger"
-                      class="field-error"
-                      id="family-relationship-error"
-                      role="alert"
-                      data-testid="family-relationship-error"
-                    >
-                      {{ 'COMMON.REQUIRED' | appTranslate }}
-                    </ion-note>
-                  }
+                  </app-form-field>
                 </ion-col>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{ 'CLIENTS.GENDER' | appTranslate }}</ion-label>
+                  <app-form-field label="CLIENTS.GENDER">
                     <ion-select
-                      [attr.aria-label]="'CLIENTS.GENDER' | appTranslate"
                       interface="popover"
                       name="genderId"
                       [(ngModel)]="member().genderId"
@@ -256,15 +214,11 @@ function fromIsoDate(isoDate: string): Date {
                         <ion-select-option [value]="opt.id">{{ opt.name }}</ion-select-option>
                       }
                     </ion-select>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.MARITAL_STATUS' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.MARITAL_STATUS">
                     <ion-select
-                      [attr.aria-label]="'CLIENTS.MARITAL_STATUS' | appTranslate"
                       interface="popover"
                       name="maritalStatusId"
                       [(ngModel)]="member().maritalStatusId"
@@ -275,15 +229,11 @@ function fromIsoDate(isoDate: string): Date {
                         <ion-select-option [value]="opt.id">{{ opt.name }}</ion-select-option>
                       }
                     </ion-select>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.PROFESSION' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.PROFESSION">
                     <ion-select
-                      [attr.aria-label]="'CLIENTS.PROFESSION' | appTranslate"
                       interface="popover"
                       name="professionId"
                       [(ngModel)]="member().professionId"
@@ -294,104 +244,67 @@ function fromIsoDate(isoDate: string): Date {
                         <ion-select-option [value]="opt.id">{{ opt.name }}</ion-select-option>
                       }
                     </ion-select>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.QUALIFICATION' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.QUALIFICATION">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.QUALIFICATION' | appTranslate"
                       type="text"
                       name="qualification"
                       [(ngModel)]="member().qualification"
                       id="family-qualification-input"
                       data-testid="family-qualification-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.MOBILE_NO' | appTranslate
-                    }}</ion-label>
+                  <app-form-field label="CLIENTS.MOBILE_NO">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.MOBILE_NO' | appTranslate"
                       type="text"
                       name="mobileNumber"
                       [(ngModel)]="member().mobileNumber"
                       id="family-mobile-input"
                       data-testid="family-mobile-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{
-                      'CLIENTS.DATE_OF_BIRTH' | appTranslate
-                    }}</ion-label>
-                    <!-- See maxDateOfBirth. -->
-                    @if (maxDateOfBirth(); as max) {
-                      <app-deferred-datetime-button
-                        datetimeId="family-dob-picker"
-                        [placeholder]="
-                          pickerDateOfBirth()
-                            ? ''
-                            : ('CLIENTS.DATE_OF_BIRTH_NOT_SET' | appTranslate)
-                        "
-                      ></app-deferred-datetime-button>
-                      <ion-modal [keepContentsMounted]="true">
-                        <ng-template>
-                          <ion-datetime
-                            id="family-dob-picker"
-                            data-testid="family-dob-picker"
-                            presentation="date"
-                            [value]="pickerDateOfBirth()"
-                            [max]="max"
-                            (ionChange)="onDobChange($event)"
-                          ></ion-datetime>
-                        </ng-template>
-                      </ion-modal>
-                    }
-                    @if (!isEditMode && pickerDateOfBirth()) {
-                      <app-button
-                        type="button"
-                        intent="neutral"
-                        emphasis="quiet"
-                        size="small"
-                        id="clear-family-date-of-birth"
-                        data-testid="clear-family-date-of-birth"
-                        (click)="clearCreateDateOfBirth()"
-                      >
-                        {{ 'CLIENTS.CLEAR_DATE_OF_BIRTH' | appTranslate }}
-                      </app-button>
-                    }
-                  </ion-item>
+                  <!-- See maxDateOfBirth. -->
+                  @if (maxDateOfBirth(); as max) {
+                    <app-date-field
+                      label="CLIENTS.DATE_OF_BIRTH"
+                      pickerId="family-dob-picker"
+                      name="dateOfBirth"
+                      [ngModel]="pickerDateOfBirth()"
+                      (ngModelChange)="onDobChange($event)"
+                      [max]="max"
+                      [clearable]="!isEditMode"
+                      clearLabel="CLIENTS.CLEAR_DATE_OF_BIRTH"
+                      notSetLabel="CLIENTS.DATE_OF_BIRTH_NOT_SET"
+                    ></app-date-field>
+                  }
                 </ion-col>
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{ 'CLIENTS.AGE' | appTranslate }}</ion-label>
+                  <app-form-field label="CLIENTS.AGE">
                     <ion-input
-                      [attr.aria-label]="'CLIENTS.AGE' | appTranslate"
                       type="number"
                       name="age"
                       [(ngModel)]="member().age"
                       id="family-age-input"
                       data-testid="family-age-input"
                     ></ion-input>
-                  </ion-item>
+                  </app-form-field>
                 </ion-col>
                 <ion-col size="12">
                   <ion-item>
-                    <ion-label>{{ 'CLIENTS.IS_DEPENDENT' | appTranslate }}</ion-label>
                     <ion-toggle
                       name="isDependent"
                       [(ngModel)]="member().isDependent"
                       id="family-dependent-toggle"
                       data-testid="family-dependent-toggle"
-                      slot="end"
-                    ></ion-toggle>
+                      justify="space-between"
+                      >{{ 'CLIENTS.IS_DEPENDENT' | appTranslate }}</ion-toggle
+                    >
                   </ion-item>
                 </ion-col>
               </ion-row>
@@ -435,16 +348,6 @@ function fromIsoDate(isoDate: string): Date {
   `,
   styles: [
     `
-      .required-marker {
-        color: var(--ion-color-danger, #eb445a);
-        margin-inline-start: 2px;
-      }
-      .field-error {
-        display: block;
-        padding-inline-start: 4px;
-        margin-top: -4px;
-        font-size: 0.8125rem;
-      }
       .submit-hint {
         display: block;
         align-self: center;
@@ -487,16 +390,10 @@ export class ClientFamilyMemberFormComponent implements OnInit {
   readonly maxDateOfBirth = signal<string | undefined>(undefined);
   readonly isSaving = signal(false);
 
-  clearCreateDateOfBirth(): void {
-    this.dateOfBirth = undefined;
-    this.pickerDateOfBirth.set(null);
-  }
-
-  onDobChange(event: CustomEvent): void {
-    if (event.detail.value) {
-      this.dateOfBirth = new Date(event.detail.value as string);
-      this.pickerDateOfBirth.set(event.detail.value as string);
-    }
+  onDobChange(value: string | null): void {
+    // The day only: `new Date` reads a date without a time as UTC, a day early west of Greenwich.
+    this.dateOfBirth = value ? fromIsoDate(value.slice(0, 10)) : undefined;
+    this.pickerDateOfBirth.set(value);
   }
 
   readonly member = signal<Partial<FamilyMemberCreateRequest>>({

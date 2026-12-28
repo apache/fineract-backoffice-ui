@@ -69,7 +69,7 @@ describe('Family member optional DOB', () => {
     fixture.detectChanges();
   }
   async function clearDate() {
-    const clear = fixture.nativeElement.querySelector('[data-testid="clear-family-date-of-birth"]');
+    const clear = fixture.nativeElement.querySelector('[data-testid="clear-family-dob-picker"]');
     expect(clear).not.toBeNull();
     clear.click();
     await fixture.whenStable();
@@ -97,6 +97,10 @@ describe('Family member optional DOB', () => {
     const request = takeCreate();
     expect(request.request.body.dateOfBirth).toBe('05 January 1990');
     request.flush({ resourceId: 8 });
+  });
+  it('keeps the chosen day when the picker answers a date without a time', () => {
+    component.onDobChange('1990-01-05');
+    expect(component.dateOfBirth).toEqual(new Date(1990, 0, 5));
   });
   it('clears without submitting and resets the linked picker', async () => {
     await chooseDate();
@@ -131,7 +135,7 @@ describe('Family member optional DOB', () => {
     component.memberId = 8;
     await chooseDate();
     expect(
-      fixture.nativeElement.querySelector('[data-testid="clear-family-date-of-birth"]'),
+      fixture.nativeElement.querySelector('[data-testid="clear-family-dob-picker"]'),
     ).toBeNull();
     expect(fixture.nativeElement.querySelector('[slot="date-target"]')).toBeNull();
     component.onSubmit();
@@ -154,6 +158,9 @@ describe('Family member optional DOB', () => {
         lastName: 'Member',
         dateOfBirth,
       });
+    // Twice: `ngModel` hands the loaded date to the date field on a microtask.
+    await fixture.whenStable();
+    fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
   }
@@ -176,7 +183,7 @@ describe('Family member optional DOB', () => {
         'CLIENTS.DATE_OF_BIRTH_NOT_SET',
       );
       expect(
-        fixture.nativeElement.querySelector('[data-testid="clear-family-date-of-birth"]'),
+        fixture.nativeElement.querySelector('[data-testid="clear-family-dob-picker"]'),
       ).toBeNull();
       component.onSubmit();
       const request = http.expectOne(

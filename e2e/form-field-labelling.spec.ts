@@ -521,3 +521,107 @@ test('Client Identifier labels match the controls and preserve the submitted val
     status: 'Inactive',
   });
 });
+
+for (const mode of ['create', 'edit'] as const) {
+  test(`Family Member ${mode} labels match the controls and preserve the submitted values`, async ({
+    page,
+  }) => {
+    await signIn(page);
+    const editing = mode === 'edit';
+    const members = '/api/v1/clients/7/familymembers';
+    const endpoint = editing ? `${members}/8` : members;
+    await page.route(
+      (url) => url.pathname.endsWith(`${members}/template`),
+      (route) =>
+        route.fulfill({
+          json: {
+            relationshipIdOptions: [{ id: 1, name: 'Sibling' }],
+            genderIdOptions: [{ id: 2, name: 'Female' }],
+            maritalStatusIdOptions: [{ id: 3, name: 'Single' }],
+            professionIdOptions: [{ id: 4, name: 'Farmer' }],
+          },
+        }),
+    );
+    await page.route(
+      (url) => url.pathname.endsWith(endpoint),
+      (route) =>
+        route.fulfill({
+          json:
+            route.request().method() === 'GET'
+              ? {
+                  id: 8,
+                  firstName: 'Old',
+                  lastName: 'Name',
+                  relationshipId: 1,
+                  dateOfBirth: '1980-04-30',
+                  isDependent: false,
+                }
+              : { clientId: 7, resourceId: 8 },
+        }),
+    );
+    await page.goto(`/clients/7/family-members/${editing ? 'edit/8' : 'create'}`);
+
+    const form = page.locator('app-client-family-member-form');
+    await expect(form.getByRole('textbox', { name: /^First Name\*?$/ })).toHaveValue(
+      editing ? 'Old' : '',
+    );
+
+    for (const [label, value] of [
+      ['First Name', 'Asha'],
+      ['Middle Name', 'Devi'],
+      ['Last Name', 'Kumar'],
+      ['Qualification', 'Diploma'],
+      ['Mobile No', '5550100'],
+    ]) {
+      const input = form.getByRole('textbox', { name: new RegExp(`^${label}\\*?$`) });
+      await clickVisibleLabel(page, label);
+      await expect(input).toBeFocused();
+      await input.fill(value);
+    }
+    const age = form.getByRole('spinbutton', { name: 'Age', exact: true });
+    await clickVisibleLabel(page, 'Age');
+    await expect(age).toBeFocused();
+    await age.fill('46');
+
+    for (const [label, option] of [
+      ['Relationship', 'Sibling'],
+      ['Gender', 'Female'],
+      ['Marital Status', 'Single'],
+      ['Profession', 'Farmer'],
+    ]) {
+      await clickVisibleLabel(page, label);
+      const choice = page.getByRole('radio', { name: option, exact: true });
+      await choice.click();
+      await expect(choice).toBeHidden();
+      await expect(
+        form.getByRole('button', { name: new RegExp(`^${label}\\*?, ${option}$`) }),
+      ).toBeVisible();
+    }
+
+    await expect(form.getByRole('button', { name: /^Date of Birth/ })).toBeVisible();
+    await form.getByRole('switch', { name: 'Is Dependent', exact: true }).click();
+
+    const submitted = page.waitForRequest(
+      (req) =>
+        new URL(req.url()).pathname.endsWith(endpoint) &&
+        req.method() === (editing ? 'PUT' : 'POST'),
+    );
+    await form.getByRole('button', { name: 'Save', exact: true }).click();
+    expect((await submitted).postDataJSON()).toEqual({
+      firstName: 'Asha',
+      middleName: 'Devi',
+      lastName: 'Kumar',
+      relationshipId: 1,
+      genderId: 2,
+      maritalStatusId: 3,
+      professionId: 4,
+      qualification: 'Diploma',
+      mobileNumber: '5550100',
+      age: 46,
+      isDependent: true,
+      ...(editing ? { dateOfBirth: '30 April 1980' } : {}),
+      dateFormat: 'dd MMMM yyyy',
+      locale: 'en',
+    });
+  });
+}
