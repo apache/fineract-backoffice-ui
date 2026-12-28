@@ -133,6 +133,13 @@ describe('DateFieldComponent', () => {
     expect(query('[slot="date-target"]')).toBeNull();
   });
 
+  it('keeps only the day when the picker answers with a time', async () => {
+    // With no value yet, `ion-datetime` adds the current time to the picked day.
+    await pick('2026-06-15T23:41:00');
+
+    expect(host.value()).toBe('2026-06-15');
+  });
+
   it('takes the first day when the picker answers an array', async () => {
     // `ion-datetime` answers an array for its multi-date presentations; this field is one day.
     query('#host-picker').dispatchEvent(

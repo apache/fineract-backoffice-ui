@@ -22,6 +22,7 @@ import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { IonDatetime, IonItem, IonModal, IonNote } from '@ionic/angular/standalone';
 
 import { TranslatePipe } from '../../core/adapters';
+import { toIsoDate } from '../../core/utils/date-formatter';
 import { ButtonComponent } from '../button/button.component';
 import { DeferredDatetimeButtonComponent } from '../deferred-datetime-button/deferred-datetime-button.component';
 
@@ -91,7 +92,7 @@ let nextId = 0;
             [placeholder]="value() ? '' : (notSetLabel() | appTranslate)"
           ></app-deferred-datetime-button>
 
-          <ion-modal [keepContentsMounted]="true">
+          <ion-modal [keepContentsMounted]="true" (didDismiss)="onDismissed()">
             <ng-template>
               <ion-datetime
                 [id]="pickerId()"
@@ -223,9 +224,14 @@ export class DateFieldComponent implements ControlValueAccessor {
     if (this.disabled()) return;
     const picked = (event.detail as { value?: string | string[] | null }).value;
     // `ion-datetime` can answer an array for multi-date presentations; this one is a single day.
-    const next = Array.isArray(picked) ? (picked[0] ?? null) : (picked ?? null);
+    // With no value yet it also adds the current time to the day.
+    const next = toIsoDate(Array.isArray(picked) ? picked[0] : picked) || null;
     this.value.set(next);
     this.onChangeFn(next);
+    this.onTouchedFn();
+  }
+
+  protected onDismissed(): void {
     this.onTouchedFn();
   }
 
