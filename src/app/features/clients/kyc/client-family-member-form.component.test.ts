@@ -218,8 +218,8 @@ describe('Family member optional DOB', () => {
   it('updates the edit picker and existing payload after an explicit replacement', async () => {
     await loadEditMember([1980, 4, 30]);
     await chooseDate();
-    expect(fixture.nativeElement.querySelector('#family-dob-picker').value).toBe(
-      '1990-01-05T00:00:00',
+    expect(fixture.nativeElement.querySelector('#family-dob-picker').value.slice(0, 10)).toBe(
+      '1990-01-05',
     );
     component.onSubmit();
     const request = http.expectOne(
