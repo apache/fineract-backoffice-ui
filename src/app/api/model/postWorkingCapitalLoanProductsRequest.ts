@@ -58,6 +58,14 @@ export interface PostWorkingCapitalLoanProductsRequest {
     chargeOffExpenseAccountId?: number;
     chargeOffFraudExpenseAccountId?: number;
     chargeOffReasonToExpenseAccountMappings?: Array<WorkingCapitalPostChargeOffReasonToExpenseAccountMappings>;
+    /**
+     * Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date. True when not given
+     */
+    chargebackRaisesBreachMinimumPayment?: boolean;
+    /**
+     * Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date. True when not given
+     */
+    chargebackRaisesDelinquencyMinimumPayment?: boolean;
     closeDate?: string;
     /**
      * Credit allocation rules: how a chargeback is split into principal, fee and penalty. Optional; without a rule a chargeback goes to principal only.

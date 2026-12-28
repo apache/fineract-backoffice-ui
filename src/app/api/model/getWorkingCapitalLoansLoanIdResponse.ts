@@ -83,6 +83,14 @@ export interface GetWorkingCapitalLoansLoanIdResponse {
     calculatedAnnualEir?: number;
     chargeOffReason?: CodeValueData;
     /**
+     * Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date, copied from the product when the loan was created
+     */
+    chargebackRaisesBreachMinimumPayment?: boolean;
+    /**
+     * Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date, copied from the product when the loan was created
+     */
+    chargebackRaisesDelinquencyMinimumPayment?: boolean;
+    /**
      * Whether the loan is charged off (pure accounting tag; the loan stays active)
      */
     chargedOff?: boolean;

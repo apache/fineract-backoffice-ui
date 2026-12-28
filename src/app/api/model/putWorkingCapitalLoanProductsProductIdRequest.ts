@@ -58,6 +58,14 @@ export interface PutWorkingCapitalLoanProductsProductIdRequest {
     chargeOffExpenseAccountId?: number;
     chargeOffFraudExpenseAccountId?: number;
     chargeOffReasonToExpenseAccountMappings?: Array<WorkingCapitalPostChargeOffReasonToExpenseAccountMappings>;
+    /**
+     * Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date. A change applies only to loans created after it
+     */
+    chargebackRaisesBreachMinimumPayment?: boolean;
+    /**
+     * Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date. A change applies only to loans created after it
+     */
+    chargebackRaisesDelinquencyMinimumPayment?: boolean;
     closeDate?: string;
     /**
      * Replaces the credit allocation rules; an empty list removes them, null or no value keeps them. Existing loans keep their own rules.

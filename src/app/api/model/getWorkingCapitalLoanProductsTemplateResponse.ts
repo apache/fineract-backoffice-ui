@@ -50,6 +50,14 @@ export interface GetWorkingCapitalLoanProductsTemplateResponse {
     chargeOffReasonOptions?: Array<CodeValueData>;
     chargeOptions?: Array<ChargeData>;
     /**
+     * Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date: the default of a new product
+     */
+    chargebackRaisesBreachMinimumPayment?: boolean;
+    /**
+     * Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date: the default of a new product
+     */
+    chargebackRaisesDelinquencyMinimumPayment?: boolean;
+    /**
      * Allocation types of a RULE_BASED credit allocation order: PENALTY, FEE and PRINCIPAL
      */
     creditAllocationAllocationTypes?: Array<EnumOptionData>;
