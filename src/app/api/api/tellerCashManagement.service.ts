@@ -355,10 +355,11 @@ export class TellerCashManagementService extends BaseService {
 
     /**
      * List Cashiers
+     * Lists the cashiers of the teller. Given fromdate or todate, only the cashiers whose assignment overlaps that window are listed; given neither, every cashier of the teller is listed.
      * @endpoint get /v1/tellers/{tellerId}/cashiers
      * @param tellerId tellerId
-     * @param fromdate fromdate
-     * @param todate todate
+     * @param fromdate fromdate, as yyyyMMdd: the first day of the window
+     * @param todate todate, as yyyyMMdd: the last day of the window
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options

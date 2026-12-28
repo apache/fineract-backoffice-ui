@@ -56,6 +56,14 @@ export interface GetWorkingCapitalLoanProductsResponse {
     breachGraceDays?: number;
     breachStartType?: StringEnumOptionData;
     chargeOffReasonToExpenseAccountMappings?: Array<AdvancedMappingToExpenseAccountData>;
+    /**
+     * Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date
+     */
+    chargebackRaisesBreachMinimumPayment?: boolean;
+    /**
+     * Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date
+     */
+    chargebackRaisesDelinquencyMinimumPayment?: boolean;
     closeDate?: string;
     creditAllocation?: Array<GetWorkingCapitalCreditAllocation>;
     currency?: CurrencyData;

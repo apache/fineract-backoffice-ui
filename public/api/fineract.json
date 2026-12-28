@@ -2772,7 +2772,8 @@
             "schema": { "type": "string" }
           },
           {
-            "description": "status",
+            "description": "Match any of the comma-separated client status names (case-insensitive). An unknown name rejects the request.",
+            "example": "pending,active",
             "in": "query",
             "name": "status",
             "schema": { "type": "string" }
@@ -25055,6 +25056,7 @@
     },
     "/v1/tellers/{tellerId}/cashiers": {
       "get": {
+        "description": "Lists the cashiers of the teller. Given fromdate or todate, only the cashiers whose assignment overlaps that window are listed; given neither, every cashier of the teller is listed.",
         "operationId": "retrieveAllCashiersForTeller",
         "parameters": [
           {
@@ -25065,13 +25067,13 @@
             "schema": { "type": "integer", "format": "int64" }
           },
           {
-            "description": "fromdate",
+            "description": "fromdate, as yyyyMMdd: the first day of the window",
             "in": "query",
             "name": "fromdate",
             "schema": { "type": "string" }
           },
           {
-            "description": "todate",
+            "description": "todate, as yyyyMMdd: the last day of the window",
             "in": "query",
             "name": "todate",
             "schema": { "type": "string" }
@@ -27578,7 +27580,7 @@
     },
     "/v1/working-capital-loans/external-id/{loanExternalId}/transactions/external-id/{transactionExternalId}": {
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The chargeback is paid back by the overpayment first and the rest becomes principal owed again; a closed or overpaid loan reopens when principal is owed again. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone.\n\nFor undo, adjust and adjustByDelta the transaction external id is resolved while the command runs, on every attempt of the command retry policy (fineract.retry.instances.executeCommand.*), not when the request is received. When it points to a reversed transaction - typically because a concurrent adjust on the same transaction has just moved it to its replacement - the command is retried and applies to the transaction the external id points to then. So several adjustments sent at the same time against the same external id are each applied once, to the live transaction, whatever order they run in. When the external id is still on a reversed transaction after the last attempt, the call fails with the 403 above. The response names the transaction that was actually reversed (subResourceId) and its replacement (resourceId).",
+        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The principal is owed again. The loan must be active: a chargeback on a closed or overpaid loan fails with 400. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone.\n\nFor undo, adjust and adjustByDelta the transaction external id is resolved while the command runs, on every attempt of the command retry policy (fineract.retry.instances.executeCommand.*), not when the request is received. When it points to a reversed transaction - typically because a concurrent adjust on the same transaction has just moved it to its replacement - the command is retried and applies to the transaction the external id points to then. So several adjustments sent at the same time against the same external id are each applied once, to the live transaction, whatever order they run in. When the external id is still on a reversed transaction after the last attempt, the call fails with the 403 above. The response names the transaction that was actually reversed (subResourceId) and its replacement (resourceId).",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanExternalIdTransactionExternalId",
         "parameters": [
           {
@@ -27718,7 +27720,7 @@
         "tags": ["Working Capital Loan Transactions"]
       },
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The chargeback is paid back by the overpayment first and the rest becomes principal owed again; a closed or overpaid loan reopens when principal is owed again. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone. A command sent by numeric transaction id is not retried for that error: the same id stays reversed.",
+        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The principal is owed again. The loan must be active: a chargeback on a closed or overpaid loan fails with 400. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone. A command sent by numeric transaction id is not retried for that error: the same id stays reversed.",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanExternalIdTransactionId",
         "parameters": [
           {
@@ -29004,7 +29006,7 @@
     },
     "/v1/working-capital-loans/{loanId}/transactions/external-id/{transactionExternalId}": {
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The chargeback is paid back by the overpayment first and the rest becomes principal owed again; a closed or overpaid loan reopens when principal is owed again. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone.\n\nFor undo, adjust and adjustByDelta the transaction external id is resolved while the command runs, on every attempt of the command retry policy (fineract.retry.instances.executeCommand.*), not when the request is received. When it points to a reversed transaction - typically because a concurrent adjust on the same transaction has just moved it to its replacement - the command is retried and applies to the transaction the external id points to then. So several adjustments sent at the same time against the same external id are each applied once, to the live transaction, whatever order they run in. When the external id is still on a reversed transaction after the last attempt, the call fails with the 403 above. The response names the transaction that was actually reversed (subResourceId) and its replacement (resourceId).",
+        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The principal is owed again. The loan must be active: a chargeback on a closed or overpaid loan fails with 400. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone.\n\nFor undo, adjust and adjustByDelta the transaction external id is resolved while the command runs, on every attempt of the command retry policy (fineract.retry.instances.executeCommand.*), not when the request is received. When it points to a reversed transaction - typically because a concurrent adjust on the same transaction has just moved it to its replacement - the command is retried and applies to the transaction the external id points to then. So several adjustments sent at the same time against the same external id are each applied once, to the live transaction, whatever order they run in. When the external id is still on a reversed transaction after the last attempt, the call fails with the 403 above. The response names the transaction that was actually reversed (subResourceId) and its replacement (resourceId).",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanIdTransactionExternalId",
         "parameters": [
           {
@@ -29144,7 +29146,7 @@
         "tags": ["Working Capital Loan Transactions"]
       },
       "post": {
-        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The chargeback is paid back by the overpayment first and the rest becomes principal owed again; a closed or overpaid loan reopens when principal is owed again. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone. A command sent by numeric transaction id is not retried for that error: the same id stays reversed.",
+        "description": "Supported command query parameter: adjust, adjustByDelta, chargeback, discountFee, discountFeeAdjustment, undo. The command value is case-insensitive and hyphens are ignored, e.g. chargeOff, chargeoff and charge-off are equivalent.\n\nadjust and adjustByDelta reverse the transaction and book a replacement for the new amount, linked to it. Set externalId in the body to the adjusted transaction's own external id and the replacement inherits it: the external id is removed from the reversed transaction and points to the replacement afterwards. A full reversal (new amount 0) books no replacement and leaves the external id on the reversed transaction.\n\nundo, adjust and adjustByDelta on a transaction that is already reversed fail with 403 error.msg.wc.loan.transaction.already.undone.\n\nchargeback books a CHARGEBACK of transactionAmount against the repayment in the path, on the business date. The principal is owed again. The loan must be active: a chargeback on a closed or overpaid loan fails with 400. The chargebacks of one repayment cannot exceed its amount. A repayment that has an active chargeback cannot be undone or adjusted until the chargeback is undone. A command sent by numeric transaction id is not retried for that error: the same id stays reversed.",
         "operationId": "executeWorkingCapitalLoanTransactionCommandByLoanIdTransactionId",
         "parameters": [
           {
@@ -36812,6 +36814,8 @@
       "GetFixedDepositProductsProductIdChartSlabs": {
         "type": "object",
         "properties": {
+          "amountRangeFrom": { "type": "number", "example": 1000 },
+          "amountRangeTo": { "type": "number", "example": 5000 },
           "annualInterestRate": { "type": "number", "format": "double", "example": 4.5 },
           "currency": { "$ref": "#/components/schemas/GetFixedDepositProductsProductIdCurrency" },
           "description": { "type": "string", "example": "from 0 to 90 days" },
@@ -41216,6 +41220,8 @@
       "GetRecurringDepositProductsProductIdChartSlabs": {
         "type": "object",
         "properties": {
+          "amountRangeFrom": { "type": "number", "example": 1000 },
+          "amountRangeTo": { "type": "number", "example": 5000 },
           "annualInterestRate": { "type": "number", "format": "double", "example": 4.5 },
           "currency": {
             "$ref": "#/components/schemas/GetRecurringDepositProductsProductIdCurrency"
@@ -43509,6 +43515,16 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/AdvancedMappingToExpenseAccountData" }
           },
+          "chargebackRaisesBreachMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date",
+            "example": true
+          },
+          "chargebackRaisesDelinquencyMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date",
+            "example": true
+          },
           "closeDate": { "type": "string", "format": "date" },
           "creditAllocation": {
             "type": "array",
@@ -43618,6 +43634,16 @@
           "chargeOffReasonToExpenseAccountMappings": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/AdvancedMappingToExpenseAccountData" }
+          },
+          "chargebackRaisesBreachMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date",
+            "example": true
+          },
+          "chargebackRaisesDelinquencyMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date",
+            "example": true
           },
           "closeDate": { "type": "string", "format": "date" },
           "creditAllocation": {
@@ -43743,6 +43769,16 @@
           "chargeOptions": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/ChargeData" }
+          },
+          "chargebackRaisesBreachMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date: the default of a new product",
+            "example": true
+          },
+          "chargebackRaisesDelinquencyMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date: the default of a new product",
+            "example": true
           },
           "creditAllocationAllocationTypes": {
             "type": "array",
@@ -44000,6 +44036,16 @@
             "example": 46.845102
           },
           "chargeOffReason": { "$ref": "#/components/schemas/CodeValueData" },
+          "chargebackRaisesBreachMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date, copied from the product when the loan was created",
+            "example": true
+          },
+          "chargebackRaisesDelinquencyMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date, copied from the product when the loan was created",
+            "example": true
+          },
           "chargedOff": {
             "type": "boolean",
             "description": "Whether the loan is charged off (pure accounting tag; the loan stays active)"
@@ -51800,6 +51846,16 @@
               "$ref": "#/components/schemas/WorkingCapitalPostChargeOffReasonToExpenseAccountMappings"
             }
           },
+          "chargebackRaisesBreachMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date. True when not given",
+            "example": true
+          },
+          "chargebackRaisesDelinquencyMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date. True when not given",
+            "example": true
+          },
           "closeDate": { "type": "string", "example": "10 July 2025" },
           "creditAllocation": {
             "type": "array",
@@ -54668,6 +54724,16 @@
             "items": {
               "$ref": "#/components/schemas/WorkingCapitalPostChargeOffReasonToExpenseAccountMappings"
             }
+          },
+          "chargebackRaisesBreachMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the breach period that contains the chargeback date. A change applies only to loans created after it",
+            "example": true
+          },
+          "chargebackRaisesDelinquencyMinimumPayment": {
+            "type": "boolean",
+            "description": "Whether a chargeback raises the minimum payment of the delinquency range period that contains the chargeback date. A change applies only to loans created after it",
+            "example": true
           },
           "closeDate": { "type": "string", "example": "10 July 2025" },
           "creditAllocation": {

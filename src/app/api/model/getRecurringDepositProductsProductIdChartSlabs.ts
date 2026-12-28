@@ -28,6 +28,8 @@ import { GetRecurringDepositProductsProductIdCurrency } from './getRecurringDepo
 
 
 export interface GetRecurringDepositProductsProductIdChartSlabs { 
+    amountRangeFrom?: number;
+    amountRangeTo?: number;
     annualInterestRate?: number;
     currency?: GetRecurringDepositProductsProductIdCurrency;
     description?: string;

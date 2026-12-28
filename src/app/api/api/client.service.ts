@@ -210,7 +210,7 @@ export class ClientService extends BaseService {
      * @param displayName displayName
      * @param firstName firstName
      * @param lastName lastName
-     * @param status status
+     * @param status Match any of the comma-separated client status names (case-insensitive). An unknown name rejects the request.
      * @param underHierarchy underHierarchy
      * @param offset offset
      * @param limit limit

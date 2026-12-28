@@ -28,6 +28,8 @@ import { GetFixedDepositProductsProductIdPeriodType } from './getFixedDepositPro
 
 
 export interface GetFixedDepositProductsProductIdChartSlabs { 
+    amountRangeFrom?: number;
+    amountRangeTo?: number;
     annualInterestRate?: number;
     currency?: GetFixedDepositProductsProductIdCurrency;
     description?: string;
