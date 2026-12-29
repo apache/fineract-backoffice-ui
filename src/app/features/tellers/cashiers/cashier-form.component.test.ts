@@ -136,4 +136,23 @@ describe('CashierFormComponent', () => {
     });
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/tellers', 1, 'cashiers']);
   });
+
+  it('keeps the picked days when the pickers answer dates without a time', async () => {
+    // Bound to `YYYY-MM-DD`, `ion-datetime` answers in the same form. `new Date` reads that as
+    // UTC midnight, so west of Greenwich the allocation was saved a day early.
+    const fixture = await render({ tellerId: '1', cashierId: '3' });
+    const component = fixture.componentInstance;
+
+    component.onStartDateChange(new CustomEvent('ionChange', { detail: { value: '2026-11-05' } }));
+    component.onEndDateChange(
+      new CustomEvent('ionChange', { detail: { value: '2026-11-30T00:00:00' } }),
+    );
+    component.onSubmit();
+
+    expect(tellerApiSpy.updateCashier).toHaveBeenCalledWith(
+      1,
+      3,
+      expect.objectContaining({ startDate: '2026-11-05', endDate: '2026-11-30' }),
+    );
+  });
 });

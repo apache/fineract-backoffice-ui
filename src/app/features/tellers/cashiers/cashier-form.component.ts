@@ -272,13 +272,13 @@ export class CashierFormComponent implements OnInit {
 
   onStartDateChange(event: CustomEvent): void {
     if (event.detail.value) {
-      this.startDate.set(toIsoDate(new Date(event.detail.value as string)));
+      this.startDate.set(toIsoDate(event.detail.value as string));
     }
   }
 
   onEndDateChange(event: CustomEvent): void {
     if (event.detail.value) {
-      this.endDate.set(toIsoDate(new Date(event.detail.value as string)));
+      this.endDate.set(toIsoDate(event.detail.value as string));
     }
   }
 
