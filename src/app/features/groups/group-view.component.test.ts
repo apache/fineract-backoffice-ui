@@ -200,6 +200,46 @@ describe('GroupViewComponent', () => {
     expect(groupsService.postGroupsGroupId).not.toHaveBeenCalled();
   });
 
+  it('transfers the chosen clients to another group and reads the group again', async () => {
+    flushGroup();
+
+    overlay.nextModalResult = {
+      destinationGroupId: 8,
+      clientIds: [11],
+      inheritLoanOfficer: false,
+    };
+    await component.onTransferClients();
+
+    expect(overlay.lastModal?.inputs?.['data']).toEqual(
+      expect.objectContaining({ groupId: 7, officeId: 1 }),
+    );
+    const [groupId, body, command] = groupsService.postGroupsGroupId.mock.lastCall!;
+    expect(groupId).toBe(7);
+    expect(command).toBe('transferClients');
+    // An array of clients: a `Set`, as the generated client types it, would be sent as `{}`.
+    expect(body).toEqual({
+      destinationGroupId: 8,
+      clients: [{ id: 11 }],
+      inheritDestinationGroupLoanOfficer: false,
+    });
+
+    flushGroup();
+  });
+
+  it('sends nothing when the transfer dialog is cancelled', async () => {
+    flushGroup();
+
+    overlay.nextModalResult = undefined;
+    await component.onTransferClients();
+
+    expect(groupsService.postGroupsGroupId).not.toHaveBeenCalled();
+  });
+
+  it('has no one to transfer when no member is active', () => {
+    flushGroup({ ...GROUP, clientMembers: [GROUP.clientMembers![1]] });
+    expect(component.hasActiveMembers()).toBe(false);
+  });
+
   it('gates the lifecycle actions on the status id', () => {
     flushGroup({ ...GROUP, status: { id: 100, value: 'Pending' } });
 

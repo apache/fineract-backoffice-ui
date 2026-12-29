@@ -91,6 +91,11 @@ import {
   GroupStaffDialogData,
   GroupStaffResult,
 } from './group-staff-dialog.component';
+import {
+  GroupTransferDialogComponent,
+  GroupTransferDialogData,
+  GroupTransferResult,
+} from './group-transfer-dialog.component';
 import { GroupNotesListComponent } from './tabs/group-notes-list.component';
 import { GroupAccountsTabComponent } from './tabs/group-accounts-tab.component';
 import { EntityDocumentsComponent } from '../../shared/components/entity-documents/entity-documents.component';
@@ -353,6 +358,17 @@ export type GroupTab = (typeof GROUP_TAB)[keyof typeof GROUP_TAB];
                   <ion-icon name="person-remove-outline"></ion-icon>
                   {{ 'GROUPS.REMOVE_MEMBERS' | appTranslate }}
                 </ion-button>
+                <ion-button
+                  color="medium"
+                  fill="outline"
+                  data-testid="group-transfer-clients"
+                  [disabled]="isClosed() || !hasActiveMembers()"
+                  (click)="onTransferClients()"
+                  appRequiresPermission="TRANSFERCLIENTS_GROUP"
+                >
+                  <ion-icon name="swap-horizontal-outline"></ion-icon>
+                  {{ 'GROUPS.TRANSFER_CLIENTS' | appTranslate }}
+                </ion-button>
               </div>
 
               <app-data-table
@@ -488,6 +504,7 @@ export type GroupTab = (typeof GROUP_TAB)[keyof typeof GROUP_TAB];
       }
       .tab-actions {
         display: flex;
+        flex-wrap: wrap;
         justify-content: flex-end;
         gap: 8px;
         margin-bottom: 16px;
@@ -559,6 +576,9 @@ export class GroupViewComponent implements OnInit, OnDestroy {
   protected readonly canViewClient = createPermissionCheck('READ_CLIENT');
 
   readonly members = computed<GroupClientMember[]>(() => this.group()?.clientMembers ?? []);
+  readonly hasActiveMembers = computed(() =>
+    this.members().some((member) => member.status?.id === GROUP_STATUS.ACTIVE),
+  );
   readonly roles = computed<GroupRoleAssignment[]>(() => this.group()?.groupRoles ?? []);
 
   readonly isPending = computed(() => this.group()?.status?.id === GROUP_STATUS.PENDING);
@@ -726,6 +746,27 @@ export class GroupViewComponent implements OnInit, OnDestroy {
     if (!result) return;
 
     this.runCommand('disassociateClients', { clientMembers: result.clientMembers });
+  }
+
+  async onTransferClients(): Promise<void> {
+    const result = await this.dialogService.open<GroupTransferResult>(
+      GroupTransferDialogComponent,
+      {
+        data: {
+          groupId: this.groupId,
+          officeId: this.group()?.officeId,
+          members: this.members(),
+        } satisfies GroupTransferDialogData,
+      },
+    );
+    if (!result) return;
+
+    this.runCommand('transferClients', {
+      destinationGroupId: result.destinationGroupId,
+      // An array, although the generated client types it as a `Set`: a `Set` is sent as `{}`.
+      clients: result.clientIds.map((id) => ({ id })),
+      inheritDestinationGroupLoanOfficer: result.inheritLoanOfficer,
+    });
   }
 
   private openMembersDialog(

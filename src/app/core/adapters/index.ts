@@ -40,6 +40,7 @@ export * from './api/account-number-format.api';
 export * from './api/collection-sheet.api';
 export * from './api/gl-account.api';
 export * from './api/office.api';
+export * from './api/group-search.api';
 export * from './api/entity-notes.api';
 export * from './api/loan.api';
 export * from './api/loan-transaction.api';
@@ -73,6 +74,7 @@ export { FineractAccountNumberFormatApi } from './api/fineract-account-number-fo
 export { FineractCollectionSheetApi } from './api/fineract-collection-sheet.api';
 export { FineractGlAccountApi } from './api/fineract-gl-account.api';
 export { FineractOfficeApi } from './api/fineract-office.api';
+export { FineractGroupSearchApi } from './api/fineract-group-search.api';
 export { FineractEntityNotesApi } from './api/fineract-entity-notes.api';
 export { FineractBusinessDateApi } from './api/fineract-business-date.api';
 export { FineractLoanApi } from './api/fineract-loan.api';
