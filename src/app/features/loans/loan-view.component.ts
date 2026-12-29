@@ -199,27 +199,6 @@ const MENU_COMMAND_PERMISSIONS = {
 } as const;
 
 /**
- * Whether the platform can reverse a waive-charge transaction.
- *
- * `false`, because it cannot. `PUT /loans/{loanId}/transactions/{transactionId}` — which the
- * API document titles "Undo a Waive Charge Transaction" — answers **500** on every call,
- * measured against `apache/fineract:latest` with an empty body, with the ids in the body, with
- * a transaction date and amount, and with each of `?command=undo`, `?command=waive` and
- * `?command=undoWaiveCharge`. The platform log shows
- * `java.util.NoSuchElementException: No value present`, an `Optional.get()` on an empty
- * optional inside the handler, so the request never reaches a business rule.
- *
- * Issue #754 asks for this, and the code for it is written and tested: the adapter method, the
- * dialog control and the gate on `UNDO_WAIVECHARGE` — which was probed and is authorised by
- * neither `ADJUST_LOAN` nor `WAIVE_LOANCHARGE`. What is not shipped is the button, because a
- * control whose every click ends in an error toast is the dead-end control of issues #691 and
- * #751, arrived at from a third direction. Flipping this constant is the whole change once the
- * platform answers; `e2e/charge-servicing-backend.spec.ts` pins the 500 so that the day it
- * stops being true, a test says so rather than a user finding out.
- */
-const UNDO_WAIVE_CHARGE_AVAILABLE = false;
-
-/**
  * Which adjustment a transaction takes, or `undefined` for the generic one.
  *
  * Read from the transaction's own type rather than from where the user clicked, so the same
@@ -2706,7 +2685,7 @@ export class LoanViewComponent implements OnInit, OnDestroy {
           adjustable:
             (this.isCreditTransaction(tx) || adjustment !== undefined) && !tx.manuallyReversed,
           adjustment,
-          undoableWaiveCharge: UNDO_WAIVE_CHARGE_AVAILABLE && tx.type?.waiveCharges === true,
+          undoableWaiveCharge: tx.type?.waiveCharges === true,
         },
       })
       .then((changed) => {

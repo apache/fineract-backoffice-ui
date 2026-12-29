@@ -870,6 +870,14 @@ describe('LoanViewComponent', () => {
       expect(data['adjustable']).toBe(false);
     });
 
+    it('offers to undo a waiver, and nothing else', async () => {
+      const waiver = await dialogDataFor(tx('waiveCharges'));
+      expect(waiver['undoableWaiveCharge']).toBe(true);
+
+      const repayment = await dialogDataFor(tx('repayment'));
+      expect(repayment['undoableWaiveCharge']).toBe(false);
+    });
+
     it('adjusts a buy-down fee from the amortization tab by its transaction id', async () => {
       // The row is a view over the transaction: the platform's URL takes the transaction id, and
       // the amortization entry has no resource of its own.

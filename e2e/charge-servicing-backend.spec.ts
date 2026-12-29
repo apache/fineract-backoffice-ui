@@ -34,6 +34,7 @@
 import { test, expect } from './fixtures';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { login } from './utils/fineract-login';
+import { selectTab } from './utils/ionic-locators';
 import {
   API_BASE,
   attachLoanCharge,
@@ -102,22 +103,13 @@ test.describe('loan charge servicing', () => {
   });
 
   /**
-   * Reversing a waiver, which the platform cannot do.
+   * Reversing a waiver, from the transaction it produced.
    *
-   * Issue #754 asks for it, and `PUT /loans/{loanId}/transactions/{transactionId}` is the
-   * endpoint for it — the API document titles that operation "Undo a Waive Charge Transaction".
-   * It answers 500 on every call. Measured with an empty body, with the ids in the body, with a
-   * transaction date and amount, and with each of `?command=undo`, `?command=waive` and
-   * `?command=undoWaiveCharge`; the platform log shows
-   * `java.util.NoSuchElementException: No value present`, an `Optional.get()` on an empty
-   * optional, so nothing reaches a business rule.
-   *
-   * So this asserts the defect rather than the feature. The UI keeps the adapter method, the
-   * dialog control and the gate on `UNDO_WAIVECHARGE`, and hides the button behind
-   * `UNDO_WAIVE_CHARGE_AVAILABLE` in `loan-view.component.ts`. When this test starts failing,
-   * the platform has been fixed and that constant is the one line to flip.
+   * The seeded charge falls due on the day the loan is disbursed, which is the case that matters:
+   * the platform used to answer 500 for a charge due on the first day of a repayment period, and
+   * this spec pinned that until FINERACT-3229 fixed it.
    */
-  test('cannot reverse a waiver: the platform answers 500, not a business rule', async () => {
+  test('reverses a waiver, and the charge is outstanding again', async ({ page }) => {
     const loan = await seedActiveLoan(api, 'E2EChargeUndo');
     const charge = await seedLoanCharge(api, 'E2EChargeUndo', 40);
     const loanChargeId = await attachLoanCharge(api, loan.loanId, charge.chargeId, 40);
@@ -131,17 +123,23 @@ test.describe('loan charge servicing', () => {
     );
     expect(waiver, 'the waiver produced a waiveCharges transaction').toBeDefined();
 
-    const response = await api.put(`${API_BASE}/loans/${loan.loanId}/transactions/${waiver!.id}`, {
-      data: {},
-    });
+    await login(page);
+    await page.goto(`/loans/view/${loan.loanId}`);
+    await selectTab(page, 'Transactions');
 
-    expect(response.status(), 'undo waive charge').toBe(500);
+    await page.getByTestId(`loan-transaction-view-${waiver!.id}`).click();
+    await page.getByTestId('transaction-undo-waive-charge').click();
+    await confirmDialog(page);
 
-    // And the waiver still stands, which is why the control is not offered: a user who clicked
-    // it would get an error toast and an unchanged charge every time.
+    await expect
+      .poll(async () => {
+        const [row] = await loanCharges(api, loan.loanId);
+        return row?.amountOutstanding ?? 0;
+      })
+      .toBe(40);
+
     const [row] = await loanCharges(api, loan.loanId);
-    expect(row.amountWaived).toBe(40);
-    expect(row.amountOutstanding).toBe(0);
+    expect(row.amountWaived ?? 0).toBe(0);
   });
 
   /**
