@@ -17,7 +17,15 @@
  * under the License.
  */
 
-import { Directive, ElementRef, computed, effect, inject, input } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  booleanAttribute,
+  computed,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfigService } from '../../core/services/config.service';
 import { I18N } from '../../core/adapters';
@@ -55,7 +63,7 @@ const BLOCK_WHEN_REFUSED = 'onClick($event)';
   selector: '[appRequiresPermission]',
   standalone: true,
   host: {
-    '[attr.disabled]': 'granted() ? null : true',
+    '[attr.disabled]': 'unavailable() ? true : null',
     '[attr.aria-disabled]': 'granted() ? null : "true"',
     '[class.app-requires-permission]': '!granted()',
     '(click)': BLOCK_WHEN_REFUSED,
@@ -73,6 +81,13 @@ export class RequiresPermissionDirective {
   readonly appRequiresPermission = input<string | string[]>([]);
   /** AND semantics for an array. Default is OR — any one of them is enough. */
   readonly appRequiresPermissionMatchAll = input(false);
+  /**
+   * The control's own `disabled`, for a reason other than permissions.
+   *
+   * Read here because this directive writes the same property, and would otherwise enable a
+   * control that its template had disabled.
+   */
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   protected readonly granted = computed(() => {
     // Reading the session registers the dependency; `hasPermission` reads it internally, but
@@ -83,6 +98,9 @@ export class RequiresPermissionDirective {
     if (!required || required.length === 0) return true;
     return this.authService.hasPermission(required, this.appRequiresPermissionMatchAll());
   });
+
+  /** Refused, or disabled by its own template. */
+  protected readonly unavailable = computed(() => !this.granted() || this.disabled());
 
   /**
    * The host's own `title` and `aria-label`, saved the first time this directive overwrote them.
@@ -114,9 +132,13 @@ export class RequiresPermissionDirective {
     // Ionic components own a `disabled` property that the host binding above cannot reach: the
     // attribute is read once at hydration, so a later change is ignored. Setting the property
     // keeps a refused control refused when permissions arrive after the first render.
+    //
+    // The control's own `disabled` is read even while refused. Its template writes the same
+    // property, so a change there has to run this again or it would enable the control.
     effect(() => {
       const element = this.host.nativeElement as HTMLElement & { disabled?: boolean };
-      if ('disabled' in element) element.disabled = !this.granted();
+      this.disabled();
+      if ('disabled' in element) element.disabled = this.unavailable();
     });
 
     // `title` and `aria-label` are written imperatively, and only while refusing.
