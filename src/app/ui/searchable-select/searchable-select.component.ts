@@ -296,6 +296,7 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   }
 
   select(option: SearchableSelectOption): void {
+    if (this.isDisabled()) return;
     this.picked.set(option);
     this.selectedValue.set(option.value);
     this.onChange(option.value);
