@@ -153,9 +153,12 @@ for (const viewport of [
       expect(await saveEdit()).toHaveProperty('dateOfBirth', '29 April 1980');
       storedDate = null;
       await page.goto('/clients/7/family-members/edit/8');
-      const unset = familyButton(page).getByRole('button', { name: 'Not set', exact: true });
+      const unset = familyButton(page).getByRole('button', {
+        name: 'Date of Birth Not set',
+        exact: true,
+      });
       await expect(unset).toBeVisible();
-      await expect(page.getByTestId('clear-family-date-of-birth')).toHaveCount(0);
+      await expect(page.getByTestId('clear-family-dob-picker')).toHaveCount(0);
       await familyButton(page).click();
       await page.keyboard.press('Escape');
       await expect(picker).not.toBeVisible();
@@ -208,7 +211,8 @@ for (const viewport of [
         );
       });
       await page.goto('/clients/7/family-members/create');
-      const unset = () => familyButton(page).getByRole('button', { name: 'Not set', exact: true });
+      const unset = () =>
+        familyButton(page).getByRole('button', { name: 'Date of Birth Not set', exact: true });
       await expect(unset()).toBeVisible();
       await familyButton(page).click();
       await expect(page.getByTestId('family-dob-picker')).toBeVisible();
