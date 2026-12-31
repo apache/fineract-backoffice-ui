@@ -49,10 +49,19 @@ import { provideFakeAdapters } from '../../testing/adapters';
     >
       <span aria-hidden="true">x</span>
     </button>
+    <button
+      data-testid="own-disabled"
+      [appRequiresPermission]="single()"
+      [disabled]="nothingToDo()"
+      (click)="clicks = clicks + 1"
+    >
+      Add charge
+    </button>
   `,
 })
 class HostComponent {
   readonly single = signal<string | string[]>('APPROVE_LOAN');
+  readonly nothingToDo = signal(false);
   clicks = 0;
 }
 
@@ -184,6 +193,62 @@ describe('RequiresPermissionDirective', () => {
     TestBed.inject(AuthService).currentUser.set(session(['APPROVE_LOAN']));
     fixture.detectChanges();
     expect(button('single').getAttribute('disabled')).toBeNull();
+  });
+
+  /**
+   * A control can be unavailable for a reason of its own, such as a list with nothing selected.
+   * Holding the permission does not make it available.
+   */
+  describe("the control's own `disabled`", () => {
+    const id = 'own-disabled';
+
+    async function renderWith(permissions: string[], nothingToDo: boolean): Promise<void> {
+      await render(permissions);
+      // Rendered again rather than changed afterwards: the first render is the case that failed.
+      fixture = TestBed.createComponent(HostComponent);
+      fixture.componentInstance.nothingToDo.set(nothingToDo);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      host = fixture.nativeElement as HTMLElement;
+    }
+
+    it('is kept when the permission is held', async () => {
+      await renderWith(['APPROVE_LOAN'], true);
+      expect(button(id).disabled).toBe(true);
+    });
+
+    it('is followed when it changes', async () => {
+      await renderWith(['APPROVE_LOAN'], true);
+
+      fixture.componentInstance.nothingToDo.set(false);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(button(id).disabled).toBe(false);
+
+      fixture.componentInstance.nothingToDo.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(button(id).disabled).toBe(true);
+    });
+
+    it('does not enable a refused action', async () => {
+      await renderWith(['READ_LOAN'], true);
+      expect(button(id).disabled).toBe(true);
+
+      fixture.componentInstance.nothingToDo.set(false);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(button(id).disabled).toBe(true);
+    });
+
+    it('still applies when the permission arrives later', async () => {
+      await renderWith(['READ_LOAN'], true);
+
+      TestBed.inject(AuthService).currentUser.set(session(['APPROVE_LOAN']));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(button(id).disabled).toBe(true);
+    });
   });
 
   /**

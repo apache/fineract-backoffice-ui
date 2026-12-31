@@ -25,7 +25,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { BehaviorSubject, Subject, finalize, of, throwError } from 'rxjs';
 
-import { DepositAccountViewComponent } from './deposit-account-view.component';
+import { AuthService } from '../../core/services/auth.service';
+import { DEPOSIT_TAB, DepositAccountViewComponent } from './deposit-account-view.component';
 import { DEPOSIT_ACCOUNT_API } from '../../core/adapters';
 import type {
   DepositAccount,
@@ -161,6 +162,37 @@ describe('DepositAccountViewComponent', () => {
     // names on the other side of the boundary.
     expect(deposits['get']).toHaveBeenCalledWith('fixed', 7);
     expect(component.deposit()).toBeTruthy();
+  });
+
+  describe('adding a charge', () => {
+    async function addChargeButton(chargeOptions: object[]): Promise<{ disabled?: boolean }> {
+      await setup({ ...account(PENDING), depositProductId: 12 });
+      TestBed.inject(AuthService).currentUser.set({
+        username: 'tester',
+        base64EncodedAuthenticationKey: 'key',
+        authenticated: true,
+        officeId: 1,
+        officeName: 'Head Office',
+        userId: 1,
+        permissions: ['CREATE_SAVINGSACCOUNTCHARGE'],
+      });
+      deposits['template'].mockReturnValue(of({ ...EMPTY_TEMPLATE, chargeOptions }));
+      component.loadData();
+      component.activeTab.set(DEPOSIT_TAB.charges);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      return fixture.nativeElement.querySelector('[data-testid="deposit-add-charge"]');
+    }
+
+    it('is unavailable when the product allows no charges', async () => {
+      // The user holds the permission here, which must not be enough to enable the button: it
+      // would look usable and do nothing when pressed.
+      expect((await addChargeButton([])).disabled).toBe(true);
+    });
+
+    it('is available when there is a charge to add', async () => {
+      expect((await addChargeButton([{ id: 3, name: 'Annual fee' }])).disabled).toBe(false);
+    });
   });
 
   describe('account breadcrumbs and reloads', () => {
