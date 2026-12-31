@@ -83,7 +83,7 @@ describe('TellerFormComponent, creating', () => {
 
   it('submits the name, office, status and start date the form holds', () => {
     component.teller.set({ name: 'Test Teller', officeId: 1, status: 'ACTIVE' });
-    component.startDate = new Date(2026, 4, 9);
+    component.startDate.set('2026-05-09');
 
     component.onSubmit();
 
@@ -164,6 +164,33 @@ describe('TellerFormComponent, editing', () => {
       expect.objectContaining({ name: 'Main Teller', status: 'ACTIVE', startDate: '2026-10-02' }),
     );
     expect(tellerApiSpy.create).not.toHaveBeenCalled();
+  });
+
+  // The picker had no value bound, so it fell back to today whatever the teller's own date was.
+  it('shows the start date the teller already has in the picker', async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const picker = (fixture.nativeElement as HTMLElement).querySelector(
+      '#teller-start-date-picker',
+    ) as HTMLElement & { value?: string };
+
+    expect(picker.value).toBe('2026-10-02');
+  });
+
+  it('saves the day picked in place of the loaded one', async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    (fixture.nativeElement as HTMLElement)
+      .querySelector('#teller-start-date-picker')!
+      .dispatchEvent(new CustomEvent('ionChange', { detail: { value: '2026-11-05' } }));
+    component.onSubmit();
+
+    expect(tellerApiSpy.update).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ startDate: '2026-11-05' }),
+    );
   });
 
   it('keeps the teller without an office on update, since the picker is disabled', () => {

@@ -22,6 +22,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { OFFICE_API, Office, TELLER_API, TellerStatus, TranslatePipe } from '../../core/adapters';
+import { PlatformDateService } from '../../core/services/platform-date.service';
 import { toIsoDate } from '../../core/utils/date-formatter';
 import { TooltipDirective } from '../../shared/directives/tooltip.directive';
 import {
@@ -40,11 +41,8 @@ import {
   IonTextarea,
   IonButton,
   IonSpinner,
-  IonDatetime,
-  IonDatetimeButton,
-  IonModal,
 } from '@ionic/angular/standalone';
-import { createPickersReady } from '../../shared/utils/pickers-ready';
+import { DateFieldComponent } from '../../ui/date-field/date-field.component';
 
 /** What the form edits. The status is the platform's enum; the form offers ACTIVE and INACTIVE. */
 interface TellerForm {
@@ -52,17 +50,6 @@ interface TellerForm {
   officeId?: number;
   description?: string;
   status?: TellerStatus;
-}
-
-/**
- * Reads an ISO `YYYY-MM-DD` as a local date.
- *
- * `new Date('2026-10-02')` is UTC midnight, which is the previous day west of Greenwich, so the
- * date is read through its parts instead.
- */
-function localDateFromIso(iso: string): Date {
-  const [year, month, day] = iso.split('-').map(Number);
-  return new Date(year, month - 1, day);
 }
 
 /**
@@ -95,9 +82,7 @@ function localDateFromIso(iso: string): Date {
     IonTextarea,
     IonButton,
     IonSpinner,
-    IonDatetime,
-    IonDatetimeButton,
-    IonModal,
+    DateFieldComponent,
     TooltipDirective,
   ],
   template: `
@@ -177,29 +162,15 @@ function localDateFromIso(iso: string): Date {
 
                 <!-- Start Date -->
                 <ion-col size="12" size-md="6">
-                  <ion-item
-                    fill="outline"
-                    [appTooltip]="'HELP.TELLER_START_DATE_DESC' | appTranslate"
-                  >
-                    <ion-label position="stacked">{{
-                      'TELLERS.START_DATE' | appTranslate
-                    }}</ion-label>
-                    @if (pickersReady()) {
-                      <ion-datetime-button
-                        datetime="teller-start-date-picker"
-                      ></ion-datetime-button>
-                    }
-                    <ion-modal [keepContentsMounted]="true">
-                      <ng-template>
-                        <ion-datetime
-                          id="teller-start-date-picker"
-                          data-testid="teller-start-date-picker"
-                          presentation="date"
-                          (ionChange)="onStartDateChange($event)"
-                        ></ion-datetime>
-                      </ng-template>
-                    </ion-modal>
-                  </ion-item>
+                  <div [appTooltip]="'HELP.TELLER_START_DATE_DESC' | appTranslate">
+                    <app-date-field
+                      label="TELLERS.START_DATE"
+                      pickerId="teller-start-date-picker"
+                      name="startDate"
+                      [ngModel]="startDate()"
+                      (ngModelChange)="startDate.set($event)"
+                    ></app-date-field>
+                  </div>
                 </ion-col>
 
                 <!-- Status -->
@@ -298,9 +269,6 @@ function localDateFromIso(iso: string): Date {
   ],
 })
 export class TellerFormComponent implements OnInit {
-  /** See `createPickersReady` — the date buttons must not outrun their pickers. */
-  readonly pickersReady = createPickersReady();
-
   /** Teller operations, through the contract rather than the generated client */
   private readonly tellerApi = inject(TELLER_API);
   /** Office lookups, through the contract */
@@ -309,6 +277,8 @@ export class TellerFormComponent implements OnInit {
   private readonly router = inject(Router);
   /** Activated route for retrieving the teller ID in edit mode */
   private readonly route = inject(ActivatedRoute);
+  /** Today as the platform reckons it, for a new teller's start date */
+  private readonly platformDate = inject(PlatformDateService);
 
   /** Base path for the teller list view */
   private readonly LIST_PATH = '/tellers';
@@ -327,8 +297,8 @@ export class TellerFormComponent implements OnInit {
   /** Usage value, not in the teller payload but needed for form */
   usage = 1;
 
-  /** Start date, as a local date. The picker is not bound to it, so it is only read on submit. */
-  startDate: Date = new Date();
+  /** Start date as the picker holds it: ISO, starting from the platform's today. */
+  readonly startDate = signal(this.platformDate.today());
   /** List of available offices for teller assignment */
   readonly offices = signal<Office[]>([]);
 
@@ -367,7 +337,7 @@ export class TellerFormComponent implements OnInit {
     if (!this.tellerId) return;
     this.tellerApi.get(this.tellerId).subscribe((data) => {
       if (data.startDate) {
-        this.startDate = localDateFromIso(data.startDate);
+        this.startDate.set(data.startDate);
       }
       this.teller.set({
         name: data.name,
@@ -376,12 +346,6 @@ export class TellerFormComponent implements OnInit {
         status: data.status ?? undefined,
       });
     });
-  }
-
-  onStartDateChange(event: CustomEvent): void {
-    if (event.detail.value) {
-      this.startDate = new Date(event.detail.value as string);
-    }
   }
 
   /**
@@ -397,7 +361,7 @@ export class TellerFormComponent implements OnInit {
       // The button is disabled while the form is invalid, so a submitted form has a status. A
       // missing one is sent as inactive, which is what anything but ACTIVE has always been.
       status: form.status ?? 'INACTIVE',
-      startDate: toIsoDate(this.startDate),
+      startDate: toIsoDate(this.startDate()),
     };
 
     if (this.isEditMode() && this.tellerId) {
