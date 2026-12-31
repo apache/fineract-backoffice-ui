@@ -325,6 +325,53 @@ test.describe('Group detail', () => {
     expect((commands[0].body as Record<string, unknown>)['clientMembers']).toEqual([21]);
   });
 
+  test('transfers an active member to another active group of the office', async ({ page }) => {
+    const { commands } = await setup(page);
+    const searches: URLSearchParams[] = [];
+    await page.route(/\/api\/v1\/groups\?/, (route) => {
+      searches.push(new URL(route.request().url()).searchParams);
+      return route.fulfill(
+        json({
+          totalFilteredRecords: 3,
+          pageItems: [
+            { id: GROUP_ID, name: 'Kibera Womens Group', status: { id: 300 } },
+            { id: 8, name: 'Riverside Group', accountNo: '000000008', status: { id: 300 } },
+            { id: 9, name: 'Closed Group', accountNo: '000000009', status: { id: 600 } },
+          ],
+        }),
+      );
+    });
+    await openGroup(page);
+
+    await page.getByTestId('group-tab-members').click();
+    await page.getByTestId('group-transfer-clients').click();
+
+    const dialog = modalFor(page, 'app-group-transfer-dialog');
+    await expect(dialog).toBeVisible();
+    // Fineract refuses a member who is not active, and that refusal fails the whole request.
+    await expect(dialog.getByRole('checkbox', { name: /Beatrice Wanjiru/ })).toHaveCount(0);
+    await dialog.getByRole('checkbox', { name: /Amina Yusuf/ }).check();
+
+    await dialog.getByRole('button', { name: 'Destination group' }).click();
+    const riverside = page.getByTestId('searchable-select-option-8');
+    await expect(riverside).toBeVisible();
+    // Neither the group they are leaving nor a closed one, which Fineract would accept.
+    await expect(page.getByTestId(/^searchable-select-option-/)).toHaveCount(1);
+    expect(searches[0].get('officeId')).toBe('1');
+    await riverside.click();
+    await expect(riverside).toBeHidden();
+
+    await dialog.getByRole('button', { name: 'Transfer Clients' }).click();
+
+    await expect.poll(() => commands.length).toBeGreaterThan(0);
+    expect(commands[0].command).toBe('transferClients');
+    expect(commands[0].body).toEqual({
+      destinationGroupId: 8,
+      clients: [{ id: 11 }],
+      inheritDestinationGroupLoanOfficer: true,
+    });
+  });
+
   test('unassigns a committee role by the assignment id, not the role id', async ({ page }) => {
     const { commands } = await setup(page);
     await openGroup(page);
