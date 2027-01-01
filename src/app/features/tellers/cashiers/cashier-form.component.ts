@@ -17,11 +17,12 @@
  * under the License.
  */
 
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { STAFF_API, Staff, TELLER_API, TranslatePipe } from '../../../core/adapters';
+import { PlatformDateService } from '../../../core/services/platform-date.service';
 import { toIsoDate } from '../../../core/utils/date-formatter';
 import { TooltipDirective } from '../../../shared/directives/tooltip.directive';
 import {
@@ -234,6 +235,7 @@ export class CashierFormComponent implements OnInit {
   private readonly staffApi = inject(STAFF_API);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly platformDate = inject(PlatformDateService);
 
   tellerId = 0;
   cashierId = 0;
@@ -252,9 +254,14 @@ export class CashierFormComponent implements OnInit {
    * dates had nowhere to land and the edit form would have shown today for both. `ion-datetime`
    * reads and emits this format, and so does the adapter, so holding the string means no
    * conversion in either direction and no timezone to get wrong on the way through.
+   *
+   * Until a day is picked or loaded, both follow the platform's today rather than the browser's:
+   * Fineract refuses a cashier period that starts before the teller's own.
    */
-  readonly startDate = signal(toIsoDate(new Date()));
-  readonly endDate = signal(toIsoDate(new Date()));
+  readonly startDate = computed(() => this.chosenStartDate() ?? this.platformDate.today());
+  readonly endDate = computed(() => this.chosenEndDate() ?? this.platformDate.today());
+  private readonly chosenStartDate = signal<string | null>(null);
+  private readonly chosenEndDate = signal<string | null>(null);
   readonly staff = signal<Staff[]>([]);
 
   ngOnInit(): void {
@@ -268,17 +275,19 @@ export class CashierFormComponent implements OnInit {
       }
     });
     this.loadStaff();
+    // Reads the business date, if one governs; the dates follow it.
+    this.platformDate.resolveToday().subscribe();
   }
 
   onStartDateChange(event: CustomEvent): void {
     if (event.detail.value) {
-      this.startDate.set(toIsoDate(event.detail.value as string));
+      this.chosenStartDate.set(toIsoDate(event.detail.value as string));
     }
   }
 
   onEndDateChange(event: CustomEvent): void {
     if (event.detail.value) {
-      this.endDate.set(toIsoDate(event.detail.value as string));
+      this.chosenEndDate.set(toIsoDate(event.detail.value as string));
     }
   }
 
@@ -297,10 +306,10 @@ export class CashierFormComponent implements OnInit {
           description: cashier.description ?? undefined,
         };
         if (cashier.startDate) {
-          this.startDate.set(cashier.startDate);
+          this.chosenStartDate.set(cashier.startDate);
         }
         if (cashier.endDate) {
-          this.endDate.set(cashier.endDate);
+          this.chosenEndDate.set(cashier.endDate);
         }
       },
       error: (err: unknown) => {
