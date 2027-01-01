@@ -2825,6 +2825,10 @@
     "TYPE": "Tipo"
   },
   "CREDIT_BUREAU_CONFIG": {
+    "ORGANISATION_BUREAUS": "Agencias de crédito de la organización",
+    "NO_ORGANISATION_BUREAUS": "No hay agencias de crédito configuradas para esta organización.",
+    "ORGANISATION_LOAD_FAILED": "No se pudieron cargar las agencias de crédito de la organización.",
+    "STATUS_UNKNOWN": "Desconocido",
     "TITLE": "Configuración de agencias de crédito",
     "BUREAUS": "Agencias de crédito",
     "MAPPINGS": "Asignaciones a productos de préstamo",

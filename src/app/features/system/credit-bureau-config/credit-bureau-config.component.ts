@@ -17,11 +17,16 @@
  * under the License.
  */
 
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../core/adapters';
-import { HelpIconComponent } from '../../../shared';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HelpIconComponent, LoadErrorComponent } from '../../../shared';
+import {
+  OrganisationCreditBureau,
+  OrganisationCreditBureauApi,
+} from '../../../core/adapters/api/organisation-credit-bureau.api';
 import { CreditBureauConfigurationService, CreditBureauIntegrationService } from '../../../api';
 import { CdkTableModule } from '@angular/cdk/table';
 import {
@@ -66,6 +71,7 @@ interface LoanProductMappingRow {
     TranslatePipe,
     CdkTableModule,
     HelpIconComponent,
+    LoadErrorComponent,
     IonButton,
     IonSpinner,
     IonInput,
@@ -86,6 +92,51 @@ interface LoanProductMappingRow {
           </ion-card-title>
         </ion-card-header>
         <ion-card-content>
+          <h3 id="organisation-credit-bureaus">
+            {{ 'CREDIT_BUREAU_CONFIG.ORGANISATION_BUREAUS' | appTranslate }}
+          </h3>
+          @if (organisationLoading()) {
+            <p role="status">{{ 'COMMON.LOADING' | appTranslate }}</p>
+          } @else if (organisationLoadFailed()) {
+            <app-load-error
+              testId="organisation-credit-bureau-load-error"
+              [message]="'CREDIT_BUREAU_CONFIG.ORGANISATION_LOAD_FAILED' | appTranslate"
+              [actionLabel]="'COMMON.RETRY' | appTranslate"
+              (action)="loadOrganisationBureaus()"
+            ></app-load-error>
+          } @else if (organisationBureaus().length === 0) {
+            <p>{{ 'CREDIT_BUREAU_CONFIG.NO_ORGANISATION_BUREAUS' | appTranslate }}</p>
+          } @else {
+            <table class="cbc-table" aria-labelledby="organisation-credit-bureaus">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'CREDIT_BUREAU_CONFIG.ALIAS' | appTranslate }}</th>
+                  <th scope="col">{{ 'CREDIT_BUREAU_CONFIG.NAME' | appTranslate }}</th>
+                  <th scope="col">{{ 'CREDIT_BUREAU_CONFIG.PRODUCT' | appTranslate }}</th>
+                  <th scope="col">{{ 'CREDIT_BUREAU_CONFIG.COUNTRY' | appTranslate }}</th>
+                  <th scope="col">{{ 'COMMON.STATUS' | appTranslate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (bureau of organisationBureaus(); track bureau.id) {
+                  <tr>
+                    <td>{{ bureau.alias }}</td>
+                    <td>{{ bureau.name }}</td>
+                    <td>{{ bureau.product }}</td>
+                    <td>{{ bureau.country }}</td>
+                    <td>
+                      @if (bureau.active === null) {
+                        {{ 'CREDIT_BUREAU_CONFIG.STATUS_UNKNOWN' | appTranslate }}
+                      } @else {
+                        {{ (bureau.active ? 'COMMON.ACTIVE' : 'COMMON.INACTIVE') | appTranslate }}
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
           @if (isLoading()) {
             <ion-spinner name="crescent"></ion-spinner>
           } @else {
@@ -242,6 +293,8 @@ interface LoanProductMappingRow {
 })
 export class CreditBureauConfigComponent implements OnInit {
   private readonly configService = inject(CreditBureauConfigurationService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly organisationApi = inject(OrganisationCreditBureauApi);
   private readonly integrationService = inject(CreditBureauIntegrationService);
 
   readonly bureauColumns = ['id', 'name', 'product', 'country'];
@@ -252,6 +305,9 @@ export class CreditBureauConfigComponent implements OnInit {
     'isCreditCheckMandatory',
   ];
 
+  readonly organisationBureaus = signal<OrganisationCreditBureau[]>([]);
+  readonly organisationLoading = signal(true);
+  readonly organisationLoadFailed = signal(false);
   readonly bureaus = signal<CreditBureauRow[]>([]);
   readonly mappings = signal<LoanProductMappingRow[]>([]);
   readonly isLoading = signal(false);
@@ -262,7 +318,26 @@ export class CreditBureauConfigComponent implements OnInit {
   readonly reportFetched = signal(false);
 
   ngOnInit(): void {
+    this.loadOrganisationBureaus();
     this.load();
+  }
+
+  loadOrganisationBureaus(): void {
+    this.organisationLoading.set(true);
+    this.organisationLoadFailed.set(false);
+    this.organisationApi
+      .list()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (rows) => {
+          this.organisationBureaus.set(rows);
+          this.organisationLoading.set(false);
+        },
+        error: () => {
+          this.organisationLoadFailed.set(true);
+          this.organisationLoading.set(false);
+        },
+      });
   }
 
   load(): void {

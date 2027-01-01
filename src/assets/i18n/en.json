@@ -2949,6 +2949,10 @@
   "CREDIT_BUREAU_CONFIG": {
     "TITLE": "Credit Bureau Configuration",
     "BUREAUS": "Credit Bureaus",
+    "ORGANISATION_BUREAUS": "Organisation Credit Bureaus",
+    "NO_ORGANISATION_BUREAUS": "No credit bureaus are configured for this organisation.",
+    "ORGANISATION_LOAD_FAILED": "Could not load the organisation’s credit bureaus.",
+    "STATUS_UNKNOWN": "Unknown",
     "MAPPINGS": "Loan Product Mappings",
     "ID": "ID",
     "NAME": "Name",
