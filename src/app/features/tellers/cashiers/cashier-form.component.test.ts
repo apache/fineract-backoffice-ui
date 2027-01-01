@@ -22,6 +22,7 @@ import { of } from 'rxjs';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { CashierFormComponent } from './cashier-form.component';
 import {
+  BUSINESS_DATE_API,
   STAFF_API,
   TELLER_API,
   type Cashier,
@@ -30,7 +31,7 @@ import {
   type TellerApi,
 } from '../../../core/adapters';
 import { createSpyObj, type SpyObj } from '../../../testing/mocks';
-import { renderComponent } from '../../../testing/render';
+import { asyncOf, renderComponent } from '../../../testing/render';
 import { provideFakeAdapters } from '../../../testing/adapters';
 import { provideTranslateTesting } from '../../../testing/i18n-testing';
 import { provideIonicTesting } from '../../../testing/ionic-testing';
@@ -85,6 +86,13 @@ describe('CashierFormComponent', () => {
         ...provideTranslateTesting(),
         provideNoopAnimations(),
         provideIonicTesting(),
+        {
+          provide: BUSINESS_DATE_API,
+          useValue: {
+            isBusinessDateEnabled: () => asyncOf(true),
+            getBusinessDates: () => asyncOf([{ type: 'BUSINESS_DATE', date: [2026, 3, 9] }]),
+          },
+        },
         { provide: TELLER_API, useValue: tellerApiSpy },
         { provide: STAFF_API, useValue: staffApiSpy },
         { provide: Router, useValue: routerSpy },
@@ -104,6 +112,18 @@ describe('CashierFormComponent', () => {
 
     expect(tellerApiSpy.createCashier).toHaveBeenCalled();
     expect(tellerApiSpy.updateCashier).not.toHaveBeenCalled();
+  });
+
+  it('starts a new allocation on the business date, not the browser date', async () => {
+    const fixture = await render({ tellerId: '1' });
+
+    fixture.componentInstance.cashier.staffId = 2;
+    fixture.componentInstance.onSubmit();
+
+    expect(tellerApiSpy.createCashier).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ startDate: '2026-03-09', endDate: '2026-03-09' }),
+    );
   });
 
   it('loads the allocation being edited into the form', async () => {

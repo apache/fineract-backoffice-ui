@@ -29,13 +29,10 @@ import {
   IonCardHeader,
   IonCardTitle,
   IonCol,
-  IonDatetime,
-  IonDatetimeButton,
   IonGrid,
   IonInput,
   IonItem,
   IonLabel,
-  IonModal,
   IonNote,
   IonRow,
   IonSelect,
@@ -49,8 +46,8 @@ import {
   TELLER_API,
   TranslatePipe,
 } from '../../../core/adapters';
-import { toIsoDate } from '../../../core/utils/date-formatter';
-import { createPickersReady } from '../../../shared/utils/pickers-ready';
+import { PlatformDateService } from '../../../core/services/platform-date.service';
+import { DateFieldComponent } from '../../../ui/date-field/date-field.component';
 
 /**
  * Which side of the vault the transaction moves cash to.
@@ -68,6 +65,7 @@ export type CashierTransactionCommand = 'allocate' | 'settle';
   imports: [
     FormsModule,
     TranslatePipe,
+    DateFieldComponent,
     IonCard,
     IonCardHeader,
     IonCardTitle,
@@ -84,9 +82,6 @@ export type CashierTransactionCommand = 'allocate' | 'settle';
     IonTextarea,
     IonButton,
     IonSpinner,
-    IonDatetime,
-    IonDatetimeButton,
-    IonModal,
   ],
   template: `
     <div class="form-container">
@@ -144,22 +139,13 @@ export type CashierTransactionCommand = 'allocate' | 'settle';
                 </ion-col>
 
                 <ion-col size="12" size-md="6">
-                  <ion-item fill="outline">
-                    <ion-label position="stacked">{{ 'COMMON.DATE' | appTranslate }}</ion-label>
-                    @if (pickersReady()) {
-                      <ion-datetime-button datetime="cashier-txn-date-picker"></ion-datetime-button>
-                    }
-                    <ion-modal [keepContentsMounted]="true">
-                      <ng-template>
-                        <ion-datetime
-                          id="cashier-txn-date-picker"
-                          data-testid="cashier-txn-date-picker"
-                          presentation="date"
-                          (ionChange)="onDateChange($event)"
-                        ></ion-datetime>
-                      </ng-template>
-                    </ion-modal>
-                  </ion-item>
+                  <app-date-field
+                    label="COMMON.DATE"
+                    pickerId="cashier-txn-date-picker"
+                    name="txnDate"
+                    [ngModel]="txnDate()"
+                    (ngModelChange)="pickedDate.set($event)"
+                  ></app-date-field>
                 </ion-col>
 
                 <ion-col size="12">
@@ -212,10 +198,8 @@ export type CashierTransactionCommand = 'allocate' | 'settle';
   `,
 })
 export class CashierTransactionFormComponent {
-  /** See `createPickersReady` — the date buttons must not outrun their pickers. */
-  readonly pickersReady = createPickersReady();
-
   private readonly tellerApi = inject(TELLER_API);
+  private readonly platformDate = inject(PlatformDateService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -238,9 +222,20 @@ export class CashierTransactionFormComponent {
   currencyCode = '';
   txnAmount: number | null = null;
   txnNote = '';
-  txnDate: Date = new Date();
+
+  /** The day the user picked, or `null` while the default stands. */
+  readonly pickedDate = signal<string | null>(null);
+  /**
+   * The day to record the cash movement on, as `YYYY-MM-DD`.
+   *
+   * Defaults to the platform's today, not the browser's. Fineract posts the journal entries on
+   * whatever day it is sent, so a wrong default is not refused, it is booked.
+   */
+  readonly txnDate = computed(() => this.pickedDate() ?? this.platformDate.today());
 
   constructor() {
+    // Reads the business date, if one governs; `txnDate` follows it.
+    this.platformDate.resolveToday().pipe(takeUntilDestroyed()).subscribe();
     this.route.params.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.tellerId.set(+params['tellerId']);
       this.cashierId.set(+params['cashierId']);
@@ -271,11 +266,6 @@ export class CashierTransactionFormComponent {
     });
   }
 
-  onDateChange(event: CustomEvent): void {
-    const value = (event.detail as { value?: string }).value;
-    if (value) this.txnDate = new Date(value);
-  }
-
   onSubmit(): void {
     this.isSaving.set(true);
 
@@ -284,7 +274,7 @@ export class CashierTransactionFormComponent {
     const draft: CashTransactionDraft = {
       currencyCode: this.currencyCode,
       amount: Number(this.txnAmount),
-      date: toIsoDate(this.txnDate),
+      date: this.txnDate(),
       note: this.txnNote,
     };
 

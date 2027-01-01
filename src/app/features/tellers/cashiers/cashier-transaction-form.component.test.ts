@@ -20,9 +20,10 @@
 import { createSpyObj, SpyObj } from '../../../testing/mocks';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
+import type { ComponentFixture } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { CashierTransactionFormComponent } from './cashier-transaction-form.component';
-import { TELLER_API, type TellerApi } from '../../../core/adapters';
+import { BUSINESS_DATE_API, TELLER_API, type TellerApi } from '../../../core/adapters';
 import { asyncOf, renderComponent } from '../../../testing/render';
 import { provideFakeAdapters } from '../../../testing/adapters';
 import { provideIonicTesting } from '../../../testing/ionic-testing';
@@ -41,6 +42,14 @@ describe('CashierTransactionFormComponent', () => {
         ...provideFakeAdapters().providers,
         provideNoopAnimations(),
         provideIonicTesting(),
+        // The bank's day is not the browser's, so a default taken from the wrong one shows.
+        {
+          provide: BUSINESS_DATE_API,
+          useValue: {
+            isBusinessDateEnabled: () => asyncOf(true),
+            getBusinessDates: () => asyncOf([{ type: 'BUSINESS_DATE', date: [2026, 3, 9] }]),
+          },
+        },
         { provide: TELLER_API, useValue: tellerApiSpy },
         { provide: Router, useValue: routerSpy },
         {
@@ -51,6 +60,12 @@ describe('CashierTransactionFormComponent', () => {
         },
       ],
     });
+  }
+
+  function datePicker(fixture: ComponentFixture<unknown>) {
+    return (fixture.nativeElement as HTMLElement).querySelector(
+      '#cashier-txn-date-picker',
+    ) as HTMLElement & { value?: string };
   }
 
   beforeEach(() => {
@@ -86,7 +101,9 @@ describe('CashierTransactionFormComponent', () => {
 
     component.txnAmount = 5000;
     component.txnNote = 'vault float';
-    component.txnDate = new Date(2026, 7, 5);
+    datePicker(fixture).dispatchEvent(
+      new CustomEvent('ionChange', { detail: { value: '2026-08-05' } }),
+    );
     component.onSubmit();
 
     expect(tellerApiSpy.settleCash).not.toHaveBeenCalled();
@@ -98,6 +115,23 @@ describe('CashierTransactionFormComponent', () => {
       date: '2026-08-05',
       note: 'vault float',
     });
+  });
+
+  // Fineract books the movement on the day it is sent, so the browser's day would post it to the
+  // wrong one without any error.
+  it('shows and sends the business date until another day is picked', async () => {
+    const fixture = await render('allocate');
+
+    expect(datePicker(fixture).value).toBe('2026-03-09');
+
+    fixture.componentInstance.txnAmount = 10;
+    fixture.componentInstance.onSubmit();
+
+    expect(tellerApiSpy.allocateCash).toHaveBeenCalledWith(
+      TELLER_ID,
+      CASHIER_ID,
+      expect.objectContaining({ date: '2026-03-09' }),
+    );
   });
 
   it('settles when the route says so', async () => {
