@@ -20,20 +20,30 @@
 import { createSpyObj, SpyObj } from '../../../testing/mocks';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreditBureauConfigComponent } from './credit-bureau-config.component';
-import { CreditBureauConfigurationService } from '../../../api';
-import { of } from 'rxjs';
+import { CreditBureauConfigurationService, OrganisationCreditBureauData } from '../../../api';
+import { Observable, of, throwError } from 'rxjs';
 import { provideTranslateTesting } from '../../../testing/i18n-testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 describe('CreditBureauConfigComponent', () => {
   let component: CreditBureauConfigComponent;
   let fixture: ComponentFixture<CreditBureauConfigComponent>;
-  let serviceSpy: SpyObj<CreditBureauConfigurationService>;
+  let serviceSpy: SpyObj<
+    Pick<
+      CreditBureauConfigurationService,
+      'getCreditBureauConfiguration' | 'getCreditBureauConfigurationLoanProduct'
+    > & {
+      getCreditBureauConfigurationOrganisationCreditBureau(): Observable<
+        OrganisationCreditBureauData[]
+      >;
+    }
+  >;
 
   beforeEach(async () => {
     serviceSpy = createSpyObj([
       'getCreditBureauConfiguration',
       'getCreditBureauConfigurationLoanProduct',
+      'getCreditBureauConfigurationOrganisationCreditBureau',
     ]);
     serviceSpy.getCreditBureauConfiguration.mockReturnValue(
       of(
@@ -46,6 +56,27 @@ describe('CreditBureauConfigComponent', () => {
       ) as unknown as ReturnType<
         CreditBureauConfigurationService['getCreditBureauConfigurationLoanProduct']
       >,
+    );
+
+    serviceSpy.getCreditBureauConfigurationOrganisationCreditBureau.mockReturnValue(
+      of([
+        {
+          organisationCreditBureauId: 1,
+          creditBureauId: 2,
+          alias: 'Fixture Active',
+          creditBureauName: 'Fixture Bureau',
+          creditBureauProduct: 'Fixture Product',
+          creditBureauCountry: 'Test Country',
+          active: true,
+        },
+        {
+          organisationCreditBureauId: 2,
+          creditBureauId: 2,
+          alias: 'Fixture Inactive',
+          creditBureauName: 'Fixture Bureau',
+          active: false,
+        },
+      ]),
     );
 
     await TestBed.configureTestingModule({
@@ -73,5 +104,50 @@ describe('CreditBureauConfigComponent', () => {
     expect(serviceSpy.getCreditBureauConfigurationLoanProduct).toHaveBeenCalled();
     expect(component.mappings()).toHaveLength(1);
     expect(component.mappings()[0].organisationCreditBureauId).toBe(5);
+  });
+
+  it('shows both registrations of the same bureau and preserves their active states', () => {
+    expect(serviceSpy.getCreditBureauConfigurationOrganisationCreditBureau).toHaveBeenCalledOnce();
+    expect(component.organisationBureaus()).toEqual([
+      {
+        id: 1,
+        alias: 'Fixture Active',
+        name: 'Fixture Bureau',
+        product: 'Fixture Product',
+        country: 'Test Country',
+        active: true,
+      },
+      {
+        id: 2,
+        alias: 'Fixture Inactive',
+        name: 'Fixture Bureau',
+        product: null,
+        country: null,
+        active: false,
+      },
+    ]);
+    const table: HTMLTableElement = fixture.nativeElement.querySelector(
+      'table[aria-labelledby="organisation-credit-bureaus"]',
+    );
+    expect(table.tBodies[0].rows).toHaveLength(2);
+    expect(table.textContent).toContain('Fixture Inactive');
+  });
+
+  it('distinguishes a failed request from an empty list after retry', () => {
+    serviceSpy.getCreditBureauConfigurationOrganisationCreditBureau.mockReturnValueOnce(
+      throwError(() => new Error('Request failed')),
+    );
+    component.loadOrganisationBureaus();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-load-error')).toBeTruthy();
+
+    serviceSpy.getCreditBureauConfigurationOrganisationCreditBureau.mockReturnValueOnce(of([]));
+    component.loadOrganisationBureaus();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-load-error')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('table[aria-labelledby="organisation-credit-bureaus"]'),
+    ).toBeNull();
+    expect(component.organisationBureaus()).toEqual([]);
   });
 });

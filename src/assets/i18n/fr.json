@@ -2809,6 +2809,10 @@
     "TYPE": "Type"
   },
   "CREDIT_BUREAU_CONFIG": {
+    "ORGANISATION_BUREAUS": "Bureaux de crédit de l’organisation",
+    "NO_ORGANISATION_BUREAUS": "Aucun bureau de crédit n’est configuré pour cette organisation.",
+    "ORGANISATION_LOAD_FAILED": "Impossible de charger les bureaux de crédit de l’organisation.",
+    "STATUS_UNKNOWN": "Inconnu",
     "TITLE": "Configuration de la centrale des risques",
     "BUREAUS": "Centrales des risques",
     "MAPPINGS": "Associations aux produits de prêt",

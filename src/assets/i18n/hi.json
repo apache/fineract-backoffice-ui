@@ -2441,6 +2441,10 @@
     "CONFIRM_DELETE": "क्या गारंटर “{{name}}” को हटाना चाहते हैं?"
   },
   "CREDIT_BUREAU_CONFIG": {
+    "ORGANISATION_BUREAUS": "संगठन के क्रेडिट ब्यूरो",
+    "NO_ORGANISATION_BUREAUS": "इस संगठन के लिए कोई क्रेडिट ब्यूरो कॉन्फ़िगर नहीं है।",
+    "ORGANISATION_LOAD_FAILED": "संगठन के क्रेडिट ब्यूरो लोड नहीं हो सके।",
+    "STATUS_UNKNOWN": "अज्ञात",
     "TITLE": "क्रेडिट ब्यूरो कॉन्फ़िगरेशन",
     "BUREAUS": "क्रेडिट ब्यूरो",
     "MAPPINGS": "ऋण उत्पाद मैपिंग",
